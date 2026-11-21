@@ -22,6 +22,9 @@ namespace Ennejma.EditorTools
             public Pose(string name, Vector3 position, Vector3 euler) { this.name = name; this.position = position; this.euler = euler; }
         }
 
+        [MenuItem("Ennejma/Outils/Captures - Scène 3", priority = 101)]
+        public static void CaptureScene03() => Capture(Scene03_EtageBuilder.ScenePath, "scene03", Scene03Poses);
+
         [MenuItem("Ennejma/Outils/Captures - Scène 2", priority = 100)]
         public static void CaptureScene02() => Capture(Scene02_HallBuilder.ScenePath, "scene02", Scene02_HallBuilder.CapturePoses);
 
@@ -53,6 +56,18 @@ namespace Ennejma.EditorTools
             new Pose("13_facade_en_biais", new Vector3(-12f, 1.65f, 62f), new Vector3(-8f, -62f, 0f)),
             new Pose("14_kiosque_escalier", new Vector3(-46f, 1.65f, 47f), new Vector3(0f, -55f, 0f)),
             new Pose("15_porte_cote_rue", new Vector3(0f, 1.65f, -6.5f), new Vector3(-6f, 0f, 0f)),
+        };
+
+        public static readonly Pose[] Scene03Poses =
+        {
+            new Pose("01_galerie_surplombant_nef", new Vector3(-53.5f, 3.92f + 1.65f, 78.0f), new Vector3(-4f, 90f, 0f)),
+            new Pose("02_palier_arrivee_escalier", new Vector3(-51.0f, 3.92f + 1.65f, 85.0f), new Vector3(0f, 180f, 0f)),
+            new Pose("03_porte_console_pourpre", new Vector3(-48.2f, 3.92f + 1.65f, 83.2f), new Vector3(0f, 0f, 0f)),
+            new Pose("04_atelier_peintre_vitrine", new Vector3(-44.0f, 3.92f + 1.65f, 87.5f), new Vector3(0f, 0f, 0f)),
+            new Pose("05_portrait_baron_atelier", new Vector3(-45.5f, 3.92f + 1.65f, 91.0f), new Vector3(0f, -90f, 0f)),
+            new Pose("06_chambre_divan_lit", new Vector3(-44.5f, 3.92f + 1.65f, 65.0f), new Vector3(0f, 180f, 0f)),
+            new Pose("07_chambre_triple_arcature", new Vector3(-44.5f, 3.92f + 1.65f, 68.5f), new Vector3(0f, 180f, 0f)),
+            new Pose("08_loge_moucharabiehs_interieur", new Vector3(-58.0f, 3.92f + 1.65f, 78.0f), new Vector3(-5f, 90f, 0f)),
         };
 
         public static void Capture(string scenePath, string prefix, Pose[] poses)

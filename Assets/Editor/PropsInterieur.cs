@@ -239,6 +239,36 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Corniche_O", g, new Vector3(-sx * 0.5f, -0.05f, 0f), new Vector3(0.3f, 0.3f, sz + 0.3f), Pal.BoisSombre, 0f, false);
         }
 
+        /// <summary>Plafond à caissons losanges dorés (d'après les photos du bit gaâd et de la chambre du baron).</summary>
+        public static void PlafondCaissonsLosanges(Transform parent, Vector3 center, float sx, float sz, float cellSize = 0.85f)
+        {
+            var g = BuildKit.Group("Plafond_Caissons_Losanges", parent, center);
+            BuildKit.Box("Fond", g, new Vector3(0f, 0.15f, 0f), new Vector3(sx + 0.4f, 0.15f, sz + 0.4f), Pal.PlafondChambre, 0f, false);
+
+            int nx = Mathf.Max(2, Mathf.RoundToInt(sx / cellSize));
+            int nz = Mathf.Max(2, Mathf.RoundToInt(sz / cellSize));
+            float dx = sx / nx, dz = sz / nz;
+
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    var p = new Vector3(-sx * 0.5f + (i + 0.5f) * dx, 0.05f, -sz * 0.5f + (j + 0.5f) * dz);
+                    float r = Mathf.Min(dx, dz) * 0.36f;
+                    // Losange central tourné de 45°
+                    BuildKit.BoxE("Losange_Cadre", g, p, new Vector3(r * 1.35f, 0.04f, r * 1.35f), Pal.BoisDore, new Vector3(0f, 45f, 0f), false);
+                    BuildKit.BoxE("Losange_Interieur", g, p + Vector3.up * 0.02f, new Vector3(r * 1.05f, 0.03f, r * 1.05f), Pal.BoisSombre, new Vector3(0f, 45f, 0f), false);
+                    BuildKit.Cyl("Medaillon", g, p + Vector3.up * 0.04f, r * 0.32f, 0.03f, Pal.BoisDore);
+                    BuildKit.Sph("Pommeau", g, p + Vector3.down * 0.02f, Vector3.one * 0.08f, Pal.BoisDore);
+                }
+
+            // Frise périphérique sculptée
+            float hf = 0.25f;
+            BuildKit.Box("Frise_N", g, new Vector3(0f, -hf * 0.5f, sz * 0.5f), new Vector3(sx, hf, 0.08f), Pal.FriseDoree(sx, hf), 0f, false);
+            BuildKit.Box("Frise_S", g, new Vector3(0f, -hf * 0.5f, -sz * 0.5f), new Vector3(sx, hf, 0.08f), Pal.FriseDoree(sx, hf), 0f, false);
+            BuildKit.Box("Frise_E", g, new Vector3(sx * 0.5f, -hf * 0.5f, 0f), new Vector3(0.08f, hf, sz), Pal.FriseDoree(sz, hf), 0f, false);
+            BuildKit.Box("Frise_O", g, new Vector3(-sx * 0.5f, -hf * 0.5f, 0f), new Vector3(0.08f, hf, sz), Pal.FriseDoree(sz, hf), 0f, false);
+        }
+
         /// <summary>Frise de stuc ciselé posée contre un mur (center = milieu de la frise, longueur selon X local).</summary>
         public static void FriseStuc(Transform parent, Vector3 center, float length, float height, float yaw)
         {
@@ -398,6 +428,36 @@ namespace Ennejma.EditorTools
             BuildKit.Cyl("Jeton_A", g, new Vector3(0.05f, 0.768f, 0.05f), 0.035f, 0.005f, Pal.Cordon);
             BuildKit.Cyl("Jeton_B", g, new Vector3(-0.1f, 0.768f, -0.05f), 0.035f, 0.005f, Pal.Cordon);
             BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.38f, 0f), new Vector3(0.86f, 0.76f, 0.86f));
+        }
+
+        /// <summary>Grande table de salle à manger du palais avec vases et chaises (visible frame 100).</summary>
+        public static void TableSalleAManger(Transform parent, Vector3 pos, float yaw, float length = 3.6f, float width = 1.0f)
+        {
+            var g = BuildKit.Group("Table_Salle_A_Manger", parent, pos, new Vector3(0f, yaw, 0f));
+            // Plateau de marbre blanc
+            BuildKit.Box("Plateau", g, new Vector3(0f, 0.76f, 0f), new Vector3(length, 0.05f, width), Pal.Marbre, 0f, true);
+            BuildKit.Box("Bandeau", g, new Vector3(0f, 0.72f, 0f), new Vector3(length - 0.06f, 0.06f, width - 0.06f), Pal.BoisSombre, 0f, false);
+            // Pieds de table sculptés
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sz = -1; sz <= 1; sz += 2)
+                    BuildKit.Box("Pied", g, new Vector3(sx * (length * 0.5f - 0.2f), 0.35f, sz * (width * 0.5f - 0.15f)), new Vector3(0.12f, 0.7f, 0.12f), Pal.BoisSombre);
+            // Vases d'apparat en faïence bleue et blanche
+            BuildKit.Cyl("Vase_Centre", g, new Vector3(0f, 0.95f, 0f), 0.12f, 0.35f, Pal.BleuSBS);
+            BuildKit.Sph("Vase_Centre_Col", g, new Vector3(0f, 1.15f, 0f), Vector3.one * 0.14f, Pal.Marbre);
+            BuildKit.Cyl("Vase_G", g, new Vector3(-length * 0.32f, 0.93f, 0f), 0.10f, 0.30f, Pal.BleuSBS);
+            BuildKit.Cyl("Vase_D", g, new Vector3(length * 0.32f, 0.93f, 0f), 0.10f, 0.30f, Pal.BleuSBS);
+
+            // Chaises disposées de part et d'autre de la table
+            int chairsPerSide = Mathf.Max(2, Mathf.RoundToInt((length - 0.6f) / 0.75f));
+            float step = (length - 0.6f) / chairsPerSide;
+            for (int i = 0; i < chairsPerSide; i++)
+            {
+                float x = -length * 0.5f + 0.3f + (i + 0.5f) * step;
+                ChaiseLyre(g, new Vector3(x, 0f, -width * 0.5f - 0.38f), 0f);
+                ChaiseLyre(g, new Vector3(x, 0f, width * 0.5f + 0.38f), 180f);
+            }
+            ChaiseLyre(g, new Vector3(-length * 0.5f - 0.38f, 0f, 0f), 90f);
+            ChaiseLyre(g, new Vector3(length * 0.5f + 0.38f, 0f, 0f), -90f);
         }
 
         /// <summary>Chaise cannée à dossier en lyre (assise tournée vers -Z local).</summary>

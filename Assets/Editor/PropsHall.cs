@@ -12,7 +12,12 @@ namespace Ennejma.EditorTools
     public static partial class Pal
     {
         const string PhotoDir = "Assets/Art/Textures/Photos/";
-        static Texture2D Photo(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>(PhotoDir + n + ".jpg");
+        static Texture2D Photo(string n)
+        {
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(PhotoDir + n + ".jpg");
+            if (t == null) t = AssetDatabase.LoadAssetAtPath<Texture2D>(PhotoDir + n + ".png");
+            return t;
+        }
 
         // Stuc ciselé (treillis) : motif de 0,6 m — murs, tympans des arcs
         public static Material StucTreillis => BuildKit.TexMat("Photo_Stuc_Treillis", () => Photo("Photo_Stuc_Treillis"), Vector2.one / 0.6f, 0.15f, Color.white);
@@ -29,6 +34,12 @@ namespace Ennejma.EditorTools
             BuildKit.TexMat($"Photo_Frise_Doree_{length:0.0}", () => Photo("Photo_Frise_Doree"), new Vector2(Mathf.Max(1f, Mathf.Round(length / (height * 8f))), 1f), 0.5f, Color.white, 0f, 0.3f);
         public static Material FriseCalligraphie(float length, float height) =>
             BuildKit.TexMat($"Photo_Frise_Calligraphie_{length:0.0}", () => Photo("Photo_Frise_Stuc_Calligraphie"), new Vector2(Mathf.Max(1f, Mathf.Round(length / (height * 16f))), 1f), 0.15f, Color.white);
+
+        // Textures pour l'étage
+        public static Material PlafondChambre => BuildKit.TexMat("Photo_Plafond_Chambre", () => Photo("Photo_Plafond_Chambre"), Vector2.one, 0.5f, Color.white, 0.15f, 0.25f);
+        public static Material AtelierPeintures => BuildKit.TexMat("Photo_Atelier_Peintures", () => Photo("Photo_Atelier_Peintures"), Vector2.one, 0.25f, Color.white);
+        public static Material VueMoucharabieh => BuildKit.TexMat("Photo_Vue_Moucharabieh", () => Photo("Photo_Vue_Moucharabieh"), Vector2.one, 0.1f, Color.white);
+        public static Material ChambreDivan => BuildKit.TexMat("Photo_Chambre_Divan", () => Photo("Photo_Chambre_Divan"), Vector2.one, 0.2f, Color.white);
 
         // Procéduraux
         public static Material SolDamier => BuildKit.TexMat("Sol_Damier_Rose_Blanc", () => TexHall.Damier, Vector2.one, 0.7f, Color.white);
@@ -174,6 +185,52 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Vitre", g, new Vector3(0f, (h - w * 0.5f) * 0.5f, -0.02f), new Vector3(w, h - w * 0.5f, 0.02f), Pal.VitreHaute, 0f, false);
             BuildKit.Cyl("Vitre_Arc", g, new Vector3(0f, h - w * 0.5f, -0.02f), w * 0.5f, 0.02f, Pal.VitreHaute, new Vector3(90f, 0f, 0f));
             BuildKit.Arch("Cadre", g, new Vector3(0f, 0f, -0.04f), 0f, w, h - w * 0.5f, 0.04f, 0.07f, Pal.Stuc, 0f, 10, true);
+        }
+
+        /// <summary>Potelet de musée en laiton doré (h = 0,9 m) avec anneau supérieur.</summary>
+        public static void Potelet(Transform parent, Vector3 pos)
+        {
+            var g = BuildKit.Group("Potelet_Musee", parent, pos);
+            BuildKit.Cyl("Socle", g, new Vector3(0f, 0.02f, 0f), 0.14f, 0.04f, Pal.Laiton, default, true);
+            BuildKit.Cyl("Fut", g, new Vector3(0f, 0.44f, 0f), 0.022f, 0.8f, Pal.Laiton);
+            BuildKit.Sph("Sommet", g, new Vector3(0f, 0.88f, 0f), Vector3.one * 0.07f, Pal.Laiton);
+            BuildKit.Cyl("Bague", g, new Vector3(0f, 0.82f, 0f), 0.035f, 0.03f, Pal.Laiton);
+        }
+
+        /// <summary>Cordon de musée en velours rouge entre deux points A et B (fléchissement réaliste).</summary>
+        public static void Cordon(Transform parent, Vector3 a, Vector3 b, float drop = 0.12f)
+        {
+            var g = BuildKit.Group("Cordon", parent);
+            const int segs = 6;
+            Vector3 prev = a;
+            for (int i = 1; i <= segs; i++)
+            {
+                float t = i / (float)segs;
+                Vector3 p = Vector3.Lerp(a, b, t);
+                p.y -= 4f * drop * t * (1f - t); // parabole
+                Vector3 mid = (prev + p) * 0.5f;
+                Vector3 diff = p - prev;
+                float len = diff.magnitude;
+                var rot = Quaternion.FromToRotation(Vector3.up, diff);
+                BuildKit.Cyl("Segment", g, mid, 0.016f, len, Pal.VeloursRouge, rot.eulerAngles);
+                prev = p;
+            }
+        }
+
+        /// <summary>Ligne de potelets et cordons de protection de musée reliant plusieurs points au sol.</summary>
+        public static void LigneCordons(Transform parent, string name, Vector3[] points)
+        {
+            var g = BuildKit.Group(name, parent);
+            for (int i = 0; i < points.Length; i++)
+            {
+                Potelet(g, points[i]);
+                if (i < points.Length - 1)
+                {
+                    Vector3 a = points[i] + Vector3.up * 0.82f;
+                    Vector3 b = points[i + 1] + Vector3.up * 0.82f;
+                    Cordon(g, a, b);
+                }
+            }
         }
     }
 }

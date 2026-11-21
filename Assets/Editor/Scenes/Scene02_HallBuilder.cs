@@ -152,6 +152,14 @@ namespace Ennejma.EditorTools
                 BuildKit.Box("Rigole_Bordure", g, new Vector3(-47.7f, YH + 0.005f, ZA + s * 0.17f), new Vector3(7.5f, 0.01f, 0.12f), Pal.Marbre, 0f, false);
             PropsHall.Vasque(g, new Vector3(-52.2f, YH, ZA));
 
+            // Cordons de protection autour de la vasque centrale
+            PropsHall.LigneCordons(g, "Cordons_Vasque", new[] {
+                new Vector3(-51.0f, YH, ZA - 1.2f),
+                new Vector3(-53.4f, YH, ZA - 1.2f),
+                new Vector3(-53.4f, YH, ZA + 1.2f),
+                new Vector3(-51.0f, YH, ZA + 1.2f)
+            });
+
             // Lanterne de bronze au centre de la nef
             PropsHall.LanterneSuspendue(g, new Vector3(-48.8f, YC, ZA), 4.2f, 0.9f, 2.2f, 16f, true);
 
@@ -278,11 +286,21 @@ namespace Ennejma.EditorTools
             PropsInterieur.Divan(g, new Vector3(-45.3f, YH, zFace - s * 0.45f), yawWall, 2.4f, 0.8f, Pal.VeloursRouge);
             PropsInterieur.Tapis(g, new Vector3(-45f, YH, zc - s * 0.2f), 90f, 1.6f, 2.6f);
             if (nord)
+            {
                 PropsHall.NicheMarbreNoir(g, new Vector3(-53.6f, YH, zFace), 0f);
+                PropsHall.LigneCordons(g, "Cordons_Escalier_Nord", new[] {
+                    new Vector3(-46.8f, YH, zStair - 0.75f),
+                    new Vector3(-49.8f, YH, zStair - 0.75f)
+                });
+            }
             else
             {
-                PropsInterieur.Divan(g, new Vector3(-53.5f, YH, zFace - s * 0.45f), yawWall, 2.8f, 0.8f, Pal.VeloursRouge);
-                PropsInterieur.TableHexagonale(g, new Vector3(-55.05f, YH, zFace - s * 1.2f));
+                // Salle à manger / réception du bas-côté sud (visible frame 100 de la visite)
+                PropsInterieur.TableSalleAManger(g, new Vector3(-49.3f, YH, zFace - s * 1.5f), 0f, 3.8f, 1.0f);
+                PropsHall.LigneCordons(g, "Cordons_Salle_Manger", new[] {
+                    new Vector3(-46.5f, YH, zc - 0.5f),
+                    new Vector3(-52.2f, YH, zc - 0.5f)
+                });
             }
             PropsInterieur.TableHexagonale(g, new Vector3(-43.75f, YH, zFace - s * 1.2f));
             foreach (float x in new[] { -45.2f, -53.6f })
@@ -344,7 +362,7 @@ namespace Ennejma.EditorTools
             MeshKit.WBox("Mur_Nord", g, new Vector3(xc, YH + (h + 0.6f) * 0.5f, z1 + 0.25f), new Vector3(w + 1f, h + 0.6f, 0.5f), Pal.StucTreillis);
             MeshKit.WBox("Mur_Sud", g, new Vector3(xc, YH + (h + 0.6f) * 0.5f, z0 - 0.25f), new Vector3(w + 1f, h + 0.6f, 0.5f), Pal.StucTreillis);
             MeshKit.WBox("Mur_Ouest", g, new Vector3(x1 - 0.3f, YH + (h + 0.6f) * 0.5f, ZA), new Vector3(0.6f, h + 0.6f, d + 1f), Pal.StucTreillis);
-            PropsInterieur.PlafondCaissons(g, new Vector3(xc, YB, ZA), w, d, 1.4f);
+            PropsInterieur.PlafondCaissonsLosanges(g, new Vector3(xc, YB, ZA), w, d, 0.85f);
 
             // Lambris de marbre blanc (panneaux) et filet sombre
             MeshKit.WBox("Lambris_N", g, new Vector3(xc, YH + 1.3f, z1 - 0.02f), new Vector3(w, 2.6f, 0.04f), Pal.MarbreBlancPanneau, 0f, false);

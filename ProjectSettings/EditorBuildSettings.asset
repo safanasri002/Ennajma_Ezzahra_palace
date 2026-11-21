@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/02_Hall_Entree.unity
     guid: b75a1fd1e7032da4b97373350e874ab7
+  - enabled: 1
+    path: Assets/Scenes/03_Etage_Chambres.unity
+    guid: 2d11d0e117a45da4fba2302014373724
   m_configObjects: {}
