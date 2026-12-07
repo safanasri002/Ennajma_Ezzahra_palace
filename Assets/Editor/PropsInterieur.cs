@@ -430,8 +430,10 @@ namespace Ennejma.EditorTools
             BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.38f, 0f), new Vector3(0.86f, 0.76f, 0.86f));
         }
 
-        /// <summary>Grande table de salle à manger du palais avec vases et chaises (visible frame 100).</summary>
-        public static void TableSalleAManger(Transform parent, Vector3 pos, float yaw, float length = 3.6f, float width = 1.0f)
+        /// <summary>Grande table de salle à manger du palais avec vases et chaises (visible frame 100).
+        /// deuxRangees = false : une seule rangée de chaises côté +Z local, dossiers vers la salle
+        /// (table adossée à un mur, frames 100 et 502).</summary>
+        public static void TableSalleAManger(Transform parent, Vector3 pos, float yaw, float length = 3.6f, float width = 1.0f, bool deuxRangees = true)
         {
             var g = BuildKit.Group("Table_Salle_A_Manger", parent, pos, new Vector3(0f, yaw, 0f));
             // Plateau de marbre blanc
@@ -447,17 +449,25 @@ namespace Ennejma.EditorTools
             BuildKit.Cyl("Vase_G", g, new Vector3(-length * 0.32f, 0.93f, 0f), 0.10f, 0.30f, Pal.BleuSBS);
             BuildKit.Cyl("Vase_D", g, new Vector3(length * 0.32f, 0.93f, 0f), 0.10f, 0.30f, Pal.BleuSBS);
 
-            // Chaises disposées de part et d'autre de la table
+            // Chaises face à la table (l'assise est tournée vers -Z local)
+            if (!deuxRangees)
+            {
+                int n = Mathf.Max(2, Mathf.RoundToInt((length - 0.4f) / 0.65f));
+                float pas = (length - 0.4f) / n;
+                for (int i = 0; i < n; i++)
+                    ChaiseLyre(g, new Vector3(-length * 0.5f + 0.2f + (i + 0.5f) * pas, 0f, width * 0.5f + 0.36f), 0f);
+                return;
+            }
             int chairsPerSide = Mathf.Max(2, Mathf.RoundToInt((length - 0.6f) / 0.75f));
             float step = (length - 0.6f) / chairsPerSide;
             for (int i = 0; i < chairsPerSide; i++)
             {
                 float x = -length * 0.5f + 0.3f + (i + 0.5f) * step;
-                ChaiseLyre(g, new Vector3(x, 0f, -width * 0.5f - 0.38f), 0f);
-                ChaiseLyre(g, new Vector3(x, 0f, width * 0.5f + 0.38f), 180f);
+                ChaiseLyre(g, new Vector3(x, 0f, -width * 0.5f - 0.38f), 180f);
+                ChaiseLyre(g, new Vector3(x, 0f, width * 0.5f + 0.38f), 0f);
             }
-            ChaiseLyre(g, new Vector3(-length * 0.5f - 0.38f, 0f, 0f), 90f);
-            ChaiseLyre(g, new Vector3(length * 0.5f + 0.38f, 0f, 0f), -90f);
+            ChaiseLyre(g, new Vector3(-length * 0.5f - 0.38f, 0f, 0f), -90f);
+            ChaiseLyre(g, new Vector3(length * 0.5f + 0.38f, 0f, 0f), 90f);
         }
 
         /// <summary>Chaise cannée à dossier en lyre (assise tournée vers -Z local).</summary>

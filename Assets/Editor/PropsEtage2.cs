@@ -34,7 +34,7 @@ namespace Ennejma.EditorTools
         public static Material StucCisele => Get("Stuc_Cisele_1,7x1,7", new Color(0.9f, 0.87f, 0.8f), 0.15f);
         public static Material OnyxRouge => Get("Photo_Onyx_Rouge", new Color(0.45f, 0.1f, 0.08f), 0.8f);
         public static Material RosaceStuc => Get("Photo_Rosace_Stuc", new Color(0.9f, 0.87f, 0.8f), 0.15f);
-        public static Material BoisRouge => Get("Bois_Rouge_Sculpte", new Color(0.4f, 0.12f, 0.06f), 0.35f);
+        public static Material BoisRouge => Get("Bois_Cedre_Loge", new Color(0.52f, 0.21f, 0.09f), 0.4f);
         public static Material BoisSculpte => Get("Bois_Sculpte", new Color(0.55f, 0.3f, 0.15f), 0.35f);
         public static Material BoisTourne => Get("Bois_Tourne_Brun", new Color(0.3f, 0.14f, 0.07f), 0.4f);
         public static Material BoisSombre => Get("Bois_Sombre", new Color(0.28f, 0.16f, 0.08f), 0.3f);
@@ -103,7 +103,20 @@ namespace Ennejma.EditorTools
             new CaptureTool.Pose("10_z3_couloir_claustra", new Vector3(-56.2f, YE + 1.55f, 80.9f), new Vector3(0f, -90f, 0f)),
             new CaptureTool.Pose("11_z3_couloir_porte", new Vector3(-53f, YE + 1.55f, 89.2f), new Vector3(0f, 90f, 0f)),
             new CaptureTool.Pose("12_z3_porte_loge", new Vector3(-54.55f, YE + 1.55f, 77.9f), new Vector3(0f, -115f, 0f)),
-            new CaptureTool.Pose("13_z3_branche_nord", new Vector3(-59.7f, YE + 1.55f, 82.3f), new Vector3(0f, 0f, 0f)),
+            new CaptureTool.Pose("13_z3_porte_atelier", new Vector3(-59.4f, YE + 1.55f, 78.6f), new Vector3(0f, -100f, 0f)),
+            new CaptureTool.Pose("14_z3_loge_mashrabiya_vue_hall", new Vector3(-56.4f, YE + 1.55f, ZA), new Vector3(-18f, 90f, 0f)),
+            new CaptureTool.Pose("15_loge_baie_sud", new Vector3(-55.9f, YE + 1.65f, 77.5f), new Vector3(-25f, 90f, 0f)),
+            new CaptureTool.Pose("16_loge_baie_centrale", new Vector3(-55.9f, YE + 1.65f, 78.5f), new Vector3(-25f, 90f, 0f)),
+            new CaptureTool.Pose("17_loge_baie_nord", new Vector3(-55.9f, YE + 1.65f, 79.5f), new Vector3(-25f, 90f, 0f)),
+            new CaptureTool.Pose("18_loge_plongee_rdc", new Vector3(-57.1f, YE + 1.55f, 80.9f), new Vector3(42f, 175f, 0f)),
+            new CaptureTool.Pose("19_loge_plongee_ouest", new Vector3(-59.8f, YE + 1.55f, 78f), new Vector3(24f, 90f, 0f)),
+            new CaptureTool.Pose("20_loge_plongee_salon", new Vector3(-57.1f, YE + 1.55f, 75.1f), new Vector3(36f, 0f, 0f)),
+            new CaptureTool.Pose("21_atelier_couloir_porte", new Vector3(-59.3f, YE + 1.55f, 77.6f), new Vector3(2f, -80f, 0f)),
+            new CaptureTool.Pose("22_atelier_entree_vitrine", new Vector3(-62.35f, YE + 1.55f, 76.6f), new Vector3(10f, -96f, 0f)),
+            new CaptureTool.Pose("23_atelier_interieur_chevalets", new Vector3(-64.35f, YE + 1.55f, 76.3f), new Vector3(7f, -85f, 0f)),
+            new CaptureTool.Pose("24_atelier_mur_droit_cheminee", new Vector3(-63.05f, YE + 1.55f, 75.5f), new Vector3(4f, -28f, 0f)),
+            new CaptureTool.Pose("25_atelier_mur_gauche_tableaux", new Vector3(-63.2f, YE + 1.55f, 77.3f), new Vector3(4f, -148f, 0f)),
+            new CaptureTool.Pose("26_atelier_vue_retour_couloir", new Vector3(-63.6f, YE + 1.55f, 75.9f), new Vector3(3f, 72f, 0f)),
         };
 
         struct Opening
@@ -144,6 +157,7 @@ namespace Ennejma.EditorTools
             var ecran = BuildKit.Group("Z1_Ecran_G", root);
             var cage = BuildKit.Group("Z1_Escalier_Nord", root);
             var z3 = BuildKit.Group("Z3_Couloir_Mashrabiya", root);
+            var atelier = BuildKit.Group("Z6_Atelier_Baron", root);
             var game = BuildKit.Group("Z1_Gameplay", gameplay);
 
             BuildFloors(sols);
@@ -158,6 +172,7 @@ namespace Ennejma.EditorTools
             BuildEcranG(ecran);
             BuildEscalierNord(cage);
             BuildZ3(z3);
+            AtelierBaronBuilder.Build(atelier, game);
             BuildGameplay(game);
         }
 
@@ -171,57 +186,39 @@ namespace Ennejma.EditorTools
 
             Tapis(g, new Vector3(-49.3f, YE, 83.875f), 90f, 1.4f, 10.5f);
             Tapis(g, new Vector3(-49.3f, YE, 72.125f), 90f, 1.4f, 10.5f);
-            Tapis(g, new Vector3(-44.1f, YE, ZA), 0f, 1.2f, 7.2f);
-            Tapis(g, new Vector3(-54.5f, YE, ZA), 0f, 1.2f, 7.2f);
+            // Pas de tapis sur les passerelles : vues à travers le mashrabiya de la loge,
+            // elles doivent laisser plonger le regard vers le hall (f501-f502).
         }
 
         static void BuildHallBas(Transform parent)
         {
             var g = BuildKit.Group("Hall_Bas", parent);
 
-            MeshKit.WBox("Sol_Nef_Bas", g, new Vector3(-49.3f, YH - 0.1f, ZA), new Vector3(12f, 0.2f, 7.5f), PalEtage2.SolDamier);
-            MeshKit.WBox("Sol_BasCote_Nord", g, new Vector3(-49.3f, YH - 0.1f, 83.875f), new Vector3(12f, 0.2f, 4.25f), PalEtage2.SolDamier);
-            MeshKit.WBox("Sol_BasCote_Sud", g, new Vector3(-49.3f, YH - 0.1f, 72.125f), new Vector3(12f, 0.2f, 4.25f), PalEtage2.SolDamier);
+            // Rez-de-chaussée du hall IDENTIQUE à la scène 2 : même code (Scene02_HallBuilder),
+            // mêmes coordonnées monde. Vu depuis la galerie et la mashrabiya de la loge, on
+            // retrouve exactement le hall d'entrée : nef avec rigole et vasque, arcs outrepassés
+            // sur colonnes jumelées, bas-côtés lambris d'onyx avec divans et niche de marbre noir,
+            // escaliers de marbre rose, porte du bit gaâd, vestibule et descente.
+            // Pas de gameplay ni de transitions ici ; le plafond du vestibule est percé au droit
+            // de la niche Z8 (balcon au-dessus de la descente).
+            Scene02_HallBuilder.BuildHallRezDeChaussee(g);
 
-            MeshKit.WBox("Mur_Bas_Nord", g, new Vector3(-49.3f, YH + (YE - YH) * 0.5f, 86f), new Vector3(12f, YE - YH, 0.4f), PalEtage2.Stuc);
-            MeshKit.WBox("Mur_Bas_Sud", g, new Vector3(-49.3f, YH + (YE - YH) * 0.5f, 70f), new Vector3(12f, YE - YH, 0.4f), PalEtage2.Stuc);
-            MeshKit.WBox("Mur_Bas_Ouest", g, new Vector3(-55.5f, YH + (YE - YH) * 0.5f, ZA), new Vector3(0.4f, YE - YH, 16f), PalEtage2.Stuc);
-
-            MeshKit.ArcadeWall("Mur_Est_Bas", g, new Vector3(-43f, YH, 86f), 90f, 16f, YE - YH, 0.6f, 1, 2.6f, 2.2f, 15f,
+            // Mur est de la nef, partie basse : la scène 3 le coupe au niveau de la galerie
+            // (le tronçon haut, percé de la porte de la niche, est construit par BuildMurs).
+            // Ouverture identique à la scène 2 (arc de la descente) : 3,1 m de large,
+            // naissance à 2,9 m, colonnes jumelées à ±1,92 de l'axe.
+            MeshKit.ArcadeWall("Mur_Est_Bas", g, new Vector3(-43f, YH, 86f), 90f, 16f, YE - YH, 0.6f, 1, 3.1f, 2.9f, 15f,
                                PalEtage2.StucTreillis, PalEtage2.Stuc, 0.3f);
             for (int s = -1; s <= 1; s += 2)
-                ColonnesJumelees(g, new Vector3(-43.5f, YH, ZA + s * 1.6f), 90f, 3.6f, 0.1f, PalEtage2.MarbreColonne, 0.3f);
-
+                ColonnesJumelees(g, new Vector3(-43.6f, YH, ZA + s * 1.92f), 90f, 2.9f, 0.16f, PalEtage2.MarbreColonne, 0.42f);
+            // Habillage du mur est identique à la scène 2 (frame 066) : panneaux d'onyx
+            // rouge-brèche et bandeau de marbre vert de part et d'autre de l'arc.
             for (int s = -1; s <= 1; s += 2)
             {
-                float zArc = ZA + s * 4f;
-                var piers = MeshKit.ArcadeWall(s < 0 ? "Arcade_Basse_Sud" : "Arcade_Basse_Nord", g, new Vector3(XE, YH, zArc), 180f,
-                                               12f, YE - YH, 0.5f, 4, 2f, 3f, 12f, PalEtage2.StucTreillis, PalEtage2.Stuc, 0.28f);
-                foreach (float px in piers)
-                    ColonnesJumelees(g, new Vector3(XE - px, YH, zArc - s * 0.42f), 0f, 3f, 0.1f, PalEtage2.MarbreColonne);
+                float zm = ZA + s * 4.675f;
+                MeshKit.WBox("Habillage_Est_Onyx", g, new Vector3(-43.28f, YH + 1.25f, zm), new Vector3(0.04f, 2.5f, 6.05f), PalEtage2.OnyxRouge, 0f, false);
+                MeshKit.WBox("Habillage_Est_Bandeau", g, new Vector3(-43.265f, YH + 2.62f, zm), new Vector3(0.06f, 0.24f, 6.05f), PalEtage2.MarbreVert, 0f, false);
             }
-
-            MeshKit.WBox("Lambris_Onyx_Nord", g, new Vector3(-49.3f, YH + 1.25f, 85.77f), new Vector3(12f, 2.5f, 0.06f), PalEtage2.OnyxRouge, 0f, false);
-            MeshKit.WBox("Lambris_Onyx_Sud", g, new Vector3(-49.3f, YH + 1.25f, 70.23f), new Vector3(12f, 2.5f, 0.06f), PalEtage2.OnyxRouge, 0f, false);
-            MeshKit.WBox("Bandeau_Vert_Nord", g, new Vector3(-49.3f, YH + 2.62f, 85.77f), new Vector3(12f, 0.24f, 0.07f), PalEtage2.MarbreVert, 0f, false);
-            MeshKit.WBox("Bandeau_Vert_Sud", g, new Vector3(-49.3f, YH + 2.62f, 70.23f), new Vector3(12f, 0.24f, 0.07f), PalEtage2.MarbreVert, 0f, false);
-
-            for (int s = -1; s <= 1; s += 2)
-                BuildKit.Box("Rosace_Stuc_Bas", g, new Vector3(-55.28f, YH + 3.5f, ZA + s * 2.3f), new Vector3(1.7f, 1.7f, 0.03f), PalEtage2.RosaceStuc, -90f, false);
-
-            BuildKit.Box("Rigole_Bas", g, new Vector3(-47.7f, YH + 0.004f, ZA), new Vector3(7.5f, 0.008f, 0.22f), PalEtage2.EauSombre, 0f, false);
-            for (int s = -1; s <= 1; s += 2)
-                BuildKit.Box("Rigole_Bordure", g, new Vector3(-47.7f, YH + 0.005f, ZA + s * 0.17f), new Vector3(7.5f, 0.01f, 0.12f), PalEtage2.Marbre, 0f, false);
-            Vasque(g, new Vector3(-52.2f, YH, ZA));
-
-            MeshKit.WBox("Sol_Recess_Est", g, new Vector3(-42.7f, YH - 0.1f, ZA), new Vector3(1.2f, 0.2f, 2.6f), PalEtage2.SolDamier);
-            MeshKit.WBox("Fond_Recess_Est", g, new Vector3(-42.1f, YH + (3.75f - YH) * 0.5f, ZA), new Vector3(0.1f, 3.75f - YH, 2.6f), PalEtage2.Stuc);
-            MeshKit.WBox("Cote_Recess_Est_Nord", g, new Vector3(-42.7f, YH + (3.75f - YH) * 0.5f, 79.3f), new Vector3(1.2f, 3.75f - YH, 0.1f), PalEtage2.Stuc);
-            MeshKit.WBox("Cote_Recess_Est_Sud", g, new Vector3(-42.7f, YH + (3.75f - YH) * 0.5f, 76.7f), new Vector3(1.2f, 3.75f - YH, 0.1f), PalEtage2.Stuc);
-            MeshKit.WBox("Plafond_Recess_Est", g, new Vector3(-42.7f, 3.75f, ZA), new Vector3(1.2f, 0.1f, 2.6f), PalEtage2.Stuc, 0f, false);
-
-            BuildKit.PointLight("Lumiere_Bas_Nord", g, new Vector3(-45.5f, YH + 2.4f, 83.5f), new Color(1f, 0.78f, 0.52f), 0.6f, 7f);
-            BuildKit.PointLight("Lumiere_Bas_Sud", g, new Vector3(-53f, YH + 2.4f, 72.5f), new Color(1f, 0.78f, 0.52f), 0.6f, 7f);
         }
 
         static void BuildMurs(Transform parent)
@@ -231,19 +228,24 @@ namespace Ennejma.EditorTools
                 new Opening(-53.4f, 1.4f, 2.4f, "N1", "Z2", false, true),
                 new Opening(-50.95f, 1.2f, 2.4f, "N_STAIR", "Z0", true, false),
                 new Opening(-48.2f, 1.4f, 2.4f, "N2", "Z2", false, true),
-                new Opening(-45.6f, 1.4f, 2.4f, "N3", "Z3", true, false),
+                new Opening(-45.6f, 1.4f, 2.4f, "N3", "Z3", true, true),
             };
-            BuildWallX(parent, "Mur_Haut_Nord", 86f, XW, XE, YE, YC - YE, 0.4f, PalEtage2.Chaux, 85.8f, 0f, nord);
-            WainscotX(parent, "Lambris_Nord", 85.77f, XW, XE, nord);
+            // Stuc (et non Chaux) : le mur de fond de la galerie prolonge le mur Stuc du
+            // bas-côté RDC (Scene02, Mur_Exterieur) — sinon bande et patchs de teinte.
+            BuildWallX(parent, "Mur_Haut_Nord", 86f, XW, XE, YE, YC - YE, 0.4f, Pal.Stuc, 85.8f, 0f, nord);
+            // La baie N_STAIR n'est qu'un passage d'escalier, pas une porte : le lambris
+            // continue dessus (sinon lacune de bandeau au pied du mur de fond de la galerie).
+            WainscotX(parent, "Lambris_Nord", 85.77f, XW, XE,
+                System.Array.FindAll(nord, o => o.Id != "N_STAIR"));
             BuildKit.Box("Frise_Nord", parent, new Vector3(-49.3f, YE + 4.9f, 85.77f), new Vector3(12f, 0.08f, 0.06f), PalEtage2.BoisDore, 0f, false);
 
             var sud = new[]
             {
                 new Opening(-53.4f, 1.4f, 2.4f, "S1", "Z7", false, true),
                 new Opening(-48.2f, 1.4f, 2.4f, "S2", "Z7", false, true),
-                new Opening(-45.6f, 1.4f, 2.4f, "S3", "Z7", false, true),
+                new Opening(-45.6f, 1.4f, 2.4f, "S3", "Z7", false, true), // porte décorative, passage gardé (voir BuildWallX)
             };
-            BuildWallX(parent, "Mur_Haut_Sud", 70f, XW, XE, YE, YC - YE, 0.4f, PalEtage2.Chaux, 70.2f, 180f, sud);
+            BuildWallX(parent, "Mur_Haut_Sud", 70f, XW, XE, YE, YC - YE, 0.4f, Pal.Stuc, 70.2f, 180f, sud);
             WainscotX(parent, "Lambris_Sud", 70.23f, XW, XE, sud);
             BuildKit.Box("Frise_Sud", parent, new Vector3(-49.3f, YE + 4.9f, 70.23f), new Vector3(12f, 0.08f, 0.06f), PalEtage2.BoisDore, 0f, false);
 
@@ -252,15 +254,19 @@ namespace Ennejma.EditorTools
                 new Opening(ZA, 1.6f, 2.4f, "B", "Z8", true, false),
             };
             BuildWallZ(parent, "Mur_Haut_Est", -43.1f, 70f, 86f, YE, YC - YE, 0.4f, PalEtage2.Chaux, -43.3f, 90f, est);
-            WainscotZ(parent, "Lambris_Est", -43.33f, 70.2f, 85.8f, est);
+            // Le passage B n'a pas de porte (il donne sur la niche Z8 ouverte) : le lambris
+            // continue dessus, comme pour la baie de l'escalier du mur nord.
+            WainscotZ(parent, "Lambris_Est", -43.33f, 70.2f, 85.8f,
+                System.Array.FindAll(est, o => o.Id != "B"));
             BuildKit.Box("Frise_Est", parent, new Vector3(-43.33f, YE + 4.9f, ZA), new Vector3(0.06f, 0.08f, 15.6f), PalEtage2.BoisDore, 0f, false);
 
             // Mur ouest reculé derrière la loge (visite) : la loge devient un bloc libre que l'on
             // contourne par le nord, l'ouest et le sud. Ce mur porte la frise peinte et une seule
-            // porte (la porte du couloir O2, sculptée) ; le reste du mur est plein et continu.
+            // porte : celle de l'Atelier du Baron (salle 12 — frames 456, 514, panneau 12), juste à
+            // côté de la grande double porte « armoire » du fond ; l'atelier s'étend derrière le mur.
             var ouest = new[]
             {
-                new Opening(76.6f, 1.1f, 2.4f, "O2", "", false, true),
+                new Opening(AtelierBaronBuilder.DoorTargetZ, AtelierBaronBuilder.DoorW, AtelierBaronBuilder.DoorH, "Z6_Atelier", "Z6", true, false),
             };
             BuildWallZ(parent, "Mur_Haut_Ouest", -61.5f, 70f, 90f, YE, YC - YE, 0.4f, PalEtage2.Chaux, -61.3f, -90f, ouest);
             WainscotZ(parent, "Lambris_Ouest", -61.27f, 70.2f, 85.8f, ouest);
@@ -270,7 +276,7 @@ namespace Ennejma.EditorTools
             // Retours fermant les vides de part et d'autre du tour ouest (bord des coursives)
             MeshKit.WBox("Mur_Ouest_Coursive_Sud", parent, new Vector3(-55.5f, YE + 2.84f, 72.125f), new Vector3(0.4f, YC - YE, 4.25f), PalEtage2.Chaux);
             MeshKit.WBox("Mur_Ouest_Coursive_Nord", parent, new Vector3(-55.5f, YE + 2.84f, 83.875f), new Vector3(0.4f, YC - YE, 4.25f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Ouest_Tour_Sud", parent, new Vector3(-57.1f, YE + 2.84f, 74.15f), new Vector3(3.6f, 5.68f, 0.2f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Ouest_Tour_Sud", parent, new Vector3(-57.3f, YE + 2.84f, 74.15f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Chaux);
             // Fermeture du côté sud du tour (derrière la loge) : mur plein de x -61,5 à -58,9,
             // raccordé au mur bas — plus aucune ouverture sur l'extérieur
             MeshKit.WBox("Mur_Ouest_Tour_Sud_Ouest", parent, new Vector3(-60.2f, YE + 2.84f, 74.15f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Chaux);
@@ -294,7 +300,8 @@ namespace Ennejma.EditorTools
                 if (op.Leaf)
                 {
                     PorteSculptee(parent, new Vector3(op.Center, yBase, innerZ), yaw, op.Width - 0.1f, op.Height - 0.1f);
-                    BuildKit.InvisibleWall("Blocage_" + op.Id, parent, new Vector3(op.Center, yBase + op.Height * 0.5f, innerZ), new Vector3(op.Width, op.Height, 0.1f));
+                    if (!op.Passable)
+                        BuildKit.InvisibleWall("Blocage_" + op.Id, parent, new Vector3(op.Center, yBase + op.Height * 0.5f, innerZ), new Vector3(op.Width, op.Height, 0.1f));
                 }
                 cursor = right;
             }
@@ -319,7 +326,8 @@ namespace Ennejma.EditorTools
                 if (op.Leaf)
                 {
                     PorteSculptee(parent, new Vector3(innerX, yBase, op.Center), yaw, op.Width - 0.1f, op.Height - 0.1f);
-                    BuildKit.InvisibleWall("Blocage_" + op.Id, parent, new Vector3(innerX, yBase + op.Height * 0.5f, op.Center), new Vector3(0.1f, op.Height, op.Width));
+                    if (!op.Passable)
+                        BuildKit.InvisibleWall("Blocage_" + op.Id, parent, new Vector3(innerX, yBase + op.Height * 0.5f, op.Center), new Vector3(0.1f, op.Height, op.Width));
                 }
                 cursor = right;
             }
@@ -469,7 +477,8 @@ namespace Ennejma.EditorTools
         static void BuildEclairage(Transform parent)
         {
             var g = BuildKit.Group("Eclairage_Z1", parent);
-            LanterneSuspendue(g, new Vector3(-48.8f, YC, ZA), 2.4f, 0.8f, 5f, 10f, true);
+            // Lanterne centrale de la nef : fournie par le hall partagé (BuildHallRezDeChaussee),
+            // identique à la scène 2 — ne pas en ajouter une seconde ici.
 
             foreach (float x in new[] { -46f, -52.5f })
                 foreach (float z in new[] { 83.875f, 72.125f })
@@ -498,18 +507,28 @@ namespace Ennejma.EditorTools
             AddDoorMarker(g, "Z9", new Vector3(-41.68f, YE, ZA), 90f, 1.1f, 2.4f, "Z9", false);
         }
 
-        static void BuildEcranG(Transform parent)
+        /// <summary>Loge des moucharabiehs en cèdre, publique : la scène 2 l'appelle aussi pour
+        /// afficher la même loge au-dessus du transept (au lieu d'un simple panneau plaqué).</summary>
+        public static void BuildEcranG(Transform parent)
         {
             var g = BuildKit.Group("Ecran_G", parent);
-            const float w = 4f;      // ouverture z 76..80
+            const float w = 4f;      // z 76..80 (5 travées sur Est/Ouest)
             const float h = 3.2f;    // YE..YE+3.2
             const float xFront = -55.28f;
-            const float xBack = -58.9f;   // la loge est une vraie boîte de 3,6 m de profondeur (f164-181)
-
+            const float xBack = -58.9f;   // 3,62 m de profondeur (3 travées sur Nord/Sud)
+            float depth = xFront - xBack;
             float xm = (xFront + xBack) * 0.5f;
-            // Sol de la boîte ; plafond = claire-voie quadrillée sur panneaux lumineux (photo de la visite)
-            BuildKit.Box("Sol_Niche", g, new Vector3(xm, YE - 0.03f, ZA), new Vector3(xBack - xFront, 0.06f, w), PalEtage2.BoisSombre, 0f, false);
-            Tapis(g, new Vector3(xm, YE, ZA), 0f, 3.2f, 1.4f);
+
+            // Vide central total jusqu'au transept RDC (y = -1,28) : aucun plancher ni plafond en dessous.
+            // Poutre porteuse périmétrique en bois sombre sous les 4 façades de la loge (frames 502, 568).
+            // Face supérieure à YE + 0,02 : au-dessus des sols des passages (YE) pour éviter tout
+            // z-fighting sur la bande de 0,22 m qui dépasse de la loge (scintillement au déplacement).
+            BuildKit.Box("Ceinture_Est", g, new Vector3(xFront, YE - 0.18f, ZA), new Vector3(0.22f, 0.32f, w + 0.22f), PalEtage2.BoisSombre, 0f, false);
+            BuildKit.Box("Ceinture_Ouest", g, new Vector3(xBack, YE - 0.18f, ZA), new Vector3(0.22f, 0.32f, w + 0.22f), PalEtage2.BoisSombre, 0f, false);
+            BuildKit.Box("Ceinture_Nord", g, new Vector3(xm, YE - 0.18f, ZA + w * 0.5f), new Vector3(depth, 0.32f, 0.22f), PalEtage2.BoisSombre, 0f, false);
+            BuildKit.Box("Ceinture_Sud", g, new Vector3(xm, YE - 0.18f, ZA - w * 0.5f), new Vector3(depth, 0.32f, 0.22f), PalEtage2.BoisSombre, 0f, false);
+
+            // Plafond : claire-voie quadrillée sur panneaux lumineux orangés (frame 564)
             float yLat = YE + h;
             BuildKit.Box("Panneau_Lumineux", g, new Vector3(xm, yLat, ZA), new Vector3(3.5f, 0.03f, 3.8f), PalEtage2.PlafondLumineux, 0f, false);
             for (float gx = -1.75f; gx <= 1.76f; gx += 0.35f)
@@ -523,134 +542,125 @@ namespace Ennejma.EditorTools
             foreach (float lx in new[] { -0.9f, 0.9f })
                 BuildKit.PointLight("Lumiere_Plafond_Loge", g, new Vector3(xm + lx, YE + 2.7f, ZA), new Color(1f, 0.55f, 0.3f), 0.55f, 4.5f);
 
-            // Côté patio (ouest) : balustrade ajourée sur le vide (f175-181) + fond sombre en attendant Z5
-            var bp = BuildKit.Group("Balustrade_Patio_Loge", g, new Vector3(xBack, YE, ZA), new Vector3(0f, 90f, 0f));
-            BuildKit.Box("Allege_Patio", bp, new Vector3(0f, 0.475f, 0f), new Vector3(w, 0.95f, 0.08f), PalEtage2.BoisRouge, 0f, true);
-            for (int b = 0; b < 12; b++)
-                BuildKit.Cyl("Balustre_Patio", bp, new Vector3(-w * 0.5f + (b + 0.5f) * (w / 12f), 0.5f, 0f), 0.018f, 0.85f, PalEtage2.BoisTourne);
-            BuildKit.Box("Traverse_Patio", bp, new Vector3(0f, 0.95f, 0f), new Vector3(w, 0.08f, 0.08f), PalEtage2.BoisRouge, 0f, false);
-            Treillage(bp, new Vector3(0f, 1.65f, 0f), w - 0.02f, 1.1f, 0.016f, 0.105f, PalEtage2.BoisRouge);
-            BuildKit.Box("Lisse_Patio", bp, new Vector3(0f, 2.24f, 0f), new Vector3(w, 0.08f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-            BuildKit.InvisibleWall("Garde_Patio_Loge", g, new Vector3(xBack, YE + 1.2f, ZA), new Vector3(0.1f, 2.4f, w));
-            // Fond sombre supprimé : la balustrade ouest ouvre désormais sur le vrai passage du tour (visite)
-            MeshKit.WBox("Retour_Haut_Patio", g, new Vector3(xBack, YE + 2.75f, ZA), new Vector3(0.1f, 0.95f, 4.1f), PalEtage2.BoisSombre, 0f, true);
+            // Les 4 façades ajourées : 5 travées alternées sur Est/Ouest, 3 travées alternées sur Nord/Sud
+            BuildLogeFace(g, "Moucharabieh_Est", new Vector3(xFront, YE, ZA), -90f, w, h, 5, true);
+            BuildLogeFace(g, "Moucharabieh_Ouest", new Vector3(xBack, YE, ZA), 90f, w, h, 5, false);
+            BuildLogeFace(g, "Moucharabieh_Nord", new Vector3(xm, YE, ZA + w * 0.5f), 180f, depth, h, 3, false);
+            BuildLogeFace(g, "Moucharabieh_Sud", new Vector3(xm, YE, ZA - w * 0.5f), 0f, depth, h, 3, false);
+
+            // Garde-corps continus sur les 4 faces (sécurité autour du vide central)
+            BuildKit.InvisibleWall("Garde_Loge_Est", g, new Vector3(xFront, YE + h * 0.5f, ZA), new Vector3(0.14f, h, w));
+            BuildKit.InvisibleWall("Garde_Loge_Ouest", g, new Vector3(xBack, YE + h * 0.5f, ZA), new Vector3(0.14f, h, w));
+            BuildKit.InvisibleWall("Garde_Loge_Nord", g, new Vector3(xm, YE + h * 0.5f, ZA + w * 0.5f), new Vector3(depth, h, 0.14f));
+            BuildKit.InvisibleWall("Garde_Loge_Sud", g, new Vector3(xm, YE + h * 0.5f, ZA - w * 0.5f), new Vector3(depth, h, 0.14f));
+
+            // Éclairage orangé de la loge et puits vers le transept RDC
             foreach (float z in new[] { 77f, 79f })
                 BuildKit.PointLight("Lueur_Patio_Loge", g, new Vector3(-59.15f, YE + 1.5f, z), new Color(1f, 0.42f, 0.18f), 0.55f, 3f);
-
-            // Fronton moucharabieh en plan YZ, face vers +X (la coursive)
-            var f = BuildKit.Group("Moucharabieh", g, new Vector3(xFront, YE, ZA), new Vector3(0f, -90f, 0f));
-            float[] bays = { -1.5f, -0.5f, 0.5f, 1.5f };
-
-            // Cadre extérieur
-            BuildKit.Box("Rail_Bas", f, new Vector3(0f, 0.05f, 0f), new Vector3(w, 0.1f, 0.12f), PalEtage2.BoisRouge, 0f, false);
-            BuildKit.Box("Traverse_Rail", f, new Vector3(0f, 0.95f, 0f), new Vector3(w, 0.1f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-            BuildKit.Box("Lisse_Doree", f, new Vector3(0f, 1.02f, -0.01f), new Vector3(w, 0.04f, 0.12f), PalEtage2.BoisDore, 0f, false);
-            BuildKit.Box("Traverse_Arcs", f, new Vector3(0f, 1.92f, 0f), new Vector3(w, 0.08f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-            for (int s = -1; s <= 1; s += 2)
-                BuildKit.Box("Poteau_Exterieur", f, new Vector3(s * (w * 0.5f - 0.05f), h * 0.5f, 0f), new Vector3(0.1f, h, 0.12f), PalEtage2.BoisRouge, 0f, false);
-            foreach (float mx in new[] { -1f, 0f, 1f })
-            {
-                BuildKit.Box("Montant", f, new Vector3(mx, 1f, 0f), new Vector3(0.16f, 2f, 0.12f), PalEtage2.BoisRouge, 0f, false);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    BuildKit.Cyl("Colonnette", f, new Vector3(mx + s * 0.09f, 1.5f, -0.07f), 0.022f, 0.9f, PalEtage2.BoisTourne);
-                    BuildKit.Sph("Noeud_Colonnette", f, new Vector3(mx + s * 0.09f, 1.35f, -0.07f), Vector3.one * 0.05f, PalEtage2.BoisTourne);
-                }
-
-                // Panneau ciselé en léger relief sur le montant (frames 166-168)
-                BuildKit.BoxE("Panneau_Montant", f, new Vector3(mx, 1.02f, -0.075f), new Vector3(0.09f, 1.72f, 0.015f), PalEtage2.BoisSculpte, Vector3.zero, false);
-                BuildKit.BoxE("Pointe_Montant", f, new Vector3(mx, 1.93f, -0.075f), new Vector3(0.07f, 0.07f, 0.015f), PalEtage2.BoisDore, new Vector3(0f, 0f, 45f), false);
-            }
-
-            // Tympan ciselé doré au-dessus de chaque arc + frise peinte sombre (frames 165-169)
-            BuildKit.Box("Frise_Peinte", f, new Vector3(0f, 2.3f, 0.02f), new Vector3(w, 0.68f, 0.08f), PalEtage2.BoisSombre, 0f, false);
-            foreach (float bx in bays)
-            {
-                if (Mathf.Approximately(bx, -1.5f)) continue; // baie de porte : pas de balustrade
-                BuildKit.Arch("Fronton_Travee", f, new Vector3(bx, 2.06f, -0.03f), 0f, 0.5f, 0.2f, 0.02f, 0.05f, PalEtage2.BoisDore, 20f, 10, false);
-                BuildKit.BoxE("Rosette_Travee", f, new Vector3(bx, 2.3f, -0.03f), new Vector3(0.15f, 0.15f, 0.02f), PalEtage2.BoisDore, new Vector3(0f, 0f, 45f), false);
-                for (int s = -1; s <= 1; s += 2)
-                    BuildKit.Sph("Console_Travee", f, new Vector3(bx + s * 0.33f, 2.16f, -0.03f), Vector3.one * 0.055f, PalEtage2.BoisDore);
-            }
-            for (int i = 0; i < 3; i++)
-                BuildKit.BoxE("Medaillon_Intercalaire", f, new Vector3(-1f + i, 2.3f, -0.03f), new Vector3(0.18f, 0.18f, 0.02f), PalEtage2.BoisDore, new Vector3(0f, 0f, 45f), false);
-            BuildKit.Box("Corniche_Frise", f, new Vector3(0f, 2.68f, 0f), new Vector3(w + 0.1f, 0.08f, 0.14f), PalEtage2.BoisDore, 0f, false);
-
-            // Fenestrelles hautes (vitraux bleus)
-            BuildKit.Box("Bande_Fenestrelles", f, new Vector3(0f, 2.92f, 0.02f), new Vector3(w, 0.44f, 0.06f), PalEtage2.BoisSombre, 0f, false);
-            for (int i = 0; i < 7; i++)
-            {
-                float fx = -1.65f + i * 0.55f;
-                BuildKit.Box("Fenestrelle", f, new Vector3(fx, 2.92f, -0.02f), new Vector3(0.34f, 0.3f, 0.03f), PalEtage2.Vitrail, 0f, false);
-                BuildKit.Box("Croisillon_V", f, new Vector3(fx, 2.92f, -0.04f), new Vector3(0.03f, 0.3f, 0.02f), PalEtage2.BoisRouge, 0f, false);
-                BuildKit.Box("Croisillon_H", f, new Vector3(fx, 2.92f, -0.04f), new Vector3(0.34f, 0.03f, 0.02f), PalEtage2.BoisRouge, 0f, false);
-            }
-            BuildKit.Box("Corniche_Haute", f, new Vector3(0f, 3.16f, 0f), new Vector3(w + 0.1f, 0.08f, 0.16f), PalEtage2.BoisDore, 0f, false);
-
-            // Les 4 travées : arcs en fer à cheval + balustres tournés + mashrabiya fin en losange (frames 166-171)
-            foreach (float bx in bays)
-            {
-                bool baieBleue = Mathf.Approximately(bx, -0.5f); // jour bleu du patio derrière une baie (frame 171)
-
-                BuildKit.Arch("Arc_Travee", f, new Vector3(bx, 1.0f, 0.02f), 0f, 0.78f, 0.02f, 0.06f, 0.06f, PalEtage2.BoisRouge, 30f, 12, false);
-
-                for (int i = 0; i < 7; i++)
-                {
-                    float px = bx - 0.3f + i * 0.1f;
-                    BuildKit.Cyl("Balustre_Bas", f, new Vector3(px, 0.5f, 0.02f), 0.016f, 0.8f, PalEtage2.BoisTourne);
-                    BuildKit.Cyl("Collerette_Basse", f, new Vector3(px, 0.32f, 0.02f), 0.025f, 0.025f, PalEtage2.BoisTourne);
-                    BuildKit.Cyl("Collerette_Haute", f, new Vector3(px, 0.66f, 0.02f), 0.025f, 0.025f, PalEtage2.BoisTourne);
-                    BuildKit.Sph("Noeud_Balustre", f, new Vector3(px, 0.49f, 0.02f), Vector3.one * 0.042f, PalEtage2.BoisTourne);
-                }
-
-                Treillage(f, new Vector3(bx, 1.44f, 0.06f), 0.74f, 0.8f, 0.018f, 0.095f, PalEtage2.BoisRouge);
-                BuildKit.Box("Vitre_Fond_Travee", f, new Vector3(bx, 1.44f, 0.12f), new Vector3(0.74f, 0.8f, 0.02f),
-                             baieBleue ? PalEtage2.VerreBleuPale : PalEtage2.VitreJour, 0f, false);
-            }
-
-            // Baie de porte sud (z -1.5) du fronton : entrée du couloir Z3 (frames 169-171).
-            // Passage libre entre le poteau d'angle sud et le montant nord ; pas de vantail flottant.
-            {
-                // Linteau au-dessus de la porte
-                BuildKit.Box("Linteau_Portail", f, new Vector3(-1.5f, 2.16f, 0.02f), new Vector3(0.94f, 0.32f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-                BuildKit.Box("Linteau_Dore_Portail", f, new Vector3(-1.5f, 2.34f, 0.02f), new Vector3(1f, 0.06f, 0.12f), PalEtage2.BoisDore, 0f, false);
-                BuildKit.Arch("Fronton_Travee_Portail", f, new Vector3(-1.5f, 2.06f, -0.03f), 0f, 0.5f, 0.2f, 0.02f, 0.05f, PalEtage2.BoisDore, 20f, 10, false);
-            }
-
-            // Côté sud : écran festonné continu en bois rouge, identique aux autres côtés (visite —
-            // pas un mur) ; le mur plein Fond_Loge_Sud et la claustra intérieure sont supprimés.
-            {
-                var sud = BuildKit.Group("Ecran_Sud_Loge", g, new Vector3(xBack, YE, ZA - w * 0.5f), Vector3.zero);
-                foreach (float px in new[] { 0f, 1.2f, 2.4f, 3.56f })
-                    MeshKit.WBox("Pilastre_Sud", sud, new Vector3(px, 1.55f, 0f), new Vector3(0.12f, 3.1f, 0.1f), PalEtage2.BoisRouge);
-                BuildKit.Box("Poteau_Coin_Sud", sud, new Vector3(0f, 1.45f, 0f), new Vector3(0.18f, 2.9f, 0.18f), PalEtage2.BoisRouge, 0f, false);
-                float[] sudC = { 0.6f, 1.8f, 2.98f };
-                float[] sudW = { 1.2f, 1.2f, 1.16f };
-                for (int i = 0; i < 3; i++)
-                {
-                    float cx = sudC[i], cw = sudW[i];
-                    BuildKit.Box("Allege_Sud", sud, new Vector3(cx, 0.475f, 0f), new Vector3(cw - 0.05f, 0.95f, 0.08f), PalEtage2.BoisRouge, 0f, true);
-                    for (int b = 0; b < 8; b++)
-                        BuildKit.Cyl("Balustre_Sud", sud, new Vector3(cx - (cw - 0.12f) * 0.5f + (b + 0.5f) * ((cw - 0.12f) / 8f), 0.5f, 0f), 0.018f, 0.85f, PalEtage2.BoisTourne);
-                    BuildKit.Arch("Arc_Sud", sud, new Vector3(cx, 1.0f, 0f), 0f, cw - 0.16f, 0.02f, 0.05f, 0.05f, PalEtage2.BoisRouge, 30f, 14, false);
-                    Treillage(sud, new Vector3(cx, 1.85f, 0f), cw, 1.0f, 0.016f, 0.105f, PalEtage2.BoisRouge);
-                    BuildKit.Box("Lisse_Sud", sud, new Vector3(cx, 2.66f, 0f), new Vector3(cw + 0.08f, 0.08f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-                }
-                BuildKit.InvisibleWall("Garde_Sud_Loge", g, new Vector3(xm, YE + 1.3f, ZA - 2f), new Vector3(3.65f, 2.6f, 0.1f));
-            }
-
-            // Lueur rouge du cèdre qui déborde sur la coursive (frames 168-170)
             for (int s = -1; s <= 1; s += 2)
                 BuildKit.PointLight("Lueur_Rouge_Coursive", g, new Vector3(-54.8f, YE + 0.9f, ZA + s * 1.4f), new Color(1f, 0.32f, 0.2f), 0.22f, 2f);
-
-            // Trompe-l'œil supprimé : le tour ouest est maintenant un vrai passage autour de la loge
-            BuildKit.PointLight("Lumiere_Loge", g, new Vector3(-57.3f, YE + 2.2f, ZA), new Color(1f, 0.75f, 0.5f), 0.55f, 4f);
-
-            // Blocage de l'ouverture G : les baies à mashrabiya sont fermées, la baie de porte reste libre
-            BuildKit.InvisibleWall("Blocage_G", g, new Vector3(xFront, YE + 2.15f, ZA + 0.5f), new Vector3(0.1f, 2.3f, 2.8f));
-            BuildKit.InvisibleWall("Blocage_G_Sud_Haut", g, new Vector3(xFront, YE + 2.9f, ZA - 1.49f), new Vector3(0.1f, 1f, 1.1f));
+            BuildKit.PointLight("Lumiere_Loge", g, new Vector3(-57.1f, YE + 2.2f, ZA), new Color(1f, 0.75f, 0.5f), 0.65f, 5f);
+            BuildKit.PointLight("Lumiere_Loge_Descente", g, new Vector3(-57.1f, YE - 0.6f, ZA), new Color(1f, 0.85f, 0.68f), 0.9f, 8f);
             BuildKit.PointLight("Lueur_Caisson", g, new Vector3(-55.6f, YE + 1.4f, ZA), new Color(1f, 0.55f, 0.25f), 0.3f, 2.2f);
             LanterneMurale(g, new Vector3(-55.28f, YE + 2.2f, 75.9f), -90f, 0.6f, 5f);
+        }
+
+        // Façade en cèdre rouge de la loge : travées impaires à balustres ouverts + arc libre,
+        // travées paires à panneau mouluré + treillis en losange (frames 105, 456, 498, 506, 568).
+        static void BuildLogeFace(Transform parent, string name, Vector3 pos, float yaw, float faceW, float h, int baysCount, bool withClerestory)
+        {
+            var f = BuildKit.Group(name, parent, pos, new Vector3(0f, yaw, 0f));
+            float bayW = faceW / baysCount;
+
+            BuildKit.Box("Rail_Bas", f, new Vector3(0f, 0.05f, 0f), new Vector3(faceW, 0.1f, 0.12f), PalEtage2.BoisRouge, 0f, false);
+            BuildKit.Box("Traverse_Rail", f, new Vector3(0f, 0.95f, 0f), new Vector3(faceW, 0.1f, 0.1f), PalEtage2.BoisRouge, 0f, false);
+            BuildKit.Box("Lisse_Doree", f, new Vector3(0f, 1.02f, -0.01f), new Vector3(faceW, 0.04f, 0.12f), PalEtage2.BoisDore, 0f, false);
+            BuildKit.Box("Traverse_Arcs", f, new Vector3(0f, 1.94f, 0f), new Vector3(faceW, 0.08f, 0.1f), PalEtage2.BoisRouge, 0f, false);
+
+            for (int i = 0; i <= baysCount; i++)
+            {
+                float mx = -faceW * 0.5f + i * bayW;
+                bool corner = i == 0 || i == baysCount;
+                BuildKit.Box(corner ? "Poteau_Exterieur" : "Montant", f,
+                             new Vector3(mx, corner ? h * 0.5f : 1.0f, 0f),
+                             new Vector3(corner ? 0.12f : 0.13f, corner ? h : 2.0f, 0.12f), PalEtage2.BoisRouge, 0f, false);
+                if (!corner && withClerestory)
+                {
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        BuildKit.Cyl("Colonnette", f, new Vector3(mx + s * 0.075f, 1.5f, -0.065f), 0.018f, 0.9f, PalEtage2.BoisTourne);
+                        BuildKit.Sph("Noeud_Colonnette", f, new Vector3(mx + s * 0.075f, 1.35f, -0.065f), Vector3.one * 0.042f, PalEtage2.BoisTourne);
+                    }
+                    BuildKit.BoxE("Panneau_Montant", f, new Vector3(mx, 1.02f, -0.07f), new Vector3(0.07f, 1.72f, 0.015f), PalEtage2.BoisSculpte, Vector3.zero, false);
+                    BuildKit.BoxE("Pointe_Montant", f, new Vector3(mx, 1.93f, -0.07f), new Vector3(0.06f, 0.06f, 0.015f), PalEtage2.BoisDore, new Vector3(0f, 0f, 45f), false);
+                }
+            }
+
+            for (int i = 0; i < baysCount; i++)
+            {
+                float bx = -faceW * 0.5f + (i + 0.5f) * bayW;
+                bool isLattice = (i % 2) == 1;
+
+                BuildKit.Arch("Arc_Travee", f, new Vector3(bx, 1.0f, 0.01f), 0f, bayW - 0.14f, 0.02f, 0.055f, 0.06f, PalEtage2.BoisRouge, 30f, 12, false);
+
+                if (isLattice)
+                {
+                    // Travée fermée : panneau mouluré double face en bas + treillis en losange en haut
+                    BuildKit.Box("Allege_Panneau", f, new Vector3(bx, 0.5f, 0.01f), new Vector3(bayW - 0.12f, 0.82f, 0.06f), PalEtage2.BoisRouge, 0f, false);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        BuildKit.Box("Cadre_Panneau", f, new Vector3(bx, 0.5f, 0.01f + s * 0.035f), new Vector3(bayW - 0.24f, 0.64f, 0.02f), PalEtage2.BoisSombre, 0f, false);
+                        BuildKit.Box("Moulure_Panneau", f, new Vector3(bx, 0.5f, 0.01f + s * 0.048f), new Vector3(bayW - 0.34f, 0.52f, 0.015f), PalEtage2.BoisSculpte, 0f, false);
+                    }
+                    Treillage(f, new Vector3(bx, 1.45f, 0.03f), bayW - 0.12f, 0.84f, 0.016f, 0.095f, PalEtage2.BoisRouge);
+                }
+                else
+                {
+                    // Travée ouverte : balustres tournés ajourés (vue vers le RDC) + arc supérieur libre
+                    int balCount = Mathf.Max(5, Mathf.RoundToInt((bayW - 0.16f) / 0.105f));
+                    float span = bayW - 0.18f;
+                    for (int b = 0; b < balCount; b++)
+                    {
+                        float px = bx - span * 0.5f + (b + 0.5f) * (span / balCount);
+                        BuildKit.Cyl("Balustre_Bas", f, new Vector3(px, 0.5f, 0.01f), 0.016f, 0.82f, PalEtage2.BoisTourne);
+                        BuildKit.Cyl("Collerette_Basse", f, new Vector3(px, 0.32f, 0.01f), 0.024f, 0.025f, PalEtage2.BoisTourne);
+                        BuildKit.Cyl("Collerette_Haute", f, new Vector3(px, 0.66f, 0.01f), 0.024f, 0.025f, PalEtage2.BoisTourne);
+                        BuildKit.Sph("Noeud_Balustre", f, new Vector3(px, 0.49f, 0.01f), Vector3.one * 0.04f, PalEtage2.BoisTourne);
+                    }
+                }
+            }
+
+            // Frise haute : vitraux et tympans dorés côté nef, frise de bois ajourée/moulurée sur les 3 autres faces
+            BuildKit.Box("Frise_Peinte", f, new Vector3(0f, 2.3f, 0.02f), new Vector3(faceW, 0.68f, 0.08f), PalEtage2.BoisSombre, 0f, false);
+            if (withClerestory)
+            {
+                for (int i = 0; i < baysCount; i++)
+                {
+                    float bx = -faceW * 0.5f + (i + 0.5f) * bayW;
+                    BuildKit.Arch("Fronton_Travee", f, new Vector3(bx, 2.06f, -0.03f), 0f, 0.44f, 0.18f, 0.02f, 0.05f, PalEtage2.BoisDore, 20f, 10, false);
+                    BuildKit.BoxE("Rosette_Travee", f, new Vector3(bx, 2.3f, -0.03f), new Vector3(0.14f, 0.14f, 0.02f), PalEtage2.BoisDore, new Vector3(0f, 0f, 45f), false);
+                }
+                for (int i = 1; i < baysCount; i++)
+                {
+                    float mx = -faceW * 0.5f + i * bayW;
+                    BuildKit.BoxE("Medaillon_Intercalaire", f, new Vector3(mx, 2.3f, -0.03f), new Vector3(0.16f, 0.16f, 0.02f), PalEtage2.BoisDore, new Vector3(0f, 0f, 45f), false);
+                }
+                BuildKit.Box("Corniche_Frise", f, new Vector3(0f, 2.68f, 0f), new Vector3(faceW + 0.1f, 0.08f, 0.14f), PalEtage2.BoisDore, 0f, false);
+                BuildKit.Box("Bande_Fenestrelles", f, new Vector3(0f, 2.92f, 0.02f), new Vector3(faceW, 0.44f, 0.06f), PalEtage2.BoisSombre, 0f, false);
+                for (int i = 0; i < 7; i++)
+                {
+                    float fx = -1.65f + i * 0.55f;
+                    BuildKit.Box("Fenestrelle", f, new Vector3(fx, 2.92f, -0.02f), new Vector3(0.34f, 0.3f, 0.03f), PalEtage2.Vitrail, 0f, false);
+                    BuildKit.Box("Croisillon_V", f, new Vector3(fx, 2.92f, -0.04f), new Vector3(0.03f, 0.3f, 0.02f), PalEtage2.BoisRouge, 0f, false);
+                    BuildKit.Box("Croisillon_H", f, new Vector3(fx, 2.92f, -0.04f), new Vector3(0.34f, 0.03f, 0.02f), PalEtage2.BoisRouge, 0f, false);
+                }
+            }
+            else
+            {
+                BuildKit.Box("Bande_Haute", f, new Vector3(0f, 2.92f, 0.02f), new Vector3(faceW, 0.44f, 0.08f), PalEtage2.BoisRouge, 0f, false);
+                BuildKit.Box("Corniche_Frise", f, new Vector3(0f, 2.68f, 0f), new Vector3(faceW + 0.1f, 0.08f, 0.14f), PalEtage2.BoisDore, 0f, false);
+            }
+            BuildKit.Box("Corniche_Haute", f, new Vector3(0f, 3.16f, 0f), new Vector3(faceW + 0.1f, 0.08f, 0.16f), PalEtage2.BoisDore, 0f, false);
         }
 
         // Treillis en losange dans le plan XY local, barres découpées au rectangle
@@ -701,53 +711,40 @@ namespace Ennejma.EditorTools
             var g = BuildKit.Group("Couloir_Z3", parent);
 
             // ---- Sols hexagonaux : loge, tour complète (passages ouest/nord/sud autour de la loge), branche est ----
-            MeshKit.WBox("Sol_Z3_Loge", g, new Vector3(-57.09f, YE + 0.004f, ZA), new Vector3(3.6f, 0.008f, 3.9f), PalEtage2.SolHex);
-            MeshKit.WBox("Sol_Z3_Passage_Ouest", g, new Vector3(-60.2f, YE - 0.1f, 78f), new Vector3(2.6f, 0.2f, 7.5f), PalEtage2.SolHex);
+            // SOL LOGE RETIRÉ : vide sur le RDC (photos réelles)
+            //MeshKit.WBox("Sol_Z3_Loge", g, new Vector3(-57.09f, YE + 0.004f, ZA), new Vector3(3.6f, 0.008f, 3.9f), PalEtage2.SolHex);
+            // Passage ouest : le sol est prolongé sous le mur ouest (x = -61,7) pour boucher la fente
+            // visible au seuil de la porte de l'Atelier (l'ouverture traverse le mur de 0,4 m).
+            MeshKit.WBox("Sol_Z3_Passage_Ouest", g, new Vector3(-60.3f, YE - 0.1f, 78f), new Vector3(2.8f, 0.2f, 7.5f), PalEtage2.SolHex);
             MeshKit.WBox("Sol_Z3_Passage_Nord", g, new Vector3(-57.1f, YE - 0.1f, 80.875f), new Vector3(3.6f, 0.2f, 1.75f), PalEtage2.SolHex);
             MeshKit.WBox("Sol_Z3_Passage_Sud", g, new Vector3(-57.1f, YE - 0.1f, 75.125f), new Vector3(3.6f, 0.2f, 1.75f), PalEtage2.SolHex);
             MeshKit.WBox("Sol_Z3_Leg_Est", g, new Vector3(-53.05f, YE - 0.1f, 89.2f), new Vector3(16.5f, 0.2f, 1.6f), PalEtage2.SolHex);
             MeshKit.WBox("Sol_Z3_Vestibule", g, new Vector3(-45.7f, YE - 0.1f, 87.3f), new Vector3(1.8f, 0.2f, 2.2f), PalEtage2.SolHex);
 
-            // ---- Façade nord de la loge : écran continu à arcs festonnés vu du passage (f456) ----
-            // pilastres à x -58,9 / -57,7 / -56,5 / -55,34 ; l'écran va du coin ouest jusqu'au fronton,
-            // sans aucune ouverture (l'entrée de la loge = la baie de porte sud du fronton, côté passerelle).
-            var fac = BuildKit.Group("Facade_Loge_Z3", g, new Vector3(-58.9f, YE, 80f), Vector3.zero);
-            foreach (float px in new[] { 0f, 1.2f, 2.4f, 3.56f })
-                MeshKit.WBox("Pilastre_Facade", fac, new Vector3(px, 1.55f, 0f), new Vector3(0.12f, 3.1f, 0.1f), PalEtage2.BoisRouge);
-            BuildKit.Box("Poteau_Coin_Loge", fac, new Vector3(0f, 1.45f, 0f), new Vector3(0.18f, 2.9f, 0.18f), PalEtage2.BoisRouge, 0f, false);
-            BuildKit.Box("Linteau_Facade", fac, new Vector3(2.98f, 2.16f, 0f), new Vector3(1.2f, 0.32f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-            BuildKit.Box("Linteau_Dore_Facade", fac, new Vector3(2.98f, 2.34f, 0f), new Vector3(1.26f, 0.06f, 0.12f), PalEtage2.BoisDore, 0f, false);
-            // Écran continu sans ouverture (visite) : trois baies festonnées qui se suivent du coin ouest
-            // jusqu'au fronton ; l'entrée de la loge se fait uniquement par la baie de porte sud du fronton.
-            float[] bayC = { 0.6f, 1.8f, 2.98f };
-            float[] bayW = { 1.2f, 1.2f, 1.16f };
-            for (int i = 0; i < 3; i++)
-            {
-                float cx = bayC[i], cw = bayW[i];
-                BuildKit.Box("Allege_Facade", fac, new Vector3(cx, 0.475f, 0f), new Vector3(cw - 0.05f, 0.95f, 0.08f), PalEtage2.BoisRouge, 0f, true);
-                for (int b = 0; b < 8; b++)
-                    BuildKit.Cyl("Balustre_Facade", fac, new Vector3(cx - (cw - 0.12f) * 0.5f + (b + 0.5f) * ((cw - 0.12f) / 8f), 0.5f, 0f), 0.018f, 0.85f, PalEtage2.BoisTourne);
-                BuildKit.Arch("Arc_Facade", fac, new Vector3(cx, 1.0f, 0f), 0f, cw - 0.16f, 0.02f, 0.05f, 0.05f, PalEtage2.BoisRouge, 30f, 14, false);
-                Treillage(fac, new Vector3(cx, 1.85f, 0f), cw, 1.0f, 0.016f, 0.105f, PalEtage2.BoisRouge);
-                BuildKit.Box("Lisse_Facade", fac, new Vector3(cx, 2.66f, 0f), new Vector3(cw + 0.08f, 0.08f, 0.1f), PalEtage2.BoisRouge, 0f, false);
-            }
-            BuildKit.InvisibleWall("Garde_Facade_Loge", g, new Vector3(-57.125f, YE + 1.3f, 80f), new Vector3(3.65f, 2.6f, 0.1f));
-            BuildKit.InvisibleWall("Blocage_Facade_Haut", g, new Vector3(-56.1f, YE + 2.9f, 80f), new Vector3(1f, 1.2f, 0.1f));
+            // La façade nord de la loge (3 travées alternées) est construite dans BuildEcranG.
 
             // ---- Murs blancs de la tour ouest ----
-            MeshKit.WBox("Mur_Z3_LegOuest_Nord", g, new Vector3(-57.1f, YE + 2.84f, 81.8f), new Vector3(3.6f, 5.68f, 0.2f), PalEtage2.Chaux);
-            // Fermeture de l'ancienne branche nord (zone verte de la photo) : mur plein au fond du
-            // couloir, de x -61,5 (mur ouest) à x -58,9 (mur de droite) — aucune ouverture derrière.
+            // Mur nord du passage plein : l'Atelier du Baron est derrière la porte du mur ouest du
+            // couloir (AtelierBaronBuilder.DoorTargetZ, frames 456/514, panneau 12), à côté de la
+            // grande double porte « armoire ». L'ancien emplacement (x -60,4 à -55,7 ; z 81,9 à 88,3)
+            // reste fermé et réservé pour la future chambre à alcôve.
+            MeshKit.WBox("Mur_Z3_LegOuest_Nord", g, new Vector3(-57.3f, YE + 2.84f, 81.8f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Chaux);
+            // Fermeture de l'ancienne branche ouest (couloir z <= 81,8) ; la face est ensuite
+            // fermée par le mur est de l'ancien emplacement de l'Atelier (Mur_Ancien_Atelier_Ouest)
             MeshKit.WBox("Mur_Fond_Aile_Nord", g, new Vector3(-60.2f, YE + 2.84f, 81.8f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Chaux);
-            // Cloisons de scellement de l'ancienne branche (invisibles depuis les couloirs)
-            MeshKit.WBox("Mur_Fermeture_Aile_Est", g, new Vector3(-58.9f, YE + 2.84f, 85.05f), new Vector3(0.2f, 5.68f, 6.5f), PalEtage2.Chaux);
+            // Cloisons nord de l'ancien emplacement de l'Atelier (z = 88,4 ; sud de la branche du couloir)
             MeshKit.WBox("Mur_Fermeture_Aile_Nord", g, new Vector3(-60.2f, YE + 2.84f, 88.4f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Chaux);
             MeshKit.WBox("Mur_Fermeture_Aile_Nord2", g, new Vector3(-57.3f, YE + 2.84f, 88.4f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Chaux);
+            // Ancien emplacement de l'Atelier : fermeture ouest/est, sol et plafond (salle scellée en réserve)
+            MeshKit.WBox("Mur_Ancien_Atelier_Ouest", g, new Vector3(-60.5f, YE + 2.84f, 85.15f), new Vector3(0.2f, 5.68f, 6.5f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Ancien_Atelier_Est", g, new Vector3(-55.6f, YE + 2.84f, 87.2f), new Vector3(0.2f, 5.68f, 2.4f), PalEtage2.Chaux);
+            MeshKit.WBox("Sol_Ancien_Atelier", g, new Vector3(-58.05f, YE - 0.1f, 85.1f), new Vector3(4.7f, 0.2f, 6.4f), PalEtage2.SolHex);
+            BuildKit.Box("Plafond_Ancien_Atelier", g, new Vector3(-58.05f, YE + 3.7f, 85.1f), new Vector3(4.9f, 0.1f, 6.6f), PalEtage2.Chaux, 0f, false);
             MeshKit.WBox("Mur_Z3_LegEst_Sud", g, new Vector3(-51.15f, YE + 2.84f, 88.4f), new Vector3(9.1f, 5.68f, 0.2f), PalEtage2.Chaux);
             MeshKit.WBox("Mur_Z3_Est", g, new Vector3(-44.9f, YE + 2.84f, 88.1f), new Vector3(0.2f, 5.68f, 3.8f), PalEtage2.Chaux);
             MeshKit.WBox("Mur_Z3_Vestibule_Ouest", g, new Vector3(-46.5f, YE + 2.84f, 87.3f), new Vector3(0.2f, 5.68f, 2.2f), PalEtage2.Chaux);
 
-            // Mur nord : porte brune vers Z4 au fond du couloir (f464) —
+            // Mur nord de la branche : porte brune vers Z4 au fond du couloir (f464) —
             // vantail + blocage temporaires jusqu'à la construction de Z4 (étape 6)
             BuildWallX(g, "Mur_Z3_Nord", 90f, -61.5f, -44.8f, YE, 5.68f, 0.2f, PalEtage2.Chaux, 89.8f, 0f,
                        new[] { new Opening(-45.6f, 1.4f, 2.4f, "Z3_Z4", "Z4", true, true) });
@@ -764,23 +761,25 @@ namespace Ennejma.EditorTools
             MeshKit.WBox("Socle_PorteFond", pd, new Vector3(0.09f, 0.06f, 0f), new Vector3(0.68f, 0.12f, 1.47f), PalEtage2.BoisSombre);
             MeshKit.WBox("Corniche1_PorteFond", pd, new Vector3(0.09f, 2.4f, 0f), new Vector3(0.68f, 0.07f, 1.47f), PalEtage2.BoisSombre);
             MeshKit.WBox("Corniche2_PorteFond", pd, new Vector3(0.05f, 2.46f, 0f), new Vector3(0.76f, 0.06f, 1.55f), PalEtage2.BoisSombre);
-            MeshKit.WBox("Montant_G_PorteFond", pd, new Vector3(0.4f, 1.15f, -0.665f), new Vector3(0.06f, 2.3f, 0.09f), PalEtage2.BoisSombre);
-            MeshKit.WBox("Montant_D_PorteFond", pd, new Vector3(0.4f, 1.15f, 0.665f), new Vector3(0.06f, 2.3f, 0.09f), PalEtage2.BoisSombre);
-            MeshKit.WBox("Montant_C_PorteFond", pd, new Vector3(0.4f, 1.15f, 0f), new Vector3(0.06f, 2.3f, 0.05f), PalEtage2.BoisSombre);
-            MeshKit.WBox("Traverse_PorteFond", pd, new Vector3(0.4f, 2.13f, 0f), new Vector3(0.06f, 0.08f, 1.42f), PalEtage2.BoisSombre);
+            // Battement : montants/traverse avancés de 1 cm pour ne pas être coplanaires
+            // avec la face du corps (bandes scintillantes sur le cadre).
+            MeshKit.WBox("Montant_G_PorteFond", pd, new Vector3(0.41f, 1.15f, -0.665f), new Vector3(0.06f, 2.3f, 0.09f), PalEtage2.BoisSombre);
+            MeshKit.WBox("Montant_D_PorteFond", pd, new Vector3(0.41f, 1.15f, 0.665f), new Vector3(0.06f, 2.3f, 0.09f), PalEtage2.BoisSombre);
+            MeshKit.WBox("Montant_C_PorteFond", pd, new Vector3(0.41f, 1.15f, 0f), new Vector3(0.06f, 2.3f, 0.05f), PalEtage2.BoisSombre);
+            MeshKit.WBox("Traverse_PorteFond", pd, new Vector3(0.41f, 2.13f, 0f), new Vector3(0.06f, 0.08f, 1.42f), PalEtage2.BoisSombre);
             for (int v = -1; v <= 1; v += 2)
             {
                 float zv = v * 0.32f;
-                MeshKit.WBox("Vantail_PorteFond", pd, new Vector3(0.37f, 1.13f, zv), new Vector3(0.12f, 2.26f, 0.6f), PalEtage2.BoisSombre);
-                MeshKit.WBox("Fond_Panneau_Haut", pd, new Vector3(0.43f, 1.6f, zv), new Vector3(0.02f, 0.8f, 0.52f), PalEtage2.BoisSombre);
-                MeshKit.WBox("Panneau_Haut_PorteFond", pd, new Vector3(0.455f, 1.6f, zv), new Vector3(0.03f, 0.72f, 0.42f), PalEtage2.BoisSculpte);
-                MeshKit.WBox("Fond_Panneau_Bas", pd, new Vector3(0.43f, 0.72f, zv), new Vector3(0.02f, 0.72f, 0.52f), PalEtage2.BoisSombre);
-                MeshKit.WBox("Panneau_Bas_PorteFond", pd, new Vector3(0.455f, 0.72f, zv), new Vector3(0.03f, 0.62f, 0.42f), PalEtage2.BoisSculpte);
+                MeshKit.WBox("Vantail_PorteFond", pd, new Vector3(0.38f, 1.13f, zv), new Vector3(0.12f, 2.26f, 0.6f), PalEtage2.BoisSombre);
+                MeshKit.WBox("Fond_Panneau_Haut", pd, new Vector3(0.44f, 1.6f, zv), new Vector3(0.02f, 0.8f, 0.52f), PalEtage2.BoisSombre);
+                MeshKit.WBox("Panneau_Haut_PorteFond", pd, new Vector3(0.465f, 1.6f, zv), new Vector3(0.03f, 0.72f, 0.42f), PalEtage2.BoisSculpte);
+                MeshKit.WBox("Fond_Panneau_Bas", pd, new Vector3(0.44f, 0.72f, zv), new Vector3(0.02f, 0.72f, 0.52f), PalEtage2.BoisSombre);
+                MeshKit.WBox("Panneau_Bas_PorteFond", pd, new Vector3(0.465f, 0.72f, zv), new Vector3(0.03f, 0.62f, 0.42f), PalEtage2.BoisSculpte);
                 for (int c = 0; c < 5; c++)
                 {
                     float cy = 0.32f + c * 0.4f;
-                    BuildKit.Cyl("Clou_PorteFond", pd, new Vector3(0.42f, cy, zv - v * 0.27f), 0.012f, 0.02f, PalEtage2.Noir);
-                    BuildKit.Cyl("Clou_PorteFond", pd, new Vector3(0.42f, cy, zv + v * 0.27f), 0.012f, 0.02f, PalEtage2.Noir);
+                    BuildKit.Cyl("Clou_PorteFond", pd, new Vector3(0.44f, cy, zv - v * 0.27f), 0.012f, 0.02f, PalEtage2.Noir);
+                    BuildKit.Cyl("Clou_PorteFond", pd, new Vector3(0.44f, cy, zv + v * 0.27f), 0.012f, 0.02f, PalEtage2.Noir);
                 }
                 BuildKit.Cyl("Poignee_PorteFond", pd, new Vector3(0.48f, 1.05f, zv - v * 0.055f), 0.014f, 0.13f, PalEtage2.Noir);
             }

@@ -42,7 +42,15 @@ namespace Ennejma.EditorTools
         public static Material ChambreDivan => BuildKit.TexMat("Photo_Chambre_Divan", () => Photo("Photo_Chambre_Divan"), Vector2.one, 0.2f, Color.white);
 
         // Procéduraux
-        public static Material SolDamier => BuildKit.TexMat("Sol_Damier_Rose_Blanc", () => TexHall.Damier, Vector2.one, 0.7f, Color.white);
+        // Damier de losanges beige et blanc (nef et bas-côtés, photos officielles)
+        public static Material SolDamier => BuildKit.TexMat("Sol_Damier_Bege_Blanc", () => TexHall.Damier, Vector2.one, 0.7f, Color.white);
+        // Damier de losanges noirs et blancs (vestibule d'entrée, frames 052-053)
+        public static Material SolDamierNoir(float sx, float sz) =>
+            BuildKit.TexMat($"Sol_Damier_Noir_{sx:0.0}x{sz:0.0}", () => TexHall.DamierNoir, new Vector2(sx, sz), 0.7f, Color.white);
+        // Grandes dalles rose-crème posées en diagonale (hall, autour de la vasque)
+        public static Material SolDalles => BuildKit.TexMat("Sol_Dalles_Diagonales", () => TexHall.Dalles, new Vector2(1f / 1.2f, 1f / 1.2f), 0.65f, Color.white);
+        // Bande de « dents de scie » brun et blanc qui flanque la rigole (frames 068 & 069)
+        public static Material BordureChevrons => BuildKit.TexMat("Bordure_Chevrons_Brun_Blanc", () => TexHall.Chevrons, new Vector2(2f, 2f), 0.7f, Color.white);
         public static Material Lattes => BuildKit.TexMat("Plafond_Lattes", () => TexHall.Lattes, Vector2.one, 0.3f, Color.white);
         public static Material BoisRouge => BuildKit.Mat("Bois_Rouge_Sculpte", new Color(0.55f, 0.17f, 0.07f), 0.35f);
         public static Material BoisTourne => BuildKit.Mat("Bois_Tourne_Brun", new Color(0.3f, 0.14f, 0.07f), 0.4f);
@@ -51,25 +59,62 @@ namespace Ennejma.EditorTools
         public static Material VertDeGris => BuildKit.Mat("Bronze_Vert_de_Gris", new Color(0.36f, 0.45f, 0.43f), 0.35f, 0.4f);
         public static Material VeloursRouge => BuildKit.Mat("Velours_Rouge", new Color(0.62f, 0.13f, 0.1f), 0.12f);
         public static Material MarbreColonne => BuildKit.Mat("Marbre_Colonne_Rose", new Color(0.82f, 0.68f, 0.64f), 0.75f);
-        public static Material EauSombre => BuildKit.Mat("Eau_Rigole", new Color(0.12f, 0.2f, 0.2f), 0.97f);
+        public static Material EauSombre => BuildKit.Mat("Eau_Rigole", new Color(0.07f, 0.14f, 0.14f), 0.88f);
         public static Material VitreHaute => BuildKit.Emissive("Vitre_Haute", new Color(1f, 0.92f, 0.7f), new Color(1f, 0.85f, 0.55f) * 1.6f);
         public static Material Flamme => BuildKit.Emissive("Flamme_Vasque", new Color(1f, 0.8f, 0.5f), new Color(1f, 0.6f, 0.25f) * 3f);
     }
 
     public static class TexHall
     {
-        public static Texture2D Damier => BuildKit.ProcTexture("Tex_Sol_Damier_v1", 256, 256, Damier1m);
+        public static Texture2D Damier => BuildKit.ProcTexture("Tex_Sol_Damier_v2", 256, 256, Damier1m);
+        public static Texture2D Dalles => BuildKit.ProcTexture("Tex_Sol_Dalles_v1", 256, 256, Dalles1m);
+        public static Texture2D Chevrons => BuildKit.ProcTexture("Tex_Bordure_Chevrons_v1", 128, 256, ChevronsDents);
         public static Texture2D Lattes => BuildKit.ProcTexture("Tex_Plafond_Lattes_v1", 256, 256, Lattes1m);
+        public static Texture2D DamierNoir => BuildKit.ProcTexture("Tex_Sol_Damier_Noir_v1", 256, 256, DamierNoir1m);
 
-        // Damier de losanges (2 par mètre), rose et blanc, joints gris : un motif = 1 m
+        // Bande de « dents de scie » : triangles brun terracotta et blancs alternés de part et
+        // d'autre de l'axe de la bande. Motif 0,5 m le long de la bande, 0,5 m en travers.
+        static Color ChevronsDents(float u, float v)
+        {
+            float a = u * 2f; a -= Mathf.Floor(a);
+            float bord = 2f * Mathf.Abs(v - 0.5f);       // frontière en zigzag entre brun et blanc
+            Color brun = new Color(0.5f, 0.31f, 0.21f), blanc = new Color(0.92f, 0.88f, 0.82f);
+            if (Mathf.Abs(a - bord) < 0.014f) return new Color(0.5f, 0.45f, 0.4f);   // joint
+            return (a < bord ? brun : blanc) * (0.97f + 0.03f * Mathf.Sin(6.2832f * (2f * u + 3f * v) + 0.6f));
+        }
+
+        // Damier de losanges (2 par mètre), beige et blanc cassé, joints gris : un motif = 1 m
         static Color Damier1m(float u, float v)
         {
             float a = (u + v) * 2f, b = (u - v) * 2f + 8f;
             float fa = a - Mathf.Floor(a), fb = b - Mathf.Floor(b);
-            if (fa < 0.025f || fa > 0.975f || fb < 0.025f || fb > 0.975f) return new Color(0.55f, 0.5f, 0.48f);
-            bool rose = ((int)Mathf.Floor(a) + (int)Mathf.Floor(b)) % 2 == 0;
+            if (fa < 0.025f || fa > 0.975f || fb < 0.025f || fb > 0.975f) return new Color(0.56f, 0.51f, 0.45f);
+            bool beige = ((int)Mathf.Floor(a) + (int)Mathf.Floor(b)) % 2 == 0;
             float w = 0.97f + 0.03f * Mathf.Sin(6.2832f * (3f * u + 2f * v) + 1.7f);
-            return (rose ? new Color(0.8f, 0.6f, 0.56f) : new Color(0.94f, 0.92f, 0.89f)) * w;
+            return (beige ? new Color(0.79f, 0.68f, 0.53f) : new Color(0.93f, 0.91f, 0.86f)) * w;
+        }
+
+        // Grandes dalles rose-crème posées en diagonale, joints fins gris : un motif = 1 période
+        // diagonale (le matériau applique un tiling de 1/1,2 → dalles d'environ 0,85 × 1,2 m)
+        static Color Dalles1m(float u, float v)
+        {
+            float a = u + v, b = u - v + 1f;
+            float fa = a - Mathf.Floor(a), fb = b - Mathf.Floor(b);
+            if (fa < 0.02f || fb < 0.02f) return new Color(0.6f, 0.55f, 0.52f);
+            float wob = 0.5f * Mathf.Sin(6.2832f * (2f * u + 3f * v) + 1.3f) + 0.5f * Mathf.Sin(6.2832f * (5f * u - 2f * v) + 0.8f);
+            Color c = Color.Lerp(new Color(0.87f, 0.72f, 0.66f), new Color(0.94f, 0.85f, 0.8f), 0.5f + 0.35f * wob);
+            float vein = Mathf.Abs(Mathf.Sin(6.2832f * (u + 2f * v) + 4f * wob));
+            return vein < 0.05f ? Color.Lerp(c, new Color(0.72f, 0.56f, 0.5f), 0.5f) : c;
+        }
+
+        // Damier de losanges noirs et blancs (vestibule d'entrée, frames 052-053) : un motif = 1 m
+        static Color DamierNoir1m(float u, float v)
+        {
+            float a = (u + v) * 2f, b = (u - v) * 2f + 8f;
+            float fa = a - Mathf.Floor(a), fb = b - Mathf.Floor(b);
+            if (fa < 0.03f || fa > 0.97f || fb < 0.03f || fb > 0.97f) return new Color(0.42f, 0.42f, 0.43f);
+            bool noir = ((int)Mathf.Floor(a) + (int)Mathf.Floor(b)) % 2 == 0;
+            return (noir ? new Color(0.06f, 0.06f, 0.07f) : new Color(0.93f, 0.92f, 0.88f)) * (0.97f + 0.03f * Mathf.Sin(6.2832f * (2f * u + 3f * v) + 0.9f));
         }
 
         // Plafond à lattes de bois (8 lattes par mètre)
@@ -119,25 +164,65 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Imposte", g, new Vector3(0f, height - 0.05f, 0f), new Vector3(gap + radius * 3.2f, 0.12f, radius * 3f), Pal.Stuc, 0f, false);
         }
 
-        /// <summary>Vasque de marbre avec sa veilleuse, au bout de la rigole, dans un bassin carré affleurant.</summary>
+        /// <summary>
+        /// Vasque du hall, d'après les frames 069-075 : bassin carré EN CREUX dans le sol,
+        /// encadré d'un filet de marbre sombre affleurant, eau sombre aux pétales rouges ;
+        /// au centre, coupe ronde rose-crème moulurée sur piédouche, veilleuse allumée.
+        /// L'emprise au sol (bassin + cadre) vaut 2,1 m de côté : le sol est percé en face.
+        /// </summary>
         public static void Vasque(Transform parent, Vector3 pos)
         {
             var g = BuildKit.Group("Vasque", parent, pos);
-            const float s = 1.5f;
-            for (int k = 0; k < 4; k++)
+            const float s = 1.7f;               // côté du bassin carré en creux
+            const float fond = 0.3f;            // profondeur du creux
+            const float cadre = 0.2f;           // largeur du cadre de marbre affleurant
+            Material petales = BuildKit.Mat("Petales_Rouges", new Color(0.5f, 0.07f, 0.06f), 0.3f);
+
+            // Dalle de fond et cuvelage (quatre parois, du fond au niveau du sol)
+            BuildKit.Box("Fond", g, new Vector3(0f, -fond + 0.05f, 0f), new Vector3(s, 0.1f, s), Pal.MarbreRose, 0f, true);
+            float c = s * 0.5f - 0.06f;
+            foreach (float u in new[] { -c, c })
             {
-                float a = k * 90f * Mathf.Deg2Rad;
-                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                BuildKit.Box("Margelle", g, dir * (s * 0.5f - 0.08f) + Vector3.up * 0.01f, new Vector3(Mathf.Abs(dir.x) > 0.5f ? 0.16f : s, 0.02f, Mathf.Abs(dir.z) > 0.5f ? 0.16f : s), Pal.MarbreRose, 0f, false);
+                BuildKit.Box("Cuvelage_EO", g, new Vector3(u, -0.1f, 0f), new Vector3(0.12f, 0.2f, s), Pal.MarbreRose, 0f, false);
+                BuildKit.Box("Cuvelage_NS", g, new Vector3(0f, -0.1f, u), new Vector3(s - 0.24f, 0.2f, 0.12f), Pal.MarbreRose, 0f, false);
             }
-            BuildKit.Box("Bassin", g, new Vector3(0f, 0.004f, 0f), new Vector3(s - 0.3f, 0.008f, s - 0.3f), Pal.EauSombre, 0f, false);
-            BuildKit.Cyl("Pied", g, new Vector3(0f, 0.28f, 0f), 0.11f, 0.56f, Pal.Marbre);
-            BuildKit.Cyl("Coupe", g, new Vector3(0f, 0.62f, 0f), 0.42f, 0.16f, Pal.MarbreColonne);
-            BuildKit.Cyl("Coupe_Fond", g, new Vector3(0f, 0.55f, 0f), 0.25f, 0.06f, Pal.MarbreColonne);
-            BuildKit.Cyl("Veilleuse", g, new Vector3(0f, 0.79f, 0f), 0.08f, 0.18f, Pal.Flamme);
-            BuildKit.Cyl("Veilleuse_Cerclage", g, new Vector3(0f, 0.89f, 0f), 0.09f, 0.03f, Pal.Laiton);
-            BuildKit.PointLight("Lumiere_Vasque", g, new Vector3(0f, 1.1f, 0f), new Color(1f, 0.72f, 0.42f), 1.6f, 6f);
-            BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.5f, 0f), new Vector3(0.95f, 1f, 0.95f));
+            // Eau sombre au fond du creux, pétales flottants
+            BuildKit.Box("Eau", g, new Vector3(0f, -fond + 0.104f, 0f), new Vector3(s - 0.24f, 0.006f, s - 0.24f), Pal.EauSombre, 0f, false);
+            for (int i = 0; i < 7; i++)
+            {
+                float a = i * 2.399f, r = 0.15f + 0.42f * (i % 3) / 2f;
+                BuildKit.Box("Petale", g, new Vector3(Mathf.Cos(a) * r, -fond + 0.12f, Mathf.Sin(a) * r),
+                             new Vector3(0.09f, 0.004f, 0.05f), petales, a * Mathf.Rad2Deg, false);
+            }
+            // Cadre de marbre sombre affleurant autour du creux
+            float cf = s * 0.5f + cadre * 0.5f;
+            foreach (float u in new[] { -cf, cf })
+            {
+                BuildKit.Box("Cadre_EO", g, new Vector3(u, -0.045f, 0f), new Vector3(cadre, 0.1f, s + 2f * cadre), Pal.MarbreVert, 0f, true);
+                BuildKit.Box("Cadre_NS", g, new Vector3(0f, -0.045f, u), new Vector3(s, 0.1f, cadre), Pal.MarbreVert, 0f, true);
+            }
+
+            // Piédouche et coupe moulurée rose-crème, au centre du bassin
+            float y0 = -fond + 0.1f;
+            BuildKit.Cyl("Semelle", g, new Vector3(0f, y0 + 0.05f, 0f), 0.22f, 0.1f, Pal.Marbre);
+            BuildKit.Cyl("Fut", g, new Vector3(0f, y0 + 0.215f, 0f), 0.13f, 0.43f, Pal.MarbreColonne);
+            BuildKit.Cyl("Gorge", g, new Vector3(0f, y0 + 0.45f, 0f), 0.19f, 0.06f, Pal.Marbre);
+            BuildKit.Cyl("Coupe_Bas", g, new Vector3(0f, y0 + 0.525f, 0f), 0.30f, 0.09f, Pal.MarbreColonne);
+            BuildKit.Cyl("Coupe_Haut", g, new Vector3(0f, y0 + 0.615f, 0f), 0.41f, 0.09f, Pal.MarbreColonne);
+            BuildKit.Cyl("Baguette", g, new Vector3(0f, y0 + 0.67f, 0f), 0.44f, 0.03f, Pal.Marbre);
+            // Eau et pétales dans la coupe
+            BuildKit.Cyl("Eau_Coupe", g, new Vector3(0f, y0 + 0.655f, 0f), 0.36f, 0.012f, Pal.EauSombre);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * 1.9f + 0.5f, r = 0.1f + 0.16f * (i % 3);
+                BuildKit.Box("Petale_Coupe", g, new Vector3(Mathf.Cos(a) * r, y0 + 0.67f, Mathf.Sin(a) * r),
+                             new Vector3(0.07f, 0.004f, 0.04f), petales, a * Mathf.Rad2Deg, false);
+            }
+            // Veilleuse blanche allumée au centre de la coupe
+            BuildKit.Cyl("Veilleuse", g, new Vector3(0f, y0 + 0.72f, 0f), 0.07f, 0.13f, Pal.Marbre);
+            BuildKit.Cyl("Flamme", g, new Vector3(0f, y0 + 0.81f, 0f), 0.035f, 0.06f, Pal.Flamme);
+            BuildKit.PointLight("Lumiere_Vasque", g, new Vector3(0f, y0 + 1.05f, 0f), new Color(1f, 0.72f, 0.42f), 0.8f, 3.2f);
+            BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.3f, 0f), new Vector3(s, 0.6f, s));
         }
 
         /// <summary>Lanterne suspendue (cloche de verre ou lanterne de bronze), avec sa lumière.</summary>
@@ -197,8 +282,8 @@ namespace Ennejma.EditorTools
             BuildKit.Cyl("Bague", g, new Vector3(0f, 0.82f, 0f), 0.035f, 0.03f, Pal.Laiton);
         }
 
-        /// <summary>Cordon de musée en velours rouge entre deux points A et B (fléchissement réaliste).</summary>
-        public static void Cordon(Transform parent, Vector3 a, Vector3 b, float drop = 0.12f)
+        /// <summary>Cordon de musée entre deux points A et B (fléchissement réaliste).</summary>
+        public static void Cordon(Transform parent, Vector3 a, Vector3 b, float drop = 0.12f, Material corde = null)
         {
             var g = BuildKit.Group("Cordon", parent);
             const int segs = 6;
@@ -212,24 +297,27 @@ namespace Ennejma.EditorTools
                 Vector3 diff = p - prev;
                 float len = diff.magnitude;
                 var rot = Quaternion.FromToRotation(Vector3.up, diff);
-                BuildKit.Cyl("Segment", g, mid, 0.016f, len, Pal.VeloursRouge, rot.eulerAngles);
+                BuildKit.Cyl("Segment", g, mid, 0.016f, len, corde != null ? corde : Pal.VeloursRouge, rot.eulerAngles);
                 prev = p;
             }
         }
 
-        /// <summary>Ligne de potelets et cordons de protection de musée reliant plusieurs points au sol.</summary>
-        public static void LigneCordons(Transform parent, string name, Vector3[] points)
+        /// <summary>Ligne de potelets et cordons de protection de musée reliant plusieurs points au sol.
+        /// ferme = true : le dernier point est relié au premier (boucle fermée).</summary>
+        public static void LigneCordons(Transform parent, string name, Vector3[] points, Material corde = null, bool ferme = false)
         {
             var g = BuildKit.Group(name, parent);
             for (int i = 0; i < points.Length; i++)
             {
-                Potelet(g, points[i]);
-                if (i < points.Length - 1)
+                if (i < points.Length - 1 || ferme)
                 {
                     Vector3 a = points[i] + Vector3.up * 0.82f;
-                    Vector3 b = points[i + 1] + Vector3.up * 0.82f;
-                    Cordon(g, a, b);
+                    Vector3 b = points[(i + 1) % points.Length] + Vector3.up * 0.82f;
+                    Cordon(g, a, b, 0.12f, corde);
                 }
+                // Ligne fermée : le dernier point est le premier, son potelet est déjà posé
+                if (i == points.Length - 1 && ferme) break;
+                Potelet(g, points[i]);
             }
         }
     }
