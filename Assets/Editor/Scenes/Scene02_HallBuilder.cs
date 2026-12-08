@@ -153,7 +153,7 @@ namespace Ennejma.EditorTools
                 BuildKit.Arch("Arcature_Stuc", g, new Vector3(ax, 3.3f, 75.02f), 0f, 0.6f, 0.95f, 0.05f, 0.06f, Pal.Stuc, 20f, 12, true);
                 BuildKit.Arch("Arcature_Stuc", g, new Vector3(ax, 3.3f, 80.98f), 0f, 0.6f, 0.95f, 0.05f, 0.06f, Pal.Stuc, 20f, 12, true);
             }
-            PropsHall.NicheMarbreNoir(g, new Vector3(-38.4f, 0f, 81.22f), 180f);
+            PropsHall.NicheMarbreNoir(g, new Vector3(-38.4f, 0f, 81.02f), 0f);
             PropsInterieur.Divan(g, new Vector3(-37.9f, 0f, 75.45f), 180f, 2.2f, 0.8f, Pal.VeloursRouge);
             BuildKit.Arch("Arc_Vestibule", g, new Vector3(-39.2f, 0f, ZA), 90f, 5.4f, 1.6f, 0.4f, 0.25f, Pal.Chaux, 0f, 18, true);
             PropsHall.LanterneSuspendue(g, new Vector3(-38.4f, YV, ZA), 0.9f, 0.45f, 1.4f, 7f);
