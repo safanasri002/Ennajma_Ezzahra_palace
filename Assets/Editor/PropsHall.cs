@@ -165,64 +165,28 @@ namespace Ennejma.EditorTools
         }
 
         /// <summary>
-        /// Vasque du hall, d'après les frames 069-075 : bassin carré EN CREUX dans le sol,
-        /// encadré d'un filet de marbre sombre affleurant, eau sombre aux pétales rouges ;
-        /// au centre, coupe ronde rose-crème moulurée sur piédouche, veilleuse allumée.
-        /// L'emprise au sol (bassin + cadre) vaut 2,1 m de côté : le sol est percé en face.
+        /// Vasque d'origine du hall (première version du 14/11/2026, restaurée à la demande
+        /// du porteur du projet) : margelles de marbre rose affleurantes (1,5 m de côté),
+        /// film d'eau sombre, coupe rose-crème sur piédouche, veilleuse cerclée de laiton.
         /// </summary>
         public static void Vasque(Transform parent, Vector3 pos)
         {
             var g = BuildKit.Group("Vasque", parent, pos);
-            const float s = 1.7f;               // côté du bassin carré en creux
-            const float fond = 0.3f;            // profondeur du creux
-            const float cadre = 0.2f;           // largeur du cadre de marbre affleurant
-            Material petales = BuildKit.Mat("Petales_Rouges", new Color(0.5f, 0.07f, 0.06f), 0.3f);
-
-            // Dalle de fond et cuvelage (quatre parois, du fond au niveau du sol)
-            BuildKit.Box("Fond", g, new Vector3(0f, -fond + 0.05f, 0f), new Vector3(s, 0.1f, s), Pal.MarbreRose, 0f, true);
-            float c = s * 0.5f - 0.06f;
-            foreach (float u in new[] { -c, c })
+            const float s = 1.5f;
+            for (int k = 0; k < 4; k++)
             {
-                BuildKit.Box("Cuvelage_EO", g, new Vector3(u, -0.1f, 0f), new Vector3(0.12f, 0.2f, s), Pal.MarbreRose, 0f, false);
-                BuildKit.Box("Cuvelage_NS", g, new Vector3(0f, -0.1f, u), new Vector3(s - 0.24f, 0.2f, 0.12f), Pal.MarbreRose, 0f, false);
+                float a = k * 90f * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                BuildKit.Box("Margelle", g, dir * (s * 0.5f - 0.08f) + Vector3.up * 0.01f, new Vector3(Mathf.Abs(dir.x) > 0.5f ? 0.16f : s, 0.02f, Mathf.Abs(dir.z) > 0.5f ? 0.16f : s), Pal.MarbreRose, 0f, false);
             }
-            // Eau sombre au fond du creux, pétales flottants
-            BuildKit.Box("Eau", g, new Vector3(0f, -fond + 0.104f, 0f), new Vector3(s - 0.24f, 0.006f, s - 0.24f), Pal.EauSombre, 0f, false);
-            for (int i = 0; i < 7; i++)
-            {
-                float a = i * 2.399f, r = 0.15f + 0.42f * (i % 3) / 2f;
-                BuildKit.Box("Petale", g, new Vector3(Mathf.Cos(a) * r, -fond + 0.12f, Mathf.Sin(a) * r),
-                             new Vector3(0.09f, 0.004f, 0.05f), petales, a * Mathf.Rad2Deg, false);
-            }
-            // Cadre de marbre sombre affleurant autour du creux
-            float cf = s * 0.5f + cadre * 0.5f;
-            foreach (float u in new[] { -cf, cf })
-            {
-                BuildKit.Box("Cadre_EO", g, new Vector3(u, -0.045f, 0f), new Vector3(cadre, 0.1f, s + 2f * cadre), Pal.MarbreVert, 0f, true);
-                BuildKit.Box("Cadre_NS", g, new Vector3(0f, -0.045f, u), new Vector3(s, 0.1f, cadre), Pal.MarbreVert, 0f, true);
-            }
-
-            // Piédouche et coupe moulurée rose-crème, au centre du bassin
-            float y0 = -fond + 0.1f;
-            BuildKit.Cyl("Semelle", g, new Vector3(0f, y0 + 0.05f, 0f), 0.22f, 0.1f, Pal.Marbre);
-            BuildKit.Cyl("Fut", g, new Vector3(0f, y0 + 0.215f, 0f), 0.13f, 0.43f, Pal.MarbreColonne);
-            BuildKit.Cyl("Gorge", g, new Vector3(0f, y0 + 0.45f, 0f), 0.19f, 0.06f, Pal.Marbre);
-            BuildKit.Cyl("Coupe_Bas", g, new Vector3(0f, y0 + 0.525f, 0f), 0.30f, 0.09f, Pal.MarbreColonne);
-            BuildKit.Cyl("Coupe_Haut", g, new Vector3(0f, y0 + 0.615f, 0f), 0.41f, 0.09f, Pal.MarbreColonne);
-            BuildKit.Cyl("Baguette", g, new Vector3(0f, y0 + 0.67f, 0f), 0.44f, 0.03f, Pal.Marbre);
-            // Eau et pétales dans la coupe
-            BuildKit.Cyl("Eau_Coupe", g, new Vector3(0f, y0 + 0.655f, 0f), 0.36f, 0.012f, Pal.EauSombre);
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * 1.9f + 0.5f, r = 0.1f + 0.16f * (i % 3);
-                BuildKit.Box("Petale_Coupe", g, new Vector3(Mathf.Cos(a) * r, y0 + 0.67f, Mathf.Sin(a) * r),
-                             new Vector3(0.07f, 0.004f, 0.04f), petales, a * Mathf.Rad2Deg, false);
-            }
-            // Veilleuse blanche allumée au centre de la coupe
-            BuildKit.Cyl("Veilleuse", g, new Vector3(0f, y0 + 0.72f, 0f), 0.07f, 0.13f, Pal.Marbre);
-            BuildKit.Cyl("Flamme", g, new Vector3(0f, y0 + 0.81f, 0f), 0.035f, 0.06f, Pal.Flamme);
-            BuildKit.PointLight("Lumiere_Vasque", g, new Vector3(0f, y0 + 1.05f, 0f), new Color(1f, 0.72f, 0.42f), 0.8f, 3.2f);
-            BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.3f, 0f), new Vector3(s, 0.6f, s));
+            BuildKit.Box("Bassin", g, new Vector3(0f, 0.004f, 0f), new Vector3(s - 0.3f, 0.008f, s - 0.3f), Pal.EauSombre, 0f, false);
+            BuildKit.Cyl("Pied", g, new Vector3(0f, 0.28f, 0f), 0.11f, 0.56f, Pal.Marbre);
+            BuildKit.Cyl("Coupe", g, new Vector3(0f, 0.62f, 0f), 0.42f, 0.16f, Pal.MarbreColonne);
+            BuildKit.Cyl("Coupe_Fond", g, new Vector3(0f, 0.55f, 0f), 0.25f, 0.06f, Pal.MarbreColonne);
+            BuildKit.Cyl("Veilleuse", g, new Vector3(0f, 0.79f, 0f), 0.08f, 0.18f, Pal.Flamme);
+            BuildKit.Cyl("Veilleuse_Cerclage", g, new Vector3(0f, 0.89f, 0f), 0.09f, 0.03f, Pal.Laiton);
+            BuildKit.PointLight("Lumiere_Vasque", g, new Vector3(0f, 1.1f, 0f), new Color(1f, 0.72f, 0.42f), 1.6f, 6f);
+            BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.5f, 0f), new Vector3(0.95f, 1f, 0.95f));
         }
 
         /// <summary>Lanterne suspendue (cloche de verre ou lanterne de bronze), avec sa lumière.</summary>

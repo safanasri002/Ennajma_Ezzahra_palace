@@ -49,7 +49,7 @@ namespace Ennejma.EditorTools
             BuildKit.SetupInterior(new Color(0.6f, 0.55f, 0.48f), new Color(0.45f, 0.38f, 0.32f), new Color(0.28f, 0.22f, 0.18f), 0.3f);
 
             var root = new GameObject("=== HALL D'ENTREE ===").transform;
-            BuildVestibule(root);
+            BuildVestibule(root, false);
             BuildNef(root);
             BuildGalerieEtPlafond(root);
             BuildBasCote(root, true);
@@ -108,6 +108,10 @@ namespace Ennejma.EditorTools
             new CaptureTool.Pose("07_vestibule", new Vector3(-37.1f, 1.65f, ZA), new Vector3(8f, -90f, 0f)),
             new CaptureTool.Pose("08_loge_depuis_nef_ouest", new Vector3(-53.5f, YH + 1.65f, ZA), new Vector3(-42f, -90f, 0f)),
             new CaptureTool.Pose("09_porte_bit_gaad_rosaces", new Vector3(-56.3f, YH + 1.65f, ZA), new Vector3(6f, -90f, 0f)),
+            new CaptureTool.Pose("10_cordon_alcove_nord", new Vector3(-54.1f, YH + 1.65f, 75.8f), new Vector3(9f, -34f, 0f)),
+            new CaptureTool.Pose("11_cordon_alcove_sud", new Vector3(-54.1f, YH + 1.65f, 80.2f), new Vector3(9f, -146f, 0f)),
+            new CaptureTool.Pose("12_salon_nord_banc_divan", new Vector3(-57.0f, YH + 1.55f, 82.4f), new Vector3(12f, 16f, 0f)),
+            new CaptureTool.Pose("13_plafond_loge_ciel_check", new Vector3(-52.5f, YH + 1.65f, 80.5f), new Vector3(-34f, -125f, 0f)),
         };
 
         // =====================================================================  VESTIBULE ET DESCENTE
@@ -123,14 +127,21 @@ namespace Ennejma.EditorTools
             MeshKit.WBox("Mur_Vestibule_Ouest_S", g, new Vector3(-40.8f, YH + hV * 0.5f, 75.45f), new Vector3(0.4f, hV, 1.7f), Pal.Chaux);
             MeshKit.WBox("Mur_Vestibule_Ouest_N", g, new Vector3(-40.8f, YH + hV * 0.5f, 80.55f), new Vector3(0.4f, hV, 1.7f), Pal.Chaux);
             MeshKit.WBox("Facade_Est_Interieur", g, new Vector3(-36.3f, YH + hV * 0.5f, ZA), new Vector3(0.6f, hV, 6.8f), Pal.Chaux);
-            MeshKit.WBox("Mur_Descente_Sud", g, new Vector3(-41.95f, YH + hV * 0.5f, 76.5f), new Vector3(2.7f, hV, 0.4f), Pal.Chaux);
-            MeshKit.WBox("Mur_Descente_Nord", g, new Vector3(-41.95f, YH + hV * 0.5f, 79.5f), new Vector3(2.7f, hV, 0.4f), Pal.Chaux);
+            // Murs de la descente : leur extrémité ouest s'arrête à x = -43,26 et non plus
+            // à -43,30. À -43,30 leur face de bout était EXACTEMENT dans le plan de la face
+            // ouest du mur est de la nef (Mur_Est_Nef : x -43,30..-42,70) : les deux faces
+            // se disputaient la même profondeur et les piédroits de l'arc de la descente
+            // scintillaient (bandes verticales dans l'embrasure). 4 cm de retrait suffisent.
+            MeshKit.WBox("Mur_Descente_Sud", g, new Vector3(-41.93f, YH + hV * 0.5f, 76.5f), new Vector3(2.66f, hV, 0.4f), Pal.Chaux);
+            MeshKit.WBox("Mur_Descente_Nord", g, new Vector3(-41.93f, YH + hV * 0.5f, 79.5f), new Vector3(2.66f, hV, 0.4f), Pal.Chaux);
             // Plafond du vestibule. Dans la scène 3, la niche Z8 (balcon au-dessus de la
             // descente) occupe x -43,3..-41,5 / z 77,1..78,9 et monte jusqu'à y 6,92 : on
             // découpe le plafond autour d'elle et du mur est de la nef (x -43,3..-42,9)
             // pour ne traverser aucun des deux volumes.
             if (!trouPlafondNiche)
-                BuildKit.Box("Plafond_Vestibule", g, new Vector3(-39.95f, YV + 0.1f, ZA), new Vector3(6.9f, 0.2f, 7f), Pal.Chaux, 0f, false);
+                // Même règle : la dalle ne s'arrête pas à x = -43,30 (plan de la face du mur),
+                // sinon le chant du plafond et le mur scintillent au-dessus de l'arc.
+                BuildKit.Box("Plafond_Vestibule", g, new Vector3(-39.88f, YV + 0.1f, ZA), new Vector3(6.76f, 0.2f, 7f), Pal.Chaux, 0f, false);
             else
             {
                 BuildKit.Box("Plafond_Vestibule_Est", g, new Vector3(-39.0f, YV + 0.1f, ZA), new Vector3(5.0f, 0.2f, 7f), Pal.Chaux, 0f, false);
@@ -158,15 +169,17 @@ namespace Ennejma.EditorTools
             BuildKit.Arch("Arc_Vestibule", g, new Vector3(-39.2f, 0f, ZA), 90f, 5.4f, 1.6f, 0.4f, 0.25f, Pal.Chaux, 0f, 18, true);
             PropsHall.LanterneSuspendue(g, new Vector3(-38.4f, YV, ZA), 0.9f, 0.45f, 1.4f, 7f);
 
-            // Descente : 8 marches de marbre rose, lambris rose à filet noir, arcs blancs
+            // Descente : 8 marches de marbre rose, lambris rose à filet noir
             BuildKit.Stairs("Descente_Marbre_Rose", g, new Vector3(-43f, YH, ZA), 90f, 2.6f, 8, Rise, Tread, Pal.MarbreRose);
-            PropsInterieur.Panneau(g, "Lambris_Descente_Sud", new Vector3(-41.95f, (YH + 1.2f) * 0.5f, 76.72f), 2.7f, 1.2f - YH, 0f, Pal.MarbreRose, true);
-            PropsInterieur.Panneau(g, "Lambris_Descente_Nord", new Vector3(-41.95f, (YH + 1.2f) * 0.5f, 79.28f), 2.7f, 1.2f - YH, 0f, Pal.MarbreRose, true);
+            // Lambris et filets de la descente reculés comme les murs (x = -43,26) : leur chant
+            // ouest ne doit pas tomber dans le plan de la face du mur est de la nef.
+            PropsInterieur.Panneau(g, "Lambris_Descente_Sud", new Vector3(-41.93f, (YH + 1.2f) * 0.5f, 76.72f), 2.66f, 1.2f - YH, 0f, Pal.MarbreRose, true);
+            PropsInterieur.Panneau(g, "Lambris_Descente_Nord", new Vector3(-41.93f, (YH + 1.2f) * 0.5f, 79.28f), 2.66f, 1.2f - YH, 0f, Pal.MarbreRose, true);
             // Bandeaux de marbre vert sombre au sommet des lambris de la descente
-            MeshKit.WBox("Filet_Descente_S", g, new Vector3(-41.95f, 1.28f, 76.72f), new Vector3(2.7f, 0.16f, 0.06f), Pal.MarbreVert, 0f, false);
-            MeshKit.WBox("Filet_Descente_N", g, new Vector3(-41.95f, 1.28f, 79.28f), new Vector3(2.7f, 0.16f, 0.06f), Pal.MarbreVert, 0f, false);
-            BuildKit.Arch("Arc_Descente_1", g, new Vector3(-41.4f, 0f, ZA), 90f, 2.6f, 3.0f, 0.3f, 0.2f, Pal.Chaux, 0f, 12, false);
-            BuildKit.Arch("Arc_Descente_2", g, new Vector3(-42.6f, 0f, ZA), 90f, 2.6f, 3.0f, 0.3f, 0.2f, Pal.Chaux, 0f, 12, false);
+            MeshKit.WBox("Filet_Descente_S", g, new Vector3(-41.93f, 1.28f, 76.72f), new Vector3(2.66f, 0.16f, 0.06f), Pal.MarbreVert, 0f, false);
+            MeshKit.WBox("Filet_Descente_N", g, new Vector3(-41.93f, 1.28f, 79.28f), new Vector3(2.66f, 0.16f, 0.06f), Pal.MarbreVert, 0f, false);
+            // Pas d'arcs sous le plafond de la descente (les deux doubleaux blancs ont été retirés
+            // à la demande du porteur du projet ; le grand arc du vestibule, plus haut, est conservé).
 
             BuildKit.Info(g, new Vector3(-38.6f, 1.2f, ZA), new Vector3(3.5f, 2.4f, 5.5f), "Le vestibule",
                 "Bienvenue dans le palais Ennejma Ezzahra, construit de 1912 à 1922 par le baron Rodolphe d'Erlanger, " +
@@ -178,13 +191,12 @@ namespace Ennejma.EditorTools
         {
             var g = BuildKit.Group("Grande_Nef", root);
 
-            // Moitié EST de la nef en damier beige et blanc (frames 068-069 : le damier couvre
-            // la zone de la descente, les grandes dalles diagonales entourent la vasque) ; la
-            // moitié ouest du dallage est posée par BuildTranseptOuest. Filet de marbre à la
-            // jonction des deux zones, interrompu par la rigole et ses dents de scie.
-            MeshKit.WBox("Sol_Nef_Est", g, new Vector3(-45.4f, YH - 0.1f, ZA), new Vector3(4.2f, 0.2f, 7.5f), Pal.SolDamier);
-            foreach (float zf in new[] { 75.74f, 80.51f })
-                MeshKit.WBox("Joint_Sol", g, new Vector3(-47.5f, YH + 0.008f, zf), new Vector3(0.14f, 0.016f, zf < 78f ? 2.98f : 3.48f), Pal.Marbre, 0f, false);
+            // Moitié EST de la nef en damier beige et blanc avancée jusqu'au bord ouest de la vasque (x = -50,05) ;
+            // la moitié ouest du dallage (x = -58,9..-50,05) est posée par BuildTranseptOuest.
+            MeshKit.WBox("Sol_Nef_Est", g, new Vector3(-46.675f, YH - 0.1f, ZA), new Vector3(6.75f, 0.2f, 7.5f), Pal.SolDamier);
+            // Bandeau continu de marbre blanc sur toute la largeur (muret escalier sud z = 71,95 -> muret escalier nord z = 84,05),
+            // bord est affleurant exactement la margelle ouest de la vasque (x = -50,05)
+            MeshKit.WBox("Joint_Sol", g, new Vector3(-50.12f, YH + 0.008f, ZA), new Vector3(0.14f, 0.016f, 12.10f), Pal.Marbre, 0f, false);
 
             // Mur est : grand pan percé de l'arc de la descente (de z = 86 à z = 70).
             // La scène 3 le construit en deux tronçons (bas jusqu'à la galerie + mur haut
@@ -194,19 +206,38 @@ namespace Ennejma.EditorTools
             // hauteur s'arrête sous la passerelle est (y = 3,62) : 3,1 m de large, sommet 4,85 m.
             if (murEstComplet)
             {
+                // Mur est complet (de YH jusqu'au plafond doré) + porte sculptée flush sur la galerie est
+                // (côté hall x <= -43,30 uniquement, sans aucun volume dépassant dans le plafond du vestibule)
                 MeshKit.ArcadeWall("Mur_Est_Nef", g, new Vector3(-43f, YH, 86f), 90f, 16f, YC - YH + 0.3f, 0.6f, 1, 3.1f, 2.9f, 15f,
                                    Pal.StucTreillis, Pal.Stuc, 0.3f);
                 foreach (float zs in new[] { ZA - 1.92f, ZA + 1.92f })
                     PropsHall.ColonnesJumelees(g, new Vector3(-43.6f, YH, zs), 90f, 2.9f, 0.16f, Pal.MarbreColonne, 0.42f);
 
-                // Habillage du mur est d'après la frame 066 : grands panneaux de marbre
-                // rouge-brèche flanquant l'arc de la descente, bandeau de marbre vert sombre,
-                // stuc ciselé au-dessus (déjà porté par le mur). Pans z 70,3..76,35 et 79,65..85,7.
-                foreach (float zs in new[] { 73.325f, 82.675f })
+                // Habillage du mur est d'après la frame 066 : grands panneaux de brèche brun-marron
+                // flanquant l'arc de la descente, bandeau de marbre vert sombre, stuc ciselé au-dessus
+                // (déjà porté par le mur). Pans z 70,3..76,35 et 79,65..85,7.
+                // Les deux pans sont des plaques PLEINES qui traversent la face du mur (face visible
+                // à x = -43,405 pour le lambris, -43,465 pour le bandeau) au lieu de s'arrêter pile au
+                // ras du mur : avant, la face avant de l'habillage était exactement à x = -43,30,
+                // c'est-à-dire dans le même plan que la face ouest du mur -> z-fighting (le mur
+                // scintillait entre l'onyx et le stuc dès qu'on bougeait). Les deux pans sont le
+                // miroir exact l'un de l'autre et portent le MÊME matériau marron.
+                for (int s = -1; s <= 1; s += 2)
                 {
-                    MeshKit.WBox("Habillage_Est_Onyx", g, new Vector3(-43.28f, YH + 1.25f, zs), new Vector3(0.04f, 2.5f, 6.05f), Pal.OnyxRouge, 0f, false);
-                    MeshKit.WBox("Habillage_Est_Bandeau", g, new Vector3(-43.265f, YH + 2.62f, zs), new Vector3(0.06f, 0.24f, 6.05f), Pal.MarbreVert, 0f, false);
+                    float zs = ZA + s * 4.675f;
+                    MeshKit.WBox("Habillage_Est_Onyx", g, new Vector3(-43.355f, YH + 1.25f, zs), new Vector3(0.10f, 2.5f, 6.05f), Pal.OnyxRouge, 0f, false);
+                    MeshKit.WBox("Habillage_Est_Bandeau", g, new Vector3(-43.425f, YH + 2.62f, zs), new Vector3(0.08f, 0.24f, 6.05f), Pal.MarbreVert, 0f, false);
                 }
+
+                // Porte sculptée en applique côté galerie (cohérente visuellement depuis la nef, sans creuser le vestibule)
+                foreach (float zp in new[] { 73.62f, 82.38f })
+                {
+                    BuildKit.Box("Lambris_Est", g, new Vector3(-43.33f, YG + 0.425f, zp), new Vector3(0.06f, 0.85f, 6.84f), Pal.BoisSculpte, 0f, false);
+                    BuildKit.Box("Chapiteau_Est", g, new Vector3(-43.33f, YG + 0.88f, zp), new Vector3(0.08f, 0.06f, 6.84f), Pal.BoisDore, 0f, false);
+                }
+                PropsInterieur.PorteSculptee(g, new Vector3(-43.30f, YG, ZA), 90f, 1.3f, 2.4f);
+                BuildKit.Box("Linteau_Dore_B", g, new Vector3(-43.36f, YG + 2.52f, ZA), new Vector3(0.08f, 0.24f, 2.2f), Pal.BoisDore, 0f, false);
+                BuildKit.Box("Frise_Est", g, new Vector3(-43.33f, YG + 4.9f, ZA), new Vector3(0.06f, 0.08f, 15.6f), Pal.BoisDore, 0f, false);
             }
 
             // Arcades basses nord et sud : 4 arcs outrepassés sur colonnes jumelées de marbre rose
@@ -222,38 +253,13 @@ namespace Ennejma.EditorTools
                 }
             }
 
-            // Rigole d'eau et vasque, d'après les frames 068-075 : la vasque est au CENTRE du
-            // hall, sur l'axe ; rien devant la porte du bit gaâd. Une seule rigole naît du
-            // bassin carré en creux et court vers l'est jusqu'à l'arc de la descente. De chaque
-            // côté, entre le filet de marbre et les dalles, une bande de « dents de scie » brun
-            // et blanc ; des potelets à cordons protègent le bassin et la rigole.
-            const float XV = -49.3f;            // vasque au centre de la nef (portée 12 m)
-            const float rigW = 0.26f;           // largeur du plan d'eau
-            const float bordH = 0.06f;          // hauteur des filets de marbre
-            const float demiBassin = 1.05f;     // demi-emprise du bassin et de son cadre (2,1 m)
-            float xEau0 = XV + demiBassin;      // bord est du bassin : -48,25
-            float eauLen = XE - xEau0;          // 4,95 m jusqu'à l'arc est
-            float xEau = (xEau0 + XE) * 0.5f;
-            BuildKit.Box("Rigole_Eau", g, new Vector3(xEau, YH + 0.02f, ZA), new Vector3(eauLen, 0.04f, rigW), Pal.EauSombre, 0f, false);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                BuildKit.Box("Rigole_Bord", g, new Vector3(xEau, YH + bordH * 0.5f, ZA + s * (rigW * 0.5f + 0.07f)), new Vector3(eauLen, bordH, 0.14f), Pal.Marbre, 0f, false);
-                MeshKit.WBox("Bordure_Chevrons", g, new Vector3(xEau, YH + 0.006f, ZA + s * (rigW * 0.5f + 0.14f + 0.25f)), new Vector3(eauLen, 0.012f, 0.5f), Pal.BordureChevrons, 0f, false);
-            }
-            // Vasque : bassin carré en creux, coupe moulurée, pétales, veilleuse allumée
-            PropsHall.Vasque(g, new Vector3(XV, YH, ZA));
-
-            // Potelets et cordons (frames 069 & 070) : une boucle continue entoure le bassin
-            // et la rigole
-            Material corde = BuildKit.Mat("Corde_Musee", new Color(0.36f, 0.2f, 0.11f), 0.1f);
-            float pc = demiBassin + 0.25f;
-            PropsHall.LigneCordons(g, "Cordons_Vasque", new[]
-            {
-                new Vector3(XV - pc, YH, ZA - pc), new Vector3(XV + pc, YH, ZA - pc),
-                new Vector3(-45.9f, YH, ZA - pc), new Vector3(-43.9f, YH, ZA - pc),
-                new Vector3(-43.9f, YH, ZA + pc), new Vector3(-45.9f, YH, ZA + pc),
-                new Vector3(XV + pc, YH, ZA + pc), new Vector3(XV - pc, YH, ZA + pc)
-            }, corde, true);
+            // Rigole d'eau et vasque : la vasque d'origine du hall (margelles de marbre rose,
+            // coupe sur piédouche, veilleuse — restaurée à la demande du porteur du projet) est
+            // au centre de la nef, sur l'axe ; la rigole naît au bord est de ses margelles et
+            // court vers l'arc de la descente. Pas de potelets ni de cordons autour du bassin
+            // et de la rigole (visibles sur les frames 069 & 070, mais retirés à la demande
+            // du porteur du projet).
+            BuildRigoleEtVasque(g);
 
             // Lanterne de bronze dans la partie est de la nef, au-dessus de la rigole
             PropsHall.LanterneSuspendue(g, new Vector3(-46.5f, YC, ZA), 4.2f, 0.9f, 2.2f, 16f, true);
@@ -262,6 +268,30 @@ namespace Ennejma.EditorTools
                 "Arcs outrepassés sur colonnes jumelées de marbre, murs couverts de stuc ciselé (naqch hadida), " +
                 "lambris d'onyx et de marbre : le décor a été réalisé par des artisans venus du Maroc et de Tunisie. " +
                 "Levez les yeux vers la galerie et le plafond de bois doré.");
+        }
+
+        /// <summary>Rigole d'eau et vasque d'origine du hall : margelles de marbre rose (1,5 m
+        /// de côté, comme dans la première version du hall), coupe et veilleuse au centre ;
+        /// la rigole naît au bord est des margelles et court vers l'est jusqu'à l'arc de la
+        /// descente, flanquée de bandes de « dents de scie » brun et blanc. Publique : le
+        /// remplacement ponctuel dans les scènes déjà construites appelle la même méthode,
+        /// pour que scènes et builder restent identiques.</summary>
+        public static void BuildRigoleEtVasque(Transform g)
+        {
+            const float XV = -49.3f;            // vasque au centre de la nef (portée 12 m)
+            const float rigW = 0.26f;           // largeur du plan d'eau
+            const float bordH = 0.06f;          // hauteur des filets de marbre
+            const float demiVasque = 0.75f;     // demi-emprise des margelles (1,5 m de côté)
+            float xEau0 = XV + demiVasque;      // bord est des margelles : -48,55
+            float eauLen = XE - xEau0;          // 5,25 m jusqu'à l'arc est
+            float xEau = (xEau0 + XE) * 0.5f;
+            BuildKit.Box("Rigole_Eau", g, new Vector3(xEau, YH + 0.02f, ZA), new Vector3(eauLen, 0.04f, rigW), Pal.EauSombre, 0f, false);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                BuildKit.Box("Rigole_Bord", g, new Vector3(xEau, YH + bordH * 0.5f, ZA + s * (rigW * 0.5f + 0.07f)), new Vector3(eauLen, bordH, 0.14f), Pal.Marbre, 0f, false);
+                MeshKit.WBox("Bordure_Chevrons", g, new Vector3(xEau, YH + 0.006f, ZA + s * (rigW * 0.5f + 0.14f + 0.25f)), new Vector3(eauLen, 0.012f, 0.5f), Pal.BordureChevrons, 0f, false);
+            }
+            PropsHall.Vasque(g, new Vector3(XV, YH, ZA));
         }
 
         // =====================================================================  GALERIE HAUTE ET PLAFOND DORÉ
@@ -332,12 +362,11 @@ namespace Ennejma.EditorTools
             float xs1 = xs0 - AisleSteps * Tread;   // −50,2 : haut de l'escalier
             const float xd0 = -50.3f, xd1 = -51.6f; // baie vers la cage d'escalier
 
-            // Moitié EST du bas-côté en damier, de la descente au mur est, y compris sous
-            // l'arcade jusqu'à son bord côté nef (le dallage ouest commun est posé par
-            // BuildTranseptOuest). zEdge : bord de l'arcade côté nef (mur compris).
+            // Moitié EST du bas-côté en damier avancée jusqu'en x = -50,05 (bord ouest de la vasque) ;
+            // le dallage ouest commun (x = -58,9..-50,05) est posé par BuildTranseptOuest.
             float zEdge = ZA + s * 4f - s * 0.25f;
-            MeshKit.WBox("Sol_Bas_Cote_E", g, new Vector3(-45.4f, YH - 0.1f, (zFace + zEdge) * 0.5f),
-                         new Vector3(4.2f, 0.2f, (zEdge - zFace) * -s), Pal.SolDamier);
+            MeshKit.WBox("Sol_Bas_Cote_E", g, new Vector3(-46.675f, YH - 0.1f, (zFace + zEdge) * 0.5f),
+                         new Vector3(6.75f, 0.2f, (zEdge - zFace) * -s), Pal.SolDamier);
 
             // Mur extérieur percé d'une baie au niveau du palier
             MeshKit.WBox("Mur_Exterieur_E", g, new Vector3((XE + xd0) * 0.5f, YH + hWall * 0.5f, zWall), new Vector3(XE - xd0, hWall, 0.5f), Pal.Stuc);
@@ -412,9 +441,8 @@ namespace Ennejma.EditorTools
             float w = XW - XT;             // 3,6 m
             float h = YG - YH;             // 5,2 m
 
-            // Grandes dalles rose-crème posées en diagonale sur TOUTE la moitié ouest du hall
-            // (frames 069-075 : du mur du bit gaâd jusqu'au-delà de la vasque) ; damier à l'est
-            MeshKit.WBox("Sol_Dalles_Ouest", g, new Vector3(-53.2f, YH - 0.105f, ZA), new Vector3(11.4f, 0.21f, 16f), Pal.SolDalles);
+            // Grandes dalles rose-crème posées en diagonale à l'ouest du bord ouest de la vasque (x = -58,9..-50,05) ; damier à l'est
+            MeshKit.WBox("Sol_Dalles_Ouest", g, new Vector3(-54.475f, YH - 0.105f, ZA), new Vector3(8.85f, 0.21f, 16f), Pal.SolDalles);
 
             // Murs nord et sud du transept, raccordés jusqu'au mur du bit gaâd (x -59,4)
             for (int s = -1; s <= 1; s += 2)
@@ -462,11 +490,15 @@ namespace Ennejma.EditorTools
             // mur nord, lampe à abat-jour crème, table ronde et fauteuils sombres)
             Material veloursJaune = BuildKit.Mat("Velours_Jaune", new Color(0.82f, 0.63f, 0.24f), 0.2f);
             PropsInterieur.Tapis(g, new Vector3(-56.8f, YH, 83.6f), 90f, 2.0f, 2.8f);
-            PropsInterieur.Divan(g, new Vector3(-55.6f, YH, 85.3f), 0f, 2.6f, 0.8f, veloursJaune);
+            PropsInterieur.Divan(g, new Vector3(-55.35f, YH, 85.22f), 0f, 1.65f, 0.8f, veloursJaune);
             PropsInterieur.Divan(g, new Vector3(-58.4f, YH, 83.6f), -90f, 2.0f, 0.8f, veloursJaune);
-            PropsInterieur.FenetreInterieure(g, new Vector3(xc, YH, 85.72f), 0f, 1.5f, 2.1f);
+            PropsInterieur.FenetreInterieure(g, new Vector3(xc, YH + 0.44f, 85.72f), 0f, 1.5f, 1.88f);
+            BuildKit.PointLight("Lumiere_Fenetre_Nord", g, new Vector3(xc, YH + 1.65f, 85.15f), new Color(0.95f, 0.97f, 1.0f), 0.95f, 6f, false);
             var banc = BuildKit.Group("Banc_Tourne", g, new Vector3(xc, YH, 85.28f), new Vector3(0f, 0f, 0f));
             BuildKit.Box("Assise", banc, new Vector3(0f, 0.42f, 0f), new Vector3(1.5f, 0.14f, 0.44f), Pal.BoisSombre, 0f, false);
+            BuildKit.Box("Matelas_Banc", banc, new Vector3(0f, 0.51f, 0.02f), new Vector3(1.38f, 0.05f, 0.38f), veloursJaune, 0f, false);
+            foreach (float cx in new[] { -0.42f, 0.42f })
+                BuildKit.BoxE("Coussin_Banc", banc, new Vector3(cx, 0.65f, -0.05f), new Vector3(0.32f, 0.24f, 0.11f), Pal.Coussin(cx < 0f ? 0 : 1), new Vector3(-14f, 0f, 0f), false);
             for (int i = 0; i <= 9; i++)
                 BuildKit.Cyl("Barreau", banc, new Vector3(-0.7f + i * 0.156f, 0.72f, -0.16f), 0.02f, 0.56f, Pal.BoisTourne);
             BuildKit.Box("Dossier", banc, new Vector3(0f, 1.01f, -0.16f), new Vector3(1.5f, 0.06f, 0.05f), Pal.BoisSombre, 0f, false);
@@ -474,7 +506,7 @@ namespace Ennejma.EditorTools
                 BuildKit.Box("Montant", banc, new Vector3(bx, 0.75f, -0.08f), new Vector3(0.06f, 0.72f, 0.28f), Pal.BoisSombre, 0f, false);
             PropsInterieur.PlateauCuivre(g, new Vector3(-56.9f, YH, 83.4f), 0.48f, 0.4f);
             PropsInterieur.LanterneMurale(g, new Vector3(-58.86f, YH + 2.1f, 82.9f), -90f, 1.1f, 6f);
-            PropsHall.LigneCordons(g, "Cordons_Alcove_N", new[] { new Vector3(-55.6f, YH, 79.85f), new Vector3(-56.8f, YH, 79.85f), new Vector3(-57.9f, YH, 79.85f) });
+            PropsHall.LigneCordons(g, "Cordons_Alcove_N", new[] { new Vector3(-56.26f, YH, 81.95f), new Vector3(-57.10f, YH, 81.95f), new Vector3(-57.94f, YH, 81.95f) });
             PropsInterieur.LustreDisque(g, new Vector3(xc, YG - 0.25f, 83.4f), 1.1f, 0.55f, 1.4f, 8f, false, Pal.Bronze);
 
             // ---------------------------------------------------------------- Salle latérale sud : salle à manger
@@ -505,17 +537,24 @@ namespace Ennejma.EditorTools
             BuildKit.Cyl("Poterie", cheminee, new Vector3(0.42f, 1.67f, 0f), 0.06f, 0.2f, faience);
             // Grande porte sculptée sombre sur le mur ouest (photo 145406)
             PropsInterieur.PorteSculptee(g, new Vector3(XT - 0.05f, YH, 72.0f), -90f, 1.5f, 2.8f);
-            PropsHall.LigneCordons(g, "Cordons_Alcove_S", new[] { new Vector3(-55.6f, YH, 76.15f), new Vector3(-56.8f, YH, 76.15f), new Vector3(-57.9f, YH, 76.15f) });
+            PropsHall.LigneCordons(g, "Cordons_Alcove_S", new[] { new Vector3(-56.26f, YH, 74.05f), new Vector3(-57.10f, YH, 74.05f), new Vector3(-57.94f, YH, 74.05f) });
             PropsInterieur.LustreDisque(g, new Vector3(xc, YG - 0.25f, 71.8f), 1.1f, 0.55f, 1.4f, 8f, false, Pal.Bronze);
 
             // Divans pourpres à dossier tourné de part et d'autre de la porte du bit gaâd
             // (photo 145353 : adossés au mur ouest, près de la porte), tables et tapis sombres
             PropsInterieur.Divan(g, new Vector3(XT + 0.52f, YH, 76.2f), -90f, 1.7f, 0.8f, Pal.VeloursPourpre);
             PropsInterieur.Divan(g, new Vector3(XT + 0.52f, YH, 79.8f), -90f, 1.7f, 0.8f, Pal.VeloursPourpre);
-            PropsInterieur.TableHexagonale(g, new Vector3(XT + 0.55f, YH, 75.15f), 0.17f, 0.5f);
-            PropsInterieur.TableHexagonale(g, new Vector3(XT + 0.55f, YH, 80.85f), 0.17f, 0.5f);
-            PropsInterieur.Tapis(g, new Vector3(-57.5f, YH, 76.2f), 0f, 1.6f, 1.2f);
-            PropsInterieur.Tapis(g, new Vector3(-57.5f, YH, 79.8f), 0f, 1.6f, 1.2f);
+            PropsInterieur.TableHexagonale(g, new Vector3(XT + 0.55f, YH, 75.05f), 0.17f, 0.5f);
+            PropsInterieur.TableHexagonale(g, new Vector3(XT + 0.55f, YH, 80.95f), 0.17f, 0.5f);
+            // Tapis avancés de 45 cm : à x = -57,50 ils s'enfonçaient de 32 cm sous l'assise
+            // des divans (le divan occupe x -58,78..-57,98). Le bord est du tapis arrive
+            // maintenant à x = -57,85, soit 13 cm devant le divan ; largeur inchangée (1,60 m).
+            PropsInterieur.Tapis(g, new Vector3(-57.05f, YH, 76.2f), 0f, 1.6f, 1.2f);
+            PropsInterieur.Tapis(g, new Vector3(-57.05f, YH, 79.8f), 0f, 1.6f, 1.2f);
+            // Guéridons traditionnels au centre de chaque tapis (tapis x -57,85..-56,25, soit un
+            // centre à -57,05 ; plateau de la table x -57,33..-56,77 : 65 cm devant l'assise).
+            PropsInterieur.TableBasseIncrustee(g, new Vector3(-57.05f, YH, 76.2f));
+            PropsInterieur.TableBasseIncrustee(g, new Vector3(-57.05f, YH, 79.8f));
         }
 
         // =====================================================================  FOND DE LA NEF : PORTE DU BIT GAÂD, ROSACES, MOUCHARABIEHS
@@ -541,23 +580,19 @@ namespace Ennejma.EditorTools
             {
                 float zp = ZA + s * (dw * 0.5f + 0.2f + 1.27f);
                 MeshKit.WBox("Panneaux_Marbre", g, new Vector3(xf, YH + 1.2f, zp), new Vector3(0.04f, 2.4f, 2.55f), Pal.MarbreBlancPanneau, 0f, false);
-                // Bandeau de marbre vert sombre, rosaces sur fond de marbre blanc uni,
-                // arcatures aveugles de stuc juste sous le plafond (frame_075)
+                // Bandeau de marbre vert sombre et rosaces sur fond de marbre blanc uni (frame_075).
+                // Décor volontairement dépouillé : plus aucune applique de stuc devant le lambris.
                 MeshKit.WBox("Bandeau_Marbre_Vert", g, new Vector3(xf + 0.005f, YH + 1.85f, zp), new Vector3(0.05f, 0.22f, 2.55f), Pal.MarbreVert, 0f, false);
                 // Grande rosace ronde de stuc dans son panneau carré, au-dessus du bandeau
                 // (photos officielles : un panneau à rosace de chaque côté de la porte)
                 BuildKit.Box("Fond_Rosace", g, new Vector3(xf + 0.012f, YH + 3.05f, zp), new Vector3(0.03f, 1.7f, 1.7f), Pal.MarbreBlancPanneau, 0f, false);
                 BuildKit.Box("Rosace", g, new Vector3(xf + 0.032f, YH + 3.05f, zp), new Vector3(1.5f, 1.5f, 0.03f), Pal.RosaceStuc, -90f, false);
-                // Panneaux à arcatures aveugles qui flanquent la rosace (côté porte et côté angle)
-                foreach (float ka in new[] { -1.22f, 1.22f })
-                    BuildKit.Arch("Arcature_Stuc", g, new Vector3(xf + 0.01f, YH + 2.2f, zp + ka), 90f, 0.55f, 1.05f, 0.05f, 0.07f, Pal.Stuc, 20f, 12, true);
-                // Frise de petits arcs lobés sous la corniche
-                for (int k = -2; k <= 2; k++)
-                    BuildKit.Arch("Arcature_Stuc", g, new Vector3(xf + 0.01f, YH + 4.25f, zp + k * 0.5f), 90f, 0.36f, 0.2f, 0.05f, 0.05f, Pal.Stuc, 20f, 10, false);
+                // (Les deux arcatures aveugles qui flanquaient la rosace et la frise de petits
+                // arcs sous la corniche ont été retirées : plaques de stuc de 5 cm posées devant
+                // le lambris, elles « flottaient » devant le mur et le desservaient.)
             }
-            // Arcatures lobées au-dessus du linteau de la porte
-            for (int k = -2; k <= 2; k++)
-                BuildKit.Arch("Arcature_Stuc", g, new Vector3(xf + 0.01f, YH + 3.62f, ZA + k * 0.42f), 90f, 0.3f, 0.2f, 0.05f, 0.05f, Pal.Stuc, 20f, 10, false);
+            // (Les 5 petits arcs lobés au-dessus du linteau de la porte ont aussi été retirés :
+            // même défaut que les arcatures des rosaces, ils flottaient devant le stuc du mur.)
 
             // Couronnement du mur (photos) : corniche de stuc saillante, puis plafond de
             // cèdre sombre qui entoure la loge (pas de colonnes engagées devant la porte)
@@ -565,18 +600,28 @@ namespace Ennejma.EditorTools
             MeshKit.WBox("Bois_Sombre_Fond", g, new Vector3(xf + 0.02f, YH + 4.905f, ZA), new Vector3(0.05f, 0.37f, 16f), Pal.BoisSombre, 0f, false);
         }
 
-        /// <summary>Partie galerie du fond ouest (Scène 2 uniquement) : mur haut, passerelle et
-        /// arcade des trois grands arcs fermant la nef, puis la vraie loge de moucharabiehs en
-        /// cèdre au-dessus du transept (frames 075, 088, 220) — plus aucun panneau plat.</summary>
+        /// <summary>Partie galerie du fond ouest (Scène 2 uniquement) : murs hauts du couloir Z3 entourant
+        /// la loge sur ses 4 côtés (nord, sud, ouest, retours coursive), passerelle et arcade des 3 arcs,
+        /// puis la vraie loge de moucharabiehs en cèdre (aucune ouverture vers le ciel).</summary>
         static void BuildFondOuestHaut(Transform root)
         {
             var g = BuildKit.Group("Fond_Ouest_Haut", root);
-            const float xw = XT - 0.25f;
+            float hTour = YC - YG + 0.2f;
+            float yMid = YG + hTour * 0.5f;
 
-            // Mur haut derrière la loge (de la galerie au plafond) et plafond sombre du volume
-            // ouest : dans le palais réel le bois sombre entoure la loge, jamais de plafond doré
-            MeshKit.WBox("Mur_Haut", g, new Vector3(xw, (YG + YC + 0.3f) * 0.5f, ZA), new Vector3(0.5f, YC + 0.3f - YG, 16f), Pal.StucTreillis, 0f, false);
-            BuildKit.Box("Plafond_Ouest_Sombre", g, new Vector3((XW + XT) * 0.5f, YC + 0.05f, ZA), new Vector3(XW - XT + 0.4f, 0.1f, 16.4f), Pal.Lattes, 0f, false);
+            // Enveloppe complète du couloir haut Z3 autour de la loge (comme en Scène 3) :
+            // empêche toute percée vers le ciel lorsqu'on regarde la loge depuis le hall d'entrée
+            MeshKit.WBox("Mur_Tour_Ouest_Fond", g, new Vector3(-61.4f, yMid, ZA), new Vector3(0.4f, hTour, 8.2f), Pal.Chaux, 0f, false);
+            MeshKit.WBox("Mur_Tour_Ouest_Sud", g, new Vector3(-58.4f, yMid, 74.15f), new Vector3(6.2f, hTour, 0.2f), Pal.Chaux, 0f, false);
+            MeshKit.WBox("Mur_Tour_Ouest_Nord", g, new Vector3(-58.4f, yMid, 81.80f), new Vector3(6.2f, hTour, 0.2f), Pal.Chaux, 0f, false);
+            MeshKit.WBox("Mur_Coursive_Sud_O", g, new Vector3(-55.5f, yMid, 72.125f), new Vector3(0.4f, hTour, 4.25f), Pal.Chaux, 0f, false);
+            MeshKit.WBox("Mur_Coursive_Nord_O", g, new Vector3(-55.5f, yMid, 83.875f), new Vector3(0.4f, hTour, 4.25f), Pal.Chaux, 0f, false);
+
+            // Sol du passage ouest (x -61,4..-58,9) et plafond complet au-dessus du tour ouest + loge
+            MeshKit.WBox("Sol_Passage_Ouest_Haut", g, new Vector3(-60.15f, YG - 0.1f, ZA), new Vector3(2.5f, 0.2f, 8.0f), Pal.Chaux, 0f, false);
+            BuildKit.Box("Plafond_Ouest_Sombre", g, new Vector3(-58.3f, YC + 0.05f, ZA), new Vector3(6.4f, 0.1f, 8.2f), Pal.Lattes, 0f, false);
+            BuildKit.PointLight("Lumiere_Tour_Ouest_Nord", g, new Vector3(-57.1f, YG + 2.4f, 80.9f), new Color(1f, 0.85f, 0.62f), 0.7f, 6f, false);
+            BuildKit.PointLight("Lumiere_Tour_Ouest_Sud", g, new Vector3(-57.1f, YG + 2.4f, 75.1f), new Color(1f, 0.85f, 0.62f), 0.7f, 6f, false);
 
             // Passerelle ouest, balustrade et arcade des 3 grands arcs (mêmes positions que
             // l'étage, scène 3) : depuis devant le bit gaâd, le regard monte à travers l'arcade

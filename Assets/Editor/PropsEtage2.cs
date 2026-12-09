@@ -211,13 +211,15 @@ namespace Ennejma.EditorTools
                                PalEtage2.StucTreillis, PalEtage2.Stuc, 0.3f);
             for (int s = -1; s <= 1; s += 2)
                 ColonnesJumelees(g, new Vector3(-43.6f, YH, ZA + s * 1.92f), 90f, 2.9f, 0.16f, PalEtage2.MarbreColonne, 0.42f);
-            // Habillage du mur est identique à la scène 2 (frame 066) : panneaux d'onyx
-            // rouge-brèche et bandeau de marbre vert de part et d'autre de l'arc.
+            // Habillage du mur est identique à la scène 2 (frame 066) : panneaux d'onyx marron
+            // et bandeau de marbre vert de part et d'autre de l'arc. Comme en scène 2, les pans
+            // traversent la face du mur (face visible en x = -43,405 / -43,465) : aucune face
+            // de l'habillage n'est coplanaire avec la face ouest du mur (z-fighting).
             for (int s = -1; s <= 1; s += 2)
             {
                 float zm = ZA + s * 4.675f;
-                MeshKit.WBox("Habillage_Est_Onyx", g, new Vector3(-43.28f, YH + 1.25f, zm), new Vector3(0.04f, 2.5f, 6.05f), PalEtage2.OnyxRouge, 0f, false);
-                MeshKit.WBox("Habillage_Est_Bandeau", g, new Vector3(-43.265f, YH + 2.62f, zm), new Vector3(0.06f, 0.24f, 6.05f), PalEtage2.MarbreVert, 0f, false);
+                MeshKit.WBox("Habillage_Est_Onyx", g, new Vector3(-43.355f, YH + 1.25f, zm), new Vector3(0.10f, 2.5f, 6.05f), PalEtage2.OnyxRouge, 0f, false);
+                MeshKit.WBox("Habillage_Est_Bandeau", g, new Vector3(-43.425f, YH + 2.62f, zm), new Vector3(0.08f, 0.24f, 6.05f), PalEtage2.MarbreVert, 0f, false);
             }
         }
 
@@ -253,11 +255,9 @@ namespace Ennejma.EditorTools
             {
                 new Opening(ZA, 1.6f, 2.4f, "B", "Z8", true, false),
             };
-            BuildWallZ(parent, "Mur_Haut_Est", -43.1f, 70f, 86f, YE, YC - YE, 0.4f, PalEtage2.Chaux, -43.3f, 90f, est);
-            // Le passage B n'a pas de porte (il donne sur la niche Z8 ouverte) : le lambris
-            // continue dessus, comme pour la baie de l'escalier du mur nord.
-            WainscotZ(parent, "Lambris_Est", -43.33f, 70.2f, 85.8f,
-                System.Array.FindAll(est, o => o.Id != "B"));
+            BuildWallZ(parent, "Mur_Haut_Est", -43.1f, 70f, 86f, YE, YC - YE, 0.4f, PalEtage2.Stuc, -43.3f, 90f, est);
+            // Le passage B donne sur la niche Z8 ouverte : le lambris s'interrompt de part et d'autre.
+            WainscotZ(parent, "Lambris_Est", -43.33f, 70.2f, 85.8f, est);
             BuildKit.Box("Frise_Est", parent, new Vector3(-43.33f, YE + 4.9f, ZA), new Vector3(0.06f, 0.08f, 15.6f), PalEtage2.BoisDore, 0f, false);
 
             // Mur ouest reculé derrière la loge (visite) : la loge devient un bloc libre que l'on
@@ -268,18 +268,18 @@ namespace Ennejma.EditorTools
             {
                 new Opening(AtelierBaronBuilder.DoorTargetZ, AtelierBaronBuilder.DoorW, AtelierBaronBuilder.DoorH, "Z6_Atelier", "Z6", true, false),
             };
-            BuildWallZ(parent, "Mur_Haut_Ouest", -61.5f, 70f, 90f, YE, YC - YE, 0.4f, PalEtage2.Chaux, -61.3f, -90f, ouest);
+            BuildWallZ(parent, "Mur_Haut_Ouest", -61.5f, 70f, 90f, YE, YC - YE, 0.4f, PalEtage2.Stuc, -61.3f, -90f, ouest);
             WainscotZ(parent, "Lambris_Ouest", -61.27f, 70.2f, 85.8f, ouest);
             BuildKit.Box("Frise_Ouest", parent, new Vector3(-61.27f, YE + 4.9f, ZA), new Vector3(0.06f, 0.08f, 15.6f), PalEtage2.BoisDore, 0f, false);
             // Bande de bois sculpté au-dessus de la loge supprimée (n'existe pas dans la réalité) :
-            // le mur reste chaux nu entre le lambris et la frise fine.
+            // le mur reste nu (stuc) entre le lambris et la frise fine.
             // Retours fermant les vides de part et d'autre du tour ouest (bord des coursives)
-            MeshKit.WBox("Mur_Ouest_Coursive_Sud", parent, new Vector3(-55.5f, YE + 2.84f, 72.125f), new Vector3(0.4f, YC - YE, 4.25f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Ouest_Coursive_Nord", parent, new Vector3(-55.5f, YE + 2.84f, 83.875f), new Vector3(0.4f, YC - YE, 4.25f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Ouest_Tour_Sud", parent, new Vector3(-57.3f, YE + 2.84f, 74.15f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Ouest_Coursive_Sud", parent, new Vector3(-55.5f, YE + 2.84f, 72.125f), new Vector3(0.4f, YC - YE, 4.25f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Ouest_Coursive_Nord", parent, new Vector3(-55.5f, YE + 2.84f, 83.875f), new Vector3(0.4f, YC - YE, 4.25f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Ouest_Tour_Sud", parent, new Vector3(-57.3f, YE + 2.84f, 74.15f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Stuc);
             // Fermeture du côté sud du tour (derrière la loge) : mur plein de x -61,5 à -58,9,
             // raccordé au mur bas — plus aucune ouverture sur l'extérieur
-            MeshKit.WBox("Mur_Ouest_Tour_Sud_Ouest", parent, new Vector3(-60.2f, YE + 2.84f, 74.15f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Ouest_Tour_Sud_Ouest", parent, new Vector3(-60.2f, YE + 2.84f, 74.15f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Stuc);
             BuildKit.Box("Linteau_Dore_B", parent, new Vector3(-43.34f, YE + 2.52f, ZA), new Vector3(0.08f, 0.24f, 2.2f), PalEtage2.BoisDore, 0f, false);
         }
 
@@ -416,18 +416,18 @@ namespace Ennejma.EditorTools
             {
                 float zArc = ZA + s * 3.75f;
                 var piers = MeshKit.ArcadeWall(s > 0 ? "Arcades_Hautes_Nord" : "Arcades_Hautes_Sud", g, new Vector3(-44.9f, YE, zArc), 180f,
-                                               8.8f, YC - YE, 0.4f, 6, 0.9f, 2.9f, 12f, PalEtage2.Chaux, PalEtage2.StucTreillis, 0.16f, false);
+                                               8.8f, YC - YE, 0.4f, 6, 0.9f, 2.9f, 12f, PalEtage2.Stuc, PalEtage2.StucTreillis, 0.16f, false);
                 foreach (float px in piers)
                     ColonnesJumelees(g, new Vector3(-44.9f - px, YE, zArc - s * 0.3f), 0f, 2.9f, 0.13f, PalEtage2.Marbre, 0.4f);
             }
 
             var est = MeshKit.ArcadeWall("Arcades_Hautes_Est", g, new Vector3(-44.9f, YE, ZS), -90f,
-                                          7.5f, YC - YE, 0.4f, 3, 1.5f, 2.9f, 12f, PalEtage2.Chaux, PalEtage2.StucTreillis, 0.16f, false);
+                                          7.5f, YC - YE, 0.4f, 3, 1.5f, 2.9f, 12f, PalEtage2.Stuc, PalEtage2.StucTreillis, 0.16f, false);
             foreach (float pz in est)
                 ColonnesJumelees(g, new Vector3(-45.2f, YE, ZS + pz), 90f, 2.9f, 0.13f, PalEtage2.Marbre, 0.4f);
 
             var ouest = MeshKit.ArcadeWall("Arcades_Hautes_Ouest", g, new Vector3(-53.7f, YE, ZS), -90f,
-                                            7.5f, YC - YE, 0.4f, 3, 1.5f, 2.9f, 12f, PalEtage2.Chaux, PalEtage2.StucTreillis, 0.16f, false);
+                                            7.5f, YC - YE, 0.4f, 3, 1.5f, 2.9f, 12f, PalEtage2.Stuc, PalEtage2.StucTreillis, 0.16f, false);
             foreach (float pz in ouest)
                 ColonnesJumelees(g, new Vector3(-53.4f, YE, ZS + pz), 90f, 2.9f, 0.13f, PalEtage2.Marbre, 0.4f);
         }
@@ -691,10 +691,10 @@ namespace Ennejma.EditorTools
         {
             var g = BuildKit.Group("Escalier_Nord", parent);
             MeshKit.WBox("Sol_Cage_Nord", g, new Vector3(-50.95f, YE - 0.1f, 86.6f), new Vector3(1.6f, 0.2f, 1.2f), PalEtage2.MarbreRose);
-            MeshKit.WBox("Mur_Cage_Nord_Ouest", g, new Vector3(-51.75f, YE + 1.4f, 86.6f), new Vector3(0.3f, 2.8f, 1.2f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Cage_Nord_Est", g, new Vector3(-50.15f, YE + 1.4f, 86.6f), new Vector3(0.3f, 2.8f, 1.2f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Cage_Nord_Fond", g, new Vector3(-50.95f, YE + 1.4f, 87.3f), new Vector3(1.6f, 2.8f, 0.2f), PalEtage2.Chaux);
-            BuildKit.Box("Plafond_Cage_Nord", g, new Vector3(-50.95f, YE + 2.8f, 86.6f), new Vector3(1.6f, 0.2f, 1.2f), PalEtage2.Chaux, 0f, false);
+            MeshKit.WBox("Mur_Cage_Nord_Ouest", g, new Vector3(-51.75f, YE + 1.4f, 86.6f), new Vector3(0.3f, 2.8f, 1.2f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Cage_Nord_Est", g, new Vector3(-50.15f, YE + 1.4f, 86.6f), new Vector3(0.3f, 2.8f, 1.2f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Cage_Nord_Fond", g, new Vector3(-50.95f, YE + 1.4f, 87.3f), new Vector3(1.6f, 2.8f, 0.2f), PalEtage2.Stuc);
+            BuildKit.Box("Plafond_Cage_Nord", g, new Vector3(-50.95f, YE + 2.8f, 86.6f), new Vector3(1.6f, 0.2f, 1.2f), PalEtage2.Stuc, 0f, false);
             LanterneMurale(g, new Vector3(-50.95f, YE + 2.2f, 87.15f), 0f, 0.7f, 4f);
         }
 
@@ -723,30 +723,32 @@ namespace Ennejma.EditorTools
 
             // La façade nord de la loge (3 travées alternées) est construite dans BuildEcranG.
 
-            // ---- Murs blancs de la tour ouest ----
+            // ---- Murs de la tour ouest et du couloir : tous en Stuc, comme la galerie ----
+            // (la chaux blanche 0,96/0,95/0,91 voisinait le stuc 0,93/0,90/0,82 et faisait
+            //  des panneaux plus clairs et plus froids en plein milieu des murs).
             // Mur nord du passage plein : l'Atelier du Baron est derrière la porte du mur ouest du
             // couloir (AtelierBaronBuilder.DoorTargetZ, frames 456/514, panneau 12), à côté de la
             // grande double porte « armoire ». L'ancien emplacement (x -60,4 à -55,7 ; z 81,9 à 88,3)
             // reste fermé et réservé pour la future chambre à alcôve.
-            MeshKit.WBox("Mur_Z3_LegOuest_Nord", g, new Vector3(-57.3f, YE + 2.84f, 81.8f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Z3_LegOuest_Nord", g, new Vector3(-57.3f, YE + 2.84f, 81.8f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Stuc);
             // Fermeture de l'ancienne branche ouest (couloir z <= 81,8) ; la face est ensuite
             // fermée par le mur est de l'ancien emplacement de l'Atelier (Mur_Ancien_Atelier_Ouest)
-            MeshKit.WBox("Mur_Fond_Aile_Nord", g, new Vector3(-60.2f, YE + 2.84f, 81.8f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Fond_Aile_Nord", g, new Vector3(-60.2f, YE + 2.84f, 81.8f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Stuc);
             // Cloisons nord de l'ancien emplacement de l'Atelier (z = 88,4 ; sud de la branche du couloir)
-            MeshKit.WBox("Mur_Fermeture_Aile_Nord", g, new Vector3(-60.2f, YE + 2.84f, 88.4f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Fermeture_Aile_Nord2", g, new Vector3(-57.3f, YE + 2.84f, 88.4f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Fermeture_Aile_Nord", g, new Vector3(-60.2f, YE + 2.84f, 88.4f), new Vector3(2.6f, 5.68f, 0.2f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Fermeture_Aile_Nord2", g, new Vector3(-57.3f, YE + 2.84f, 88.4f), new Vector3(3.2f, 5.68f, 0.2f), PalEtage2.Stuc);
             // Ancien emplacement de l'Atelier : fermeture ouest/est, sol et plafond (salle scellée en réserve)
-            MeshKit.WBox("Mur_Ancien_Atelier_Ouest", g, new Vector3(-60.5f, YE + 2.84f, 85.15f), new Vector3(0.2f, 5.68f, 6.5f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Ancien_Atelier_Est", g, new Vector3(-55.6f, YE + 2.84f, 87.2f), new Vector3(0.2f, 5.68f, 2.4f), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Ancien_Atelier_Ouest", g, new Vector3(-60.5f, YE + 2.84f, 85.15f), new Vector3(0.2f, 5.68f, 6.5f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Ancien_Atelier_Est", g, new Vector3(-55.6f, YE + 2.84f, 87.2f), new Vector3(0.2f, 5.68f, 2.4f), PalEtage2.Stuc);
             MeshKit.WBox("Sol_Ancien_Atelier", g, new Vector3(-58.05f, YE - 0.1f, 85.1f), new Vector3(4.7f, 0.2f, 6.4f), PalEtage2.SolHex);
-            BuildKit.Box("Plafond_Ancien_Atelier", g, new Vector3(-58.05f, YE + 3.7f, 85.1f), new Vector3(4.9f, 0.1f, 6.6f), PalEtage2.Chaux, 0f, false);
-            MeshKit.WBox("Mur_Z3_LegEst_Sud", g, new Vector3(-51.15f, YE + 2.84f, 88.4f), new Vector3(9.1f, 5.68f, 0.2f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Z3_Est", g, new Vector3(-44.9f, YE + 2.84f, 88.1f), new Vector3(0.2f, 5.68f, 3.8f), PalEtage2.Chaux);
-            MeshKit.WBox("Mur_Z3_Vestibule_Ouest", g, new Vector3(-46.5f, YE + 2.84f, 87.3f), new Vector3(0.2f, 5.68f, 2.2f), PalEtage2.Chaux);
+            BuildKit.Box("Plafond_Ancien_Atelier", g, new Vector3(-58.05f, YE + 3.7f, 85.1f), new Vector3(4.9f, 0.1f, 6.6f), PalEtage2.Stuc, 0f, false);
+            MeshKit.WBox("Mur_Z3_LegEst_Sud", g, new Vector3(-51.15f, YE + 2.84f, 88.4f), new Vector3(9.1f, 5.68f, 0.2f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Z3_Est", g, new Vector3(-44.9f, YE + 2.84f, 88.1f), new Vector3(0.2f, 5.68f, 3.8f), PalEtage2.Stuc);
+            MeshKit.WBox("Mur_Z3_Vestibule_Ouest", g, new Vector3(-46.5f, YE + 2.84f, 87.3f), new Vector3(0.2f, 5.68f, 2.2f), PalEtage2.Stuc);
 
             // Mur nord de la branche : porte brune vers Z4 au fond du couloir (f464) —
             // vantail + blocage temporaires jusqu'à la construction de Z4 (étape 6)
-            BuildWallX(g, "Mur_Z3_Nord", 90f, -61.5f, -44.8f, YE, 5.68f, 0.2f, PalEtage2.Chaux, 89.8f, 0f,
+            BuildWallX(g, "Mur_Z3_Nord", 90f, -61.5f, -44.8f, YE, 5.68f, 0.2f, PalEtage2.Stuc, 89.8f, 0f,
                        new[] { new Opening(-45.6f, 1.4f, 2.4f, "Z3_Z4", "Z4", true, true) });
 
             // ---- Côté ouest du couloir : fermé par le mur ouest prolongé jusqu'au nord ----

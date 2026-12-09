@@ -96,7 +96,7 @@ Menu **Ennejma → Phase 1 → Scène 2 - Hall d'entrée** (ou en ligne de comma
 
 1. **Vestibule** : porte cloutée vert-de-gris, arc blanc, lanterne de verre suspendue.
 2. **Descente** : 8 marches de marbre rose vers la nef en contrebas.
-3. **Grande nef** : sol en damier rose et blanc, rigole d'eau et **vasque** entourée de cordons de sécurité musée,
+3. **Grande nef** : sol en damier rose et blanc, rigole d'eau et **vasque** au centre,
    arcs outrepassés sur **colonnes jumelées** de marbre rose, murs de **stuc ciselé**, **galerie haute** à balustrades
    de bois tourné, **plafond de bois doré**, grande lanterne de bronze.
 4. **Bas-côtés** : lambris d'**onyx rouge**, salle à manger de réception (table d'apparat, chaises cannées, vases en faïence bleue),

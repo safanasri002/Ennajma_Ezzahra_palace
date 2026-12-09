@@ -60,3 +60,13 @@ Thumbs.db
 /REALITE_HYPOTHESES.zip
 /Assets/Editor/Z3Probe*
 /Tools/
+
+# Packs et archives de partage (regeneres a la demande, jamais versionnes)
+/pack_scene3/
+/pack_scene3_min/
+/pack_scene3_analyse/
+/Temp_*/
+/*.zip
+
+# Rapports d'analyse ponctuels
+/*.html
