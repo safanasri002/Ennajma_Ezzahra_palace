@@ -19,6 +19,7 @@ namespace Ennejma
         public bool huntStarted;
         public bool hasSecretKey;
         public readonly HashSet<string> cluesFound = new HashSet<string>();
+        public readonly HashSet<string> unlockedPuzzles = new HashSet<string>();
 
         public static GameState Ensure()
         {

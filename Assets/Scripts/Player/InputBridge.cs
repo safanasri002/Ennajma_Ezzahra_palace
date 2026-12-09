@@ -68,13 +68,46 @@ namespace Ennejma
 #endif
         }
 
-        /// <summary>Touche d'interaction (E) — utilisée en phase 2 pour ramasser les indices.</summary>
+        /// <summary>Touche d'interaction (E) — pour examiner, ramasser et ouvrir les énigmes.</summary>
         public static bool InteractPressed()
         {
 #if ENABLE_INPUT_SYSTEM
             return Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
 #else
             return Input.GetKeyDown(KeyCode.E);
+#endif
+        }
+
+        /// <summary>Touche d'ouverture du Journal de Quête / Objectifs (Tab, N ou F1). Évite le conflit avec Q (déplacement AZERTY).</summary>
+        public static bool QuestJournalPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && (k.tabKey.wasPressedThisFrame || k.nKey.wasPressedThisFrame || k.f1Key.wasPressedThisFrame);
+#else
+            return Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.N) || Input.GetKeyDown(KeyCode.F1);
+#endif
+        }
+
+        /// <summary>Touche d'ouverture du Carnet Culturel (J ou C).</summary>
+        public static bool NotebookPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && (k.jKey.wasPressedThisFrame || k.cKey.wasPressedThisFrame);
+#else
+            return Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.C);
+#endif
+        }
+
+        /// <summary>Touche pour activer / couper la musique andalouse (M).</summary>
+        public static bool ToggleMusicPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            return k != null && k.mKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.M);
 #endif
         }
     }

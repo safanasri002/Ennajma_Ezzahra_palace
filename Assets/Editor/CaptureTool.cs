@@ -28,6 +28,22 @@ namespace Ennejma.EditorTools
         [MenuItem("Ennejma/Outils/Captures - Scène 1", priority = 99)]
         public static void CaptureScene01() => Capture("Assets/Scenes/01_Exterieur.unity", "scene01", Scene01Poses);
 
+        static void SaveCamToPNG(Camera cam, RenderTexture rt, Texture2D tex, string path)
+        {
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Debug.Log($"[Ennejma] Capture enregistrée : {path}");
+        }
+
         /// <summary>Captures « avant » (préfixe distinct) pour comparer les étapes du rendu.</summary>
         public static void CaptureAvant()
         {
