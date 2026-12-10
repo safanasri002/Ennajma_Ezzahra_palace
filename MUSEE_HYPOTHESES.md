@@ -54,3 +54,26 @@ Corrigé après comparaison :
 | 27 | Harmoniums et piano en volumes simples (`pano33`) | Colonnes tournées en balustre, consoles chantournées, panneaux moulurés, 2 × 6 registres à pastilles blanches + 1 central, équerres de pupitre ; piano à panneaux moulurés, couvercle et charnières | H |
 | 28 | Tache blanche au-dessus des vitrines (capture `04`) | Lampe ponctuelle trop proche de l'auvent remplacée par un spot vers le bas ; rampes dans un profilé noir à lèvres | V |
 | 29 | Ambiance plus sombre que les panoramas (photos HDR très exposées) : choix d'une salle « secrète » feutrée | — | H |
+
+## Contrôle d'authenticité des instruments (2026-12-10)
+
+Chaque prefab est rendu seul (`Ennejma/Outils/Captures - Instruments du musée`, fichiers `Screenshots/instr_*.png`)
+et comparé à la photo de sa fiche. Cotes mesurées sur les rendus : toutes conformes aux fiches
+(banga Ø 44, dongombri 55,5, darbouka 42, dound'fa Ø 35 × 70, guembri 109, mezoued 64, qanun 102, rbâb 34, saxophone 82, viole 82).
+
+| Instrument | Écart avec la photo de la fiche | Correction |
+|---|---|---|
+| Rbâb | Haut de la caisse en bois uni, sans la plaque de cuivre | Plaque de cuivre gravée et ajourée (rosaces, triangles) sur la moitié haute ; parchemin en bas |
+| Darbouka hadharya | Décor inventé (rayures, fleurs bleues) ; panse trop conique | Panse ronde ; cartouches ovales à rosaces (soleils jaunes et fleurs bleues) ; col blanc à feuillages, fleurs et oiseaux ; pied à dents jaunes, rouges, bleues |
+| Qanun turki | Table trop claire, 3 rosaces, bandeau blanc uni, chevilles sans tête | Table brune, une grande rosace ajourée, bandeau de marqueterie (os sur bois sombre), chevilles à tête d'ivoire, cordes plus fines |
+| Saxophone ténor | Bocal du même côté que le pavillon ; pavillon en coupe ; peu de clés | Bocal du côté opposé ; pavillon évasé à bord roulé ; plateaux, boutons de nacre, grands plateaux graves, tringles, garde |
+| Mezoued | 77 cm ; sac ovale lisse ; pavillon noir | 64 cm ; outre de chèvre à poils avec moignons de pattes et cornes noires ; pavillon de corne claire recourbé ; gland noir |
+| Guembri | Motif noir au centre de la peau | Taches de henné irrégulières ; sonnaille en demi-disque percé à anneaux |
+| Dound'fa | Points blancs réguliers ; laçage fin qui traversait le fût | Éclaboussures blanches irrégulières, bandeau clair au milieu, grosse corde en X qui suit le fût, ceinture, cercles clairs, poignées de cuir à boucles |
+| Banga | Bleu vif, cercles sombres, sangle par-dessus | Bleu pâle délavé, cercles de bois clair, sangle rayée pendue au flanc par deux anneaux |
+| Dongombri | Caisse rectangulaire brune | Bout arrondi sur toute la hauteur, bois gris patiné, gravures sur la table |
+| Monocorde | Sillets en simples blocs | Chevalets à crosses en volute, chevilles tournées verticales |
+| Viole d'amour | Épaules pointues ; ouïes hors de la caisse | Contour de violon aux épaules arrondies ; ouïes à leur place |
+
+Reste approché (sans fiche ou détail illisible) : décor exact des rosaces, gravure « el-Islamia » du saxophone (non lisible
+sur la photo, non reproduite), tête sculptée de la viole d'amour (simplifiée), nombre exact de cordes du monocorde (hypothèse 17).

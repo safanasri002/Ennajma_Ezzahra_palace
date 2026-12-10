@@ -301,8 +301,8 @@ namespace Ennejma.EditorTools
                     vo, new Vector3(-1.3f + i * 0.85f, 0.62f + (i % 2) * 0.12f, 0.04f), new Vector3(90f, 0f, 0f));
 
             var vn = PropsMusee.VitrineMurale(g, "Vitrine_Percussions_Nord", new Vector3(13.8f, 0f, EZ1), new Vector3(10.85f, 0f, EZ1), 0.8f, Pal.FondVitrine);
-            PropsInstruments.Place("Banga", t => PropsInstruments.TambourLace(t, 0.44f, 0.36f, Pal.InstrBleuBanga, false, true, true, false), vn, new Vector3(0.85f, 0f, 0.4f), new Vector3(0f, 10f, 0f));
-            PropsInstruments.Place("Doundfa", t => PropsInstruments.TambourLace(t, 0.35f, 0.7f, Pal.InstrNoirDoundfa, true, false, false, true), vn, new Vector3(-0.75f, 0f, 0.4f), Vector3.zero);
+            PropsInstruments.Place("Banga", t => PropsInstruments.TambourLace(t, 0.44f, 0.36f, Pal.InstrBleuBanga, false, true, true, false, Pal.InstrCercleClair), vn, new Vector3(0.85f, 0f, 0.4f), new Vector3(0f, 10f, 0f));
+            PropsInstruments.Place("Doundfa", t => PropsInstruments.TambourLace(t, 0.35f, 0.7f, Pal.InstrNoirDoundfa, true, false, false, true, Pal.InstrCercleClair, 0.009f), vn, new Vector3(-0.75f, 0f, 0.4f), Vector3.zero);
             PropsInstruments.Place("Petite_Darbouka", PropsInstruments.PetiteDarbouka, PropsMusee.Gradin(vn, new Vector3(0.1f, 0f, 0.45f), new Vector3(0.36f, 0.24f, 0.36f)), Vector3.zero, Vector3.zero);
             for (int i = 0; i < 5; i++)
             {

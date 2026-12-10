@@ -75,7 +75,7 @@ namespace Ennejma.EditorTools
         public static Material SpotEncastre => BuildKit.Emissive("Musee_Spot_Encastre", new Color(1f, 0.95f, 0.85f), new Color(1f, 0.9f, 0.75f) * 6f);
         public static Material PuitsLumiere => BuildKit.Emissive("Musee_Puits_Lumiere", new Color(0.72f, 0.86f, 0.95f), new Color(0.62f, 0.82f, 0.95f) * 0.55f);
         public static Material SortieVert => BuildKit.Emissive("Musee_Bloc_Sortie", new Color(0.1f, 0.6f, 0.3f), new Color(0.1f, 0.8f, 0.35f) * 1.2f);
-        public static Material BoisMeuble => BuildKit.TexMat("Musee_Bois_Meuble", () => Tex.Bois, Vector2.one, 0.35f, new Color(0.62f, 0.42f, 0.3f));
+        public static Material BoisMeuble => BuildKit.TexMat("Musee_Bois_Meuble", () => TexInstr.BoisFil, Vector2.one, 0.35f, new Color(0.6f, 0.36f, 0.2f));   // panorama : banc et meuble à fil droit
     }
 
     /// <summary>Textures procédurales du musée (toutes raccordables, UV en mètres).</summary>

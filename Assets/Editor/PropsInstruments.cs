@@ -26,11 +26,11 @@ namespace Ennejma.EditorTools
         public static Material InstrCordeBoyau => BuildKit.Mat("Instr_Corde_Boyau", new Color(0.88f, 0.84f, 0.72f), 0.45f);
         public static Material InstrAlfa => BuildKit.Mat("Instr_Corde_Alfa", new Color(0.75f, 0.66f, 0.42f), 0.2f);
         public static Material InstrLaiton => BuildKit.Mat("Instr_Laiton", new Color(0.8f, 0.62f, 0.3f), 0.82f, 1f);
-        public static Material InstrArgent => BuildKit.Mat("Instr_Argent_Nickel", new Color(0.76f, 0.76f, 0.73f), 0.78f, 1f);
+        public static Material InstrArgent => BuildKit.Mat("Instr_Argent_Nickel", new Color(0.8f, 0.8f, 0.77f), 0.7f, 0.6f);
         public static Material InstrRoseau => BuildKit.Mat("Instr_Roseau", new Color(0.8f, 0.68f, 0.42f), 0.4f);
         public static Material InstrCrin => BuildKit.Mat("Instr_Crin", new Color(0.92f, 0.9f, 0.84f), 0.3f);
         public static Material InstrCuir => BuildKit.TexMat("Instr_Cuir_Chevre", () => TexInstr.Cuir, Vector2.one * 2f, 0.25f, Color.white);
-        public static Material InstrCordage => BuildKit.Mat("Instr_Cordage", new Color(0.86f, 0.82f, 0.7f), 0.1f);
+        public static Material InstrCordage => BuildKit.Mat("Instr_Cordage", new Color(0.72f, 0.66f, 0.52f), 0.1f);
         public static Material InstrBleuBanga => BuildKit.TexMat("Instr_Banga_Bleu", () => TexInstr.Banga, Vector2.one, 0.3f, Color.white);
         public static Material InstrNoirDoundfa => BuildKit.TexMat("Instr_Doundfa_Noir_Points", () => TexInstr.Doundfa, Vector2.one, 0.35f, Color.white);
         public static Material InstrSangle => BuildKit.TexMat("Instr_Sangle_Rayee", () => TexInstr.Sangle, new Vector2(1f, 20f), 0.15f, Color.white);
@@ -46,6 +46,15 @@ namespace Ennejma.EditorTools
         public static Material InstrTulipe => BuildKit.Mat("Instr_Tulipe_Blanche", new Color(0.92f, 0.9f, 0.84f), 0.35f);
         public static Material InstrVertGourde => BuildKit.Mat("Instr_Vert_Gourde", new Color(0.3f, 0.42f, 0.12f), 0.45f);
         public static Material InstrTapisPedale => BuildKit.Mat("Instr_Tapis_Pedale", new Color(0.45f, 0.08f, 0.07f), 0.1f);
+        // matériaux ajoutés après comparaison avec les photos des fiches du CMAM
+        public static Material InstrCuivreAjoure => BuildKit.TexMat("Instr_Cuivre_Ajoure", () => TexInstr.CuivreAjoure, Vector2.one / 0.05f, 0.65f, Color.white, 0f, 0.55f);
+        public static Material InstrTableQanun => BuildKit.TexMat("Instr_Table_Qanun", () => Tex.Bois, new Vector2(4f, 1f), 0.5f, new Color(0.66f, 0.45f, 0.26f));
+        public static Material InstrMarqueterie => BuildKit.TexMat("Instr_Marqueterie", () => TexInstr.Marqueterie, new Vector2(24f, 1f), 0.6f, Color.white);
+        public static Material InstrPoilChevre => BuildKit.TexMat("Instr_Peau_Chevre_Poils", () => TexInstr.Poils, Vector2.one * 2f, 0.12f, Color.white);
+        public static Material InstrCorneClaire => BuildKit.Mat("Instr_Corne_Claire", new Color(0.84f, 0.74f, 0.52f), 0.55f);
+        public static Material InstrCercleClair => BuildKit.TexMat("Instr_Cercle_Clair", () => Tex.Bois, Vector2.one * 2f, 0.3f, new Color(0.86f, 0.8f, 0.68f));
+        public static Material InstrBoisGris => BuildKit.TexMat("Instr_Bois_Gris", () => Tex.Bois, Vector2.one * 2f, 0.3f, new Color(0.5f, 0.42f, 0.34f));
+        public static Material InstrCuirClair => BuildKit.Mat("Instr_Cuir_Clair", new Color(0.55f, 0.33f, 0.17f), 0.35f);
         public static Material InstrPlatre => BuildKit.Mat("Instr_Buste_Bronze", new Color(0.32f, 0.28f, 0.22f), 0.45f, 0.5f);
     }
 
@@ -54,14 +63,17 @@ namespace Ennejma.EditorTools
     {
         public static Texture2D Cotes => BuildKit.ProcTexture("Tex_Instr_Cotes_v1", 256, 64, CotesPx);
         public static Texture2D Peau => BuildKit.ProcTexture("Tex_Instr_Peau_v1", 256, 256, PeauPx);
-        public static Texture2D Henne => BuildKit.ProcTexture("Tex_Instr_Peau_Henne_v1", 256, 256, HennePx);
-        public static Texture2D Hadharya => BuildKit.ProcTexture("Tex_Instr_Hadharya_v1", 512, 512, HadharyaPx);
+        public static Texture2D Henne => BuildKit.ProcTexture("Tex_Instr_Peau_Henne_v2", 256, 256, HennePx);
+        public static Texture2D Hadharya => BuildKit.ProcTexture("Tex_Instr_Hadharya_v2", 512, 512, HadharyaPx);
         public static Texture2D Verte => BuildKit.ProcTexture("Tex_Instr_Darbouka_Verte_v1", 256, 256, VertePx);
         public static Texture2D Cuir => BuildKit.ProcTexture("Tex_Instr_Cuir_v1", 256, 256, CuirPx);
-        public static Texture2D Banga => BuildKit.ProcTexture("Tex_Instr_Banga_v1", 256, 256, BangaPx);
-        public static Texture2D Doundfa => BuildKit.ProcTexture("Tex_Instr_Doundfa_v1", 256, 256, DoundfaPx);
+        public static Texture2D Banga => BuildKit.ProcTexture("Tex_Instr_Banga_v2", 256, 256, BangaPx);
+        public static Texture2D Doundfa => BuildKit.ProcTexture("Tex_Instr_Doundfa_v2", 256, 256, DoundfaPx);
         public static Texture2D Sangle => BuildKit.ProcTexture("Tex_Instr_Sangle_v1", 64, 16, SanglePx);
         public static Texture2D Clavier => BuildKit.ProcTexture("Tex_Instr_Clavier_v1", 512, 64, ClavierPx);
+        public static Texture2D CuivreAjoure => BuildKit.ProcTexture("Tex_Instr_Cuivre_Ajoure_v1", 256, 256, CuivreAjourePx);
+        public static Texture2D Marqueterie => BuildKit.ProcTexture("Tex_Instr_Marqueterie_v1", 128, 128, MarqueteriePx);
+        public static Texture2D Poils => BuildKit.ProcTexture("Tex_Instr_Poils_Chevre_v1", 256, 256, PoilsPx);
         public static Texture2D BoisFil => BuildKit.ProcTexture("Tex_Instr_Bois_Fil_v1", 256, 256, BoisFilPx);
 
         static float F(float u, float v, int f, int o, int s) => TexMusee.Fbm(u, v, f, o, s);
@@ -95,47 +107,109 @@ namespace Ennejma.EditorTools
             float tooth = Mathf.Abs((a * 28f) % 1f - 0.5f) * 2f;          // 28 dents
             bool ray = r > 0.72f && r < 0.92f && (r - 0.72f) / 0.2f < tooth;
             bool ring = Mathf.Abs(r - 0.7f) < 0.015f || Mathf.Abs(r - 0.94f) < 0.012f;
-            bool centre = r < 0.18f && ((int)(a * 12f) % 2 == 0);
+            float tache = F(u, v, 5, 4, 99) - r * 0.35f;
             Color henne = new Color(0.5f, 0.18f, 0.08f);
-            return (ray || ring || centre) ? Color.Lerp(c, henne, 0.85f) : c;
+            if (ray || ring) return Color.Lerp(c, henne, 0.85f);
+            return tache > 0.42f ? Color.Lerp(c, henne, Mathf.Clamp01((tache - 0.42f) * 6f) * 0.75f) : c;
         }
 
-        // Darbouka hadharya (fiche CMAM, 1937) : pied à bandeau vert et bleu, col blanc à feuillages verts et fleurs,
-        // bandeau médian, panse jaune-ocre à grandes rosaces bleues, rouges et jaunes.
+        // Darbouka hadharya (photo de la fiche CMAM, 1937) : v = hauteur. Pied : couronne de dents jaunes, rouges et bleues sur
+        // bandeau vert ; col blanc à rinceaux de feuilles vertes, fleurs bleues et rouges et oiseaux ; panse : réseau de cartouches
+        // ovales cernés d'ocre et de vert, chacun garni d'une rosace (soleil jaune à cœur rouge, ou fleur bleue).
         static Color HadharyaPx(float u, float v)
         {
-            Color creme = new Color(0.95f, 0.93f, 0.86f), vert = new Color(0.12f, 0.45f, 0.3f), bleu = new Color(0.12f, 0.25f, 0.62f);
-            Color jaune = new Color(0.9f, 0.72f, 0.2f), rouge = new Color(0.72f, 0.16f, 0.12f), ocre = new Color(0.86f, 0.66f, 0.3f);
-            if (v < 0.07f) return ((int)(u * 24f) % 2 == 0) ? jaune : vert;
-            if (v < 0.1f) return bleu;
-            if (v < 0.55f)
+            Color creme = new Color(0.95f, 0.93f, 0.86f), vert = new Color(0.16f, 0.5f, 0.36f), bleu = new Color(0.16f, 0.3f, 0.66f);
+            Color jaune = new Color(0.93f, 0.76f, 0.22f), rouge = new Color(0.76f, 0.2f, 0.12f), ocre = new Color(0.82f, 0.64f, 0.34f);
+            if (v < 0.06f)
             {
-                // feuilles en amande inclinées et petites fleurs, sur fond blanc
-                float lu = u * 7f, lv = (v - 0.1f) / 0.45f * 3f;
+                float t = u * 22f; int i = Mathf.FloorToInt(t); float fu = t - i;
+                bool dent = Mathf.Abs(fu - 0.5f) * 2f < v / 0.06f;
+                return dent ? (i % 3 == 0 ? jaune : i % 3 == 1 ? rouge : bleu) : vert;
+            }
+            if (v < 0.085f) return vert;
+            if (v < 0.095f) return jaune;
+            if (v < 0.47f)
+            {
+                float nv = (v - 0.095f) / 0.375f;
+                // trois oiseaux autour du col
+                float bu = u * 3f; float bx = (bu - Mathf.Floor(bu) - 0.5f) * 1.6f, by = (nv - 0.55f) * 2.2f;
+                if (bx * bx / 0.09f + by * by / 0.02f < 1f) return Color.Lerp(bleu, new Color(0.3f, 0.55f, 0.8f), by + 0.5f);
+                if ((bx + 0.33f) * (bx + 0.33f) + (by - 0.08f) * (by - 0.08f) < 0.006f) return bleu;
+                if (Mathf.Abs(by - 0.12f + bx * 0.5f) < 0.035f && bx > -0.1f && bx < 0.25f) return jaune;
+                // rinceaux de feuilles et fleurs
+                float lu = u * 8f, lv = nv * 3f;
                 int ci = Mathf.FloorToInt(lu), cj = Mathf.FloorToInt(lv);
-                float fu = lu - ci - 0.5f, fv = lv - cj - 0.5f;
-                float rot = (ci + cj) % 2 == 0 ? 0.6f : -0.6f;
-                float x = fu * Mathf.Cos(rot) - fv * Mathf.Sin(rot), y = fu * Mathf.Sin(rot) + fv * Mathf.Cos(rot);
-                if (x * x / 0.03f + y * y / 0.16f < 1f) return Color.Lerp(vert, new Color(0.3f, 0.6f, 0.3f), Mathf.Abs(y) * 2f);
-                float fr = Mathf.Sqrt((fu - 0.32f) * (fu - 0.32f) + (fv + 0.3f) * (fv + 0.3f));
-                if (fr < 0.1f) return fr < 0.04f ? jaune : bleu;
+                float fu2 = lu - ci - 0.5f, fv = lv - cj - 0.5f;
+                float rot = (ci + cj) % 2 == 0 ? 0.7f : -0.7f;
+                float x = fu2 * Mathf.Cos(rot) - fv * Mathf.Sin(rot), y = fu2 * Mathf.Sin(rot) + fv * Mathf.Cos(rot);
+                if ((ci + cj) % 3 != 0 && x * x / 0.025f + y * y / 0.12f < 1f) return Color.Lerp(vert, new Color(0.35f, 0.62f, 0.35f), Mathf.Abs(x) * 4f);
+                float fr = Mathf.Sqrt(fu2 * fu2 + fv * fv);
+                if ((ci + cj) % 3 == 0 && fr < 0.22f)
+                {
+                    float pet = 0.15f + 0.07f * Mathf.Cos(Mathf.Atan2(fv, fu2) * 5f);
+                    if (fr < 0.06f) return jaune;
+                    if (fr < pet) return (ci % 2 == 0) ? bleu : rouge;
+                }
                 return creme;
             }
-            if (v < 0.6f) return ((int)(u * 40f) % 2 == 0) ? vert : jaune;
-            // panse : rosaces en quinconce, pétales bleus, couronne jaune, cœur rouge, rinceaux verts sur fond ocre
-            float pu = u * 6f, pv = (v - 0.6f) / 0.4f * 2f;
-            int i = Mathf.FloorToInt(pu), j = Mathf.FloorToInt(pv);
-            float gu = pu - i - 0.5f + (j % 2 == 0 ? 0f : 0.5f), gv = pv - j - 0.5f;
-            if (gu > 0.5f) gu -= 1f;
-            float rr = Mathf.Sqrt(gu * gu + gv * gv);
-            float ang = Mathf.Atan2(gv, gu);
-            float petal = 0.36f + 0.06f * Mathf.Cos(ang * 8f);
-            if (rr < 0.08f) return rouge;
-            if (rr < 0.16f) return jaune;
-            if (rr < petal) return Color.Lerp(bleu, new Color(0.35f, 0.5f, 0.85f), (rr - 0.16f) * 3f);
-            if (rr < petal + 0.025f) return vert;
-            float sc = Mathf.Abs(Mathf.Sin(u * 60f + v * 40f));
-            return sc < 0.08f ? vert : ocre;
+            if (v < 0.5f) return v < 0.485f ? ocre : vert;
+            if (v > 0.975f) return ocre;
+            // panse : cartouches en quinconce
+            float pu = u * 8f, pv = (v - 0.5f) / 0.475f * 2.6f;
+            int pi = Mathf.FloorToInt(pv);
+            float gu = pu + (pi % 2 == 0 ? 0f : 0.5f);
+            int ii = Mathf.FloorToInt(gu);
+            float cx = gu - ii - 0.5f, cy = pv - pi - 0.5f;
+            float e = Mathf.Sqrt(cx * cx / 0.25f + cy * cy / 0.3f);
+            if (e > 1.0f) return Color.Lerp(ocre, new Color(0.7f, 0.5f, 0.25f), 0.3f);
+            if (e > 0.88f) return vert;
+            if (e > 0.8f) return ocre;
+            float rr = Mathf.Sqrt(cx * cx + cy * cy), ang = Mathf.Atan2(cy, cx);
+            bool soleil = (ii + pi) % 2 == 0;
+            if (soleil)
+            {
+                if (rr < 0.08f) return rouge;
+                if (rr < 0.13f) return new Color(0.92f, 0.5f, 0.16f);
+                if (rr < 0.3f + 0.05f * Mathf.Cos(ang * 12f)) return jaune;
+                if (rr < 0.34f) return rouge;
+            }
+            else
+            {
+                if (rr < 0.07f) return rouge;
+                if (rr < 0.3f * (0.6f + 0.4f * Mathf.Abs(Mathf.Cos(ang * 3f)))) return bleu;
+            }
+            return creme;
+        }
+
+        // Plaque de cuivre gravée et ciselée du rbâb (photo de la fiche) : rosaces et triangles ajourés, filets gravés. Motif de 5 cm.
+        static Color CuivreAjourePx(float u, float v)
+        {
+            float x = u - 0.5f, y = v - 0.5f, r = Mathf.Sqrt(x * x + y * y), a = Mathf.Atan2(y, x);
+            Color laiton = Color.Lerp(new Color(0.86f, 0.68f, 0.32f), new Color(0.7f, 0.52f, 0.22f), F(u, v, 8, 3, 111));
+            Color trou = new Color(0.07f, 0.05f, 0.03f);
+            if (r < 0.05f) return trou;
+            if (r > 0.13f && r < 0.34f && Mathf.Cos(a * 8f) > 0.25f + (r - 0.13f)) return trou;
+            if (Mathf.Abs(x) + Mathf.Abs(y) > 0.8f) return trou;
+            if (Mathf.Abs(r - 0.4f) < 0.015f || Mathf.Abs(Mathf.Abs(x) + Mathf.Abs(y) - 0.72f) < 0.012f) return laiton * 0.55f;
+            return laiton;
+        }
+
+        // Bandeau de marqueterie du qanun (photo de la fiche) : bois sombre, losange et points d'os ou de nacre, filets clairs.
+        static Color MarqueteriePx(float u, float v)
+        {
+            float x = u - 0.5f, y = v - 0.5f, d = Mathf.Abs(x) + Mathf.Abs(y);
+            Color os = new Color(0.9f, 0.86f, 0.76f), fond = new Color(0.16f, 0.09f, 0.05f);
+            if (Mathf.Abs(y) > 0.4f) return Mathf.Abs(y) > 0.45f ? fond : os;
+            if (Mathf.Abs(d - 0.3f) < 0.06f || d < 0.08f) return os;
+            return fond;
+        }
+
+        // Peau de chèvre à poils du mezoued (photo de la fiche) : brun roux, fibres fines et plaques usées.
+        static Color PoilsPx(float u, float v)
+        {
+            float fib = F(u * 6f, v, 32, 3, 121), n = F(u, v, 6, 4, 123);
+            Color c = Color.Lerp(new Color(0.55f, 0.33f, 0.19f), new Color(0.33f, 0.19f, 0.1f), n);
+            return Color.Lerp(c, new Color(0.68f, 0.48f, 0.3f), Mathf.Clamp01((fib - 0.55f) * 2.5f));
         }
 
         // Darbouka verte (photo 53) : résille géométrique claire sur fond vert
@@ -167,18 +241,18 @@ namespace Ennejma.EditorTools
         static Color BangaPx(float u, float v)
         {
             float n = F(u, v, 6, 5, 91), wear = F(u, v, 16, 3, 93);
-            Color c = Color.Lerp(new Color(0.42f, 0.62f, 0.78f), new Color(0.3f, 0.48f, 0.66f), n);
-            return wear > 0.68f ? Color.Lerp(c, new Color(0.75f, 0.72f, 0.62f), 0.7f) : c;
+            // photo de la fiche : bleu pâle très délavé, le bois apparaît par plaques
+            Color c = Color.Lerp(new Color(0.58f, 0.7f, 0.76f), new Color(0.46f, 0.6f, 0.68f), n);
+            return Color.Lerp(c, new Color(0.76f, 0.73f, 0.64f), Mathf.Clamp01((wear - 0.55f) * 4f) * 0.8f);
         }
 
+        // Dound'fa (photo de la fiche) : noir à éclaboussures blanches irrégulières de tailles variées, bandeau clair au milieu.
         static Color DoundfaPx(float u, float v)
         {
-            float cu = u * 9f, cv = v * 5f;
-            int i = Mathf.FloorToInt(cu), j = Mathf.FloorToInt(cv);
-            float ox = TexMusee.Hash(i % 9, j % 5, 3) * 0.4f + 0.3f, oy = TexMusee.Hash(i % 9, j % 5, 4) * 0.4f + 0.3f;
-            float d = Mathf.Sqrt((cu - i - ox) * (cu - i - ox) + (cv - j - oy) * (cv - j - oy) * 0.6f);
-            float blob = 0.17f + 0.07f * (F(u, v, 16, 3, 95) - 0.5f);
-            return d < blob ? new Color(0.9f, 0.9f, 0.88f) : new Color(0.06f, 0.06f, 0.06f) * (0.8f + 0.4f * F(u, v, 8, 3, 97));
+            if (Mathf.Abs(v - 0.5f) < 0.035f) return new Color(0.78f, 0.78f, 0.75f) * (0.9f + 0.15f * F(u, v, 16, 3, 99));
+            float t = F(u, v, 20, 3, 95) * 0.7f + F(u, v, 48, 2, 96) * 0.3f;
+            Color noir = new Color(0.06f, 0.06f, 0.06f) * (0.8f + 0.4f * F(u, v, 8, 3, 97));
+            return t > 0.66f ? new Color(0.88f, 0.88f, 0.85f) : noir;
         }
 
         static Color SanglePx(float u, float v)
@@ -489,17 +563,16 @@ namespace Ennejma.EditorTools
             var top = new Vector2[4];
             Vector2 cen = new Vector2(L * 0.6f, D * 0.5f);
             for (int i = 0; i < 4; i++) top[i] = cen + (poly[i] - cen) * 0.96f;
-            Mo("Table", r, Prisme("Table", top, 0.004f), Pal.InstrTable, new Vector3(-L * 0.5f, H, -D * 0.5f));
+            Mo("Table", r, Prisme("Table", top, 0.004f), Pal.InstrTableQanun, new Vector3(-L * 0.5f, H, -D * 0.5f));
             Transform o = BuildKit.Group("Repere", r, new Vector3(-L * 0.5f, 0f, -D * 0.5f));
-            // bandeau de nacre sur le chant avant (grande base)
-            B("Bandeau_Nacre", o, new Vector3(L * 0.5f, H * 0.5f, -0.002f), new Vector3(L * 0.98f, H * 0.6f, 0.004f), Pal.Nacre);
+            // bandeau de marqueterie (bois sombre et os) sur le chant avant, comme sur la photo de la fiche
+            B("Bandeau_Marqueterie", o, new Vector3(L * 0.5f, H * 0.5f, -0.002f), new Vector3(L * 0.98f, H * 0.6f, 0.004f), Pal.InstrMarqueterie);
             if (peaux)
                 for (int i = 0; i < 5; i++)
                     B("Peau_" + i, o, new Vector3(L - 0.11f, H + 0.005f, 0.03f + (i + 0.5f) * (D - 0.06f) / 5f), new Vector3(0.17f, 0.003f, (D - 0.06f) / 5f - 0.006f), Pal.InstrPeau);
-            C("Rosace_1", o, new Vector3(L * 0.5f, H + 0.005f, D * 0.5f), 0.05f, 0.003f, Pal.Nacre);
-            C("Rosace_1_Centre", o, new Vector3(L * 0.5f, H + 0.006f, D * 0.5f), 0.035f, 0.003f, Pal.InstrBoisSombre);
-            C("Rosace_2", o, new Vector3(L * 0.7f, H + 0.005f, D * 0.3f), 0.025f, 0.003f, Pal.Nacre);
-            C("Rosace_3", o, new Vector3(L * 0.7f, H + 0.005f, D * 0.72f), 0.025f, 0.003f, Pal.Nacre);
+            // une seule grande rosace claire et ajourée (photo de la fiche)
+            C("Rosace", o, new Vector3(L * 0.6f, H + 0.005f, D * 0.5f), 0.05f * L / 1.02f, 0.003f, Pal.InstrIvoire);
+            C("Rosace_Ajouree", o, new Vector3(L * 0.6f, H + 0.0065f, D * 0.5f), 0.042f * L / 1.02f, 0.003f, Pal.InstrCuivreAjoure);
             B("Chevalet", o, new Vector3(L - 0.1f, H + 0.018f, D * 0.5f), new Vector3(0.012f, 0.03f, D - 0.04f), Pal.InstrNoyer);
             B("Cordier", o, new Vector3(L - 0.012f, H + 0.01f, D * 0.5f), new Vector3(0.02f, 0.02f, D - 0.02f), Pal.InstrBoisSombre);
             float slope = (L - S) / D;
@@ -510,30 +583,48 @@ namespace Ennejma.EditorTools
                 for (int s = -1; s <= 1; s++)
                 {
                     float z = zc + s * 0.0028f;
-                    Fil("Corde", o, new Vector3(L - 0.012f, H + 0.021f, z), new Vector3(xl, H + 0.012f, z), 0.0011f, Pal.InstrCordeBoyau);
+                    Fil("Corde", o, new Vector3(L - 0.012f, H + 0.021f, z), new Vector3(xl, H + 0.012f, z), 0.0007f, Pal.InstrCordeBoyau);
                     C("Cheville", o, new Vector3(xl - 0.02f - (s + 1) * 0.011f, H + 0.02f, z), 0.0045f, 0.04f, Pal.InstrEbene);
+                    BuildKit.Sph("Tete_Ivoire", o, new Vector3(xl - 0.02f - (s + 1) * 0.011f, H + 0.043f, z), Vector3.one * 0.009f, Pal.InstrIvoire, false);   // S est masqué par la petite base
                 }
                 B("Mandal", o, new Vector3(xl + 0.01f, H + 0.007f, zc), new Vector3(0.025f, 0.004f, 0.008f), Pal.InstrLaiton);
             }
         }
 
-        /// <summary>Monocorde (sonomètre) de la fiche CMAM : planche à deux sillets, quatre cordes, chevilles à un bout (longueur estimée 1,10 m).</summary>
+        /// <summary>
+        /// Monocorde (sonomètre) de la fiche CMAM : planche étroite, chevalet à crosse en volute à chaque bout, chevilles verticales
+        /// au bout droit, quatre cordes (longueur estimée 1,10 m).
+        /// </summary>
         public static void Monocorde(Transform r)
         {
             float L = 1.1f;
             B("Planche", r, new Vector3(0f, 0.035f, 0f), new Vector3(L, 0.025f, 0.11f), Pal.InstrNoyer);
             for (int s = -1; s <= 1; s += 2)
             {
-                B("Pied", r, new Vector3(s * (L * 0.5f - 0.06f), 0.011f, 0f), new Vector3(0.04f, 0.022f, 0.1f), Pal.InstrNoyer);
-                B("Sillet", r, new Vector3(s * (L * 0.5f - 0.05f), 0.07f, 0f), new Vector3(0.018f, 0.045f, 0.09f), Pal.InstrBoisSombre);
-                B("Sillet_Haut", r, new Vector3(s * (L * 0.5f - 0.05f), 0.095f, 0f), new Vector3(0.03f, 0.012f, 0.09f), Pal.InstrBoisSombre, new Vector3(0f, 0f, 45f));
+                float x = s * (L * 0.5f - 0.06f);
+                B("Pied", r, new Vector3(x, 0.011f, 0f), new Vector3(0.04f, 0.022f, 0.1f), Pal.InstrNoyer);
+                B("Socle_Chevalet", r, new Vector3(x, 0.056f, 0f), new Vector3(0.03f, 0.018f, 0.09f), Pal.InstrBoisSombre);
+                B("Sillet", r, new Vector3(x, 0.08f, 0f), new Vector3(0.008f, 0.03f, 0.08f), Pal.InstrBoisSombre);
+                // crosses en volute (photo de la fiche) de part et d'autre du sillet
+                for (int zs = -1; zs <= 1; zs += 2)
+                {
+                    var pts = new List<Vector3> { new Vector3(x, 0.064f, zs * 0.038f), new Vector3(x, 0.088f, zs * 0.038f) };
+                    Vector3 c = new Vector3(x + s * 0.015f, 0.088f, zs * 0.038f);
+                    for (int k = 1; k <= 14; k++)
+                    {
+                        float t = k / 14f, a = Mathf.PI - 3f * Mathf.PI * t, rho = 0.015f * (1f - 0.65f * t);
+                        pts.Add(c + new Vector3(s * Mathf.Cos(a) * rho, Mathf.Sin(a) * rho, 0f));
+                    }
+                    Mo("Volute_" + (s < 0 ? "G" : "D") + (zs < 0 ? "1" : "2"), r, Tube("Volute_" + (s < 0 ? "G" : "D") + (zs < 0 ? "1" : "2"), pts.ToArray(), 0.0045f, 0.003f, 8), Pal.InstrBoisSombre);
+                }
             }
             B("Echelle", r, new Vector3(0f, 0.049f, 0.04f), new Vector3(L - 0.2f, 0.002f, 0.018f), Pal.InstrIvoire);
             for (int i = 0; i < 4; i++)
             {
                 float z = -0.03f + i * 0.02f;
-                Fil("Corde", r, new Vector3(-L * 0.5f + 0.03f, 0.08f, z), new Vector3(L * 0.5f - 0.02f, 0.06f, z), 0.0012f, Pal.InstrCorde);
-                C("Cheville", r, new Vector3(L * 0.5f - 0.025f, 0.07f, z), 0.005f, 0.06f, Pal.InstrEbene);
+                Fil("Corde", r, new Vector3(-L * 0.5f + 0.02f, 0.07f, z), new Vector3(L * 0.5f - 0.025f, 0.08f, z), 0.0012f, Pal.InstrCorde);
+                C("Cheville", r, new Vector3(L * 0.5f - 0.025f, 0.07f, z), 0.004f, 0.06f, Pal.InstrBoisSombre);
+                S("Tete_Cheville", r, new Vector3(L * 0.5f - 0.025f, 0.105f, z), new Vector3(0.012f, 0.018f, 0.012f), Pal.InstrBoisSombre);
             }
         }
 
@@ -543,13 +634,13 @@ namespace Ennejma.EditorTools
         /// </summary>
         public static void Rbab(Transform r)
         {
-            var prof = new[] { new Vector2(0.012f, 0f), new Vector2(0.04f, 0.02f), new Vector2(0.055f, 0.05f), new Vector2(0.056f, 0.09f),
-                               new Vector2(0.048f, 0.13f), new Vector2(0.04f, 0.15f), new Vector2(0.034f, 0.2f), new Vector2(0.026f, 0.25f), new Vector2(0.022f, 0.27f) };
+            // contour de la photo : bas arrondi le plus large au quart, puis long fuseau jusqu'au cheviller
+            var prof = new[] { new Vector2(0.008f, 0f), new Vector2(0.03f, 0.01f), new Vector2(0.048f, 0.03f), new Vector2(0.056f, 0.06f),
+                               new Vector2(0.054f, 0.09f), new Vector2(0.046f, 0.12f), new Vector2(0.038f, 0.15f), new Vector2(0.03f, 0.2f), new Vector2(0.024f, 0.25f), new Vector2(0.02f, 0.27f) };
             Mo("Dos", r, Lathe("Dos", prof, 16, 0f, 180f), Pal.InstrNoyer, Vector3.zero, Vector3.zero, new Vector3(1f, 1f, 0.75f));
-            Mo("Parchemin", r, Plaque("Parchemin", Slice(prof, 0f, 0.15f), 0.003f), Pal.InstrPeau, new Vector3(0f, 0f, -0.0015f));
-            Mo("Plaque_Cuivre", r, Plaque("Plaque_Cuivre", Slice(prof, 0.15f, 0.27f), 0.003f), Pal.CuivreGrave, new Vector3(0f, 0f, -0.0015f));
-            C("Rosace_Ajouree", r, new Vector3(0f, 0.2f, -0.004f), 0.018f, 0.002f, Pal.InstrBoisSombre, new Vector3(90f, 0f, 0f));
-            C("Rosace_Haute", r, new Vector3(0f, 0.245f, -0.004f), 0.01f, 0.002f, Pal.InstrBoisSombre, new Vector3(90f, 0f, 0f));
+            Mo("Parchemin", r, Plaque("Parchemin", Slice(prof, 0f, 0.11f), 0.003f), Pal.InstrPeau, new Vector3(0f, 0f, -0.0015f));
+            // plaque de cuivre gravée et ciselée, ajourée de rosaces (fiche : « partie supérieure recouverte d'une plaque de cuivre »)
+            Mo("Plaque_Cuivre", r, Plaque("Plaque_Cuivre", Slice(prof, 0.11f, 0.27f), 0.003f), Pal.InstrCuivreAjoure, new Vector3(0f, 0f, -0.0015f));
             var chev = BuildKit.Group("Cheviller", r, new Vector3(0f, 0.27f, 0f), new Vector3(-35f, 0f, 0f));
             B("Cheviller_Bloc", chev, new Vector3(0f, 0.035f, 0.01f), new Vector3(0.034f, 0.07f, 0.022f), Pal.InstrNoyer);
             for (int i = 0; i < 2; i++)
@@ -580,9 +671,11 @@ namespace Ennejma.EditorTools
             float Lb = amour ? 0.40f : 0.356f, ribs = amour ? 0.042f : 0.033f;
             float total = amour ? 0.82f : 0.59f;
             Vector2[] f = amour
-                ? new[] { new Vector2(0.05f, 0f), new Vector2(0.17f, 0.03f), new Vector2(0.225f, 0.08f), new Vector2(0.235f, 0.15f), new Vector2(0.22f, 0.25f),
-                          new Vector2(0.17f, 0.33f), new Vector2(0.135f, 0.4f), new Vector2(0.135f, 0.47f), new Vector2(0.17f, 0.53f), new Vector2(0.19f, 0.62f),
-                          new Vector2(0.175f, 0.72f), new Vector2(0.13f, 0.82f), new Vector2(0.07f, 0.92f), new Vector2(0.035f, 1f) }
+                // photo de la fiche : contour de violon (épaules arrondies, coins aux C), un peu plus large qu'un violon
+                ? new[] { new Vector2(0.06f, 0f), new Vector2(0.14f, 0.012f), new Vector2(0.2f, 0.04f), new Vector2(0.232f, 0.09f), new Vector2(0.238f, 0.16f),
+                          new Vector2(0.22f, 0.25f), new Vector2(0.2f, 0.3f), new Vector2(0.15f, 0.34f), new Vector2(0.135f, 0.4f), new Vector2(0.135f, 0.47f),
+                          new Vector2(0.15f, 0.52f), new Vector2(0.19f, 0.56f), new Vector2(0.2f, 0.62f), new Vector2(0.19f, 0.72f), new Vector2(0.16f, 0.82f),
+                          new Vector2(0.12f, 0.9f), new Vector2(0.08f, 0.96f), new Vector2(0.05f, 1f) }
                 : new[] { new Vector2(0.05f, 0f), new Vector2(0.17f, 0.03f), new Vector2(0.225f, 0.08f), new Vector2(0.235f, 0.15f), new Vector2(0.22f, 0.25f),
                           new Vector2(0.17f, 0.33f), new Vector2(0.135f, 0.4f), new Vector2(0.135f, 0.47f), new Vector2(0.17f, 0.53f), new Vector2(0.195f, 0.62f),
                           new Vector2(0.19f, 0.72f), new Vector2(0.16f, 0.82f), new Vector2(0.1f, 0.92f), new Vector2(0.03f, 1f) };
@@ -590,7 +683,7 @@ namespace Ennejma.EditorTools
             Mo("Caisse", r, Plaque("Caisse", prof, ribs), Pal.InstrBoisVernis);
             float zf = -ribs * 0.5f;
             for (int s = -1; s <= 1; s += 2)
-                B("Ouie", r, new Vector3(s * 0.085f * Lb / 0.4f, Lb * 0.5f, zf - 0.001f), new Vector3(0.005f, Lb * 0.18f, 0.002f), Pal.InstrEbene, new Vector3(0f, 0f, s * 8f));
+                B("Ouie", r, new Vector3(s * 0.045f * Lb / 0.4f, Lb * 0.5f, zf - 0.001f), new Vector3(0.005f, Lb * 0.18f, 0.002f), Pal.InstrEbene, new Vector3(0f, 0f, s * 8f));
             float neck = amour ? 0.2f : 0.13f, box = total - Lb - neck;
             B("Manche", r, new Vector3(0f, Lb + neck * 0.5f, 0f), new Vector3(0.026f, neck, 0.022f), Pal.InstrBoisVernis);
             B("Touche", r, new Vector3(0f, Lb + neck * 0.5f - 0.05f, zf - 0.008f), new Vector3(0.036f, neck + 0.1f, 0.006f), Pal.InstrEbene);
@@ -683,13 +776,16 @@ namespace Ennejma.EditorTools
                 C("Anneau_Accord", r, new Vector3(0f, 0.86f + i * 0.06f, 0.02f), 0.018f, 0.012f, Pal.InstrCuir);
                 Fil("Corde", r, new Vector3((i - 0.5f) * 0.012f, 0.04f, -0.008f), new Vector3((i - 0.5f) * 0.006f, 0.86f + i * 0.06f, 0.005f), 0.0012f, Pal.InstrCordeBoyau);
             }
-            // sonnaille : plaque de métal en demi-cercle à anneaux, entre les cordes, sur la peau
-            var son = BuildKit.Group("Sonnaille", r, new Vector3(0f, R * 0.85f, -0.012f), new Vector3(90f, 0f, 0f));
-            C("Plaque", son, Vector3.zero, 0.045f, 0.002f, Pal.InstrArgent);
-            for (int i = 0; i < 7; i++)
+            // sonnaille (photo de la fiche) : plaque de métal en demi-disque, percée de trous, anneaux sur le bord courbe ;
+            // posée sur le bas de la peau, à travers les cordes
+            var demi = new Vector2[9];
+            for (int k = 0; k < 9; k++) { float y = 0.05f * Mathf.Sin(k / 8f * Mathf.PI * 0.5f); demi[k] = new Vector2(Mathf.Sqrt(Mathf.Max(0f, 0.05f * 0.05f - y * y)), y); }
+            Mo("Sonnaille", r, Plaque("Sonnaille", demi, 0.002f), Pal.InstrArgent, new Vector3(0f, R * 0.45f, -0.014f));
+            for (int k = 0; k < 9; k++)
             {
-                float a = Mathf.Lerp(200f, 340f, i / 6f) * Mathf.Deg2Rad;
-                C("Anneau", son, new Vector3(Mathf.Cos(a) * 0.045f, 0.003f, Mathf.Sin(a) * 0.045f), 0.008f, 0.002f, Pal.InstrArgent);
+                float a = Mathf.Lerp(20f, 160f, k / 8f) * Mathf.Deg2Rad;
+                C("Trou", r, new Vector3(Mathf.Cos(a) * 0.032f, R * 0.45f + Mathf.Sin(a) * 0.032f, -0.0155f), 0.0035f, 0.001f, Pal.InstrEbene, new Vector3(90f, 0f, 0f));
+                C("Anneau", r, new Vector3(Mathf.Cos(a) * 0.054f, R * 0.45f + Mathf.Sin(a) * 0.054f, -0.016f), 0.007f, 0.0015f, Pal.InstrArgent, new Vector3(90f, 0f, 0f));
             }
         }
 
@@ -701,19 +797,25 @@ namespace Ennejma.EditorTools
         {
             float L = 0.22f, W = 0.14f, H = 0.08f;
             Transform c = BuildKit.Group("Caisse", r, new Vector3(-0.17f, 0f, 0f));
-            B("Fond", c, new Vector3(0f, 0.008f, 0f), new Vector3(L, 0.016f, W), Pal.InstrBoisSombre);
+            var m = Pal.InstrBoisGris;
+            // photo de la fiche : caisse creusée, ouverte à l'avant (-X), bout arrondi sur toute la hauteur côté manche
+            float Lr = L - W * 0.5f;
+            B("Fond", c, new Vector3(-W * 0.25f, 0.008f, 0f), new Vector3(Lr, 0.016f, W), m);
             for (int s = -1; s <= 1; s += 2)
-                B("Flanc", c, new Vector3(0f, H * 0.5f, s * (W * 0.5f - 0.01f)), new Vector3(L, H, 0.02f), Pal.InstrBoisSombre);
-            B("Table_Sculptee", c, new Vector3(0.02f, H - 0.008f, 0f), new Vector3(L - 0.04f, 0.016f, W), Pal.InstrBoisSombre);
-            C("Bout_Arrondi", c, new Vector3(L * 0.5f - 0.02f, H - 0.008f, 0f), W * 0.5f, 0.016f, Pal.InstrBoisSombre);
-            B("Arriere", c, new Vector3(L * 0.5f, H * 0.5f, 0f), new Vector3(0.02f, H, W), Pal.InstrBoisSombre);
-            B("Cordier", c, new Vector3(-0.02f, H + 0.006f, 0f), new Vector3(0.02f, 0.01f, W * 0.7f), Pal.InstrBoisSombre);
+                B("Flanc", c, new Vector3(-W * 0.25f, H * 0.5f, s * (W * 0.5f - 0.01f)), new Vector3(Lr, H, 0.02f), m);
+            B("Table_Sculptee", c, new Vector3(-W * 0.25f + 0.02f, H - 0.008f, 0f), new Vector3(Lr - 0.04f, 0.016f, W), m);
+            var bout = new[] { new Vector2(W * 0.5f - 0.02f, 0f), new Vector2(W * 0.5f, 0f), new Vector2(W * 0.5f, H), new Vector2(W * 0.5f - 0.02f, H) };
+            Mo("Bout_Arrondi", c, Lathe("Bout_Arrondi", bout, 16, -90f, 90f), m, new Vector3(Lr * 0.5f - W * 0.25f, 0f, 0f));
+            C("Dessus_Bout", c, new Vector3(Lr * 0.5f - W * 0.25f, H - 0.008f, 0f), W * 0.5f, 0.016f, m);
+            for (int k = 0; k < 3; k++)
+                B("Gravure", c, new Vector3(-0.01f + k * 0.03f, H + 0.0005f, 0f), new Vector3(0.003f, 0.001f, W * 0.8f), Pal.InstrEbene);
+            B("Cordier", c, new Vector3(-0.06f, H + 0.006f, 0f), new Vector3(0.02f, 0.01f, W * 0.7f), m);
             for (int i = 0; i < 5; i++)
             {
                 float z = (i - 2) * 0.018f;
                 var pts = Arc(new Vector3(-0.17f + L * 0.4f, 0.4f, z), 0.38f, -95f + i * 1.5f, -25f + i * 3f, 10, 0f);
                 for (int k = 0; k < pts.Length; k++) pts[k].z = z;
-                Mo("Tige_" + i, r, Tube("Tige_" + i, pts, 0.007f, 0.005f, 8), Pal.InstrBoisSombre);
+                Mo("Tige_" + i, r, Tube("Tige_" + i, pts, 0.007f, 0.005f, 8), Pal.InstrBoisGris);
                 Fil("Corde_Alfa", r, new Vector3(-0.19f, H + 0.012f, z * 0.5f), pts[pts.Length - 1] + Vector3.down * 0.005f, 0.0018f, Pal.InstrAlfa);
             }
         }
@@ -721,9 +823,10 @@ namespace Ennejma.EditorTools
         // ================================================================== PERCUSSIONS
         static readonly Vector2[] ProfHadharya =
         {
-            new Vector2(0f, 0f), new Vector2(0.072f, 0f), new Vector2(0.076f, 0.015f), new Vector2(0.068f, 0.04f), new Vector2(0.055f, 0.1f),
-            new Vector2(0.05f, 0.16f), new Vector2(0.056f, 0.2f), new Vector2(0.08f, 0.24f), new Vector2(0.115f, 0.28f), new Vector2(0.135f, 0.32f),
-            new Vector2(0.138f, 0.36f), new Vector2(0.13f, 0.395f), new Vector2(0.12f, 0.41f), new Vector2(0.118f, 0.415f), new Vector2(0f, 0.415f)
+            // photo de la fiche : pied à bourrelet, col presque cylindrique, panse ronde presque sphérique
+            new Vector2(0f, 0f), new Vector2(0.064f, 0f), new Vector2(0.07f, 0.012f), new Vector2(0.068f, 0.032f), new Vector2(0.056f, 0.045f),
+            new Vector2(0.05f, 0.1f), new Vector2(0.051f, 0.165f), new Vector2(0.062f, 0.195f), new Vector2(0.09f, 0.222f), new Vector2(0.118f, 0.25f),
+            new Vector2(0.135f, 0.285f), new Vector2(0.14f, 0.32f), new Vector2(0.135f, 0.36f), new Vector2(0.122f, 0.395f), new Vector2(0.114f, 0.415f), new Vector2(0f, 0.415f)
         };
 
         /// <summary>
@@ -766,7 +869,8 @@ namespace Ennejma.EditorTools
         }
 
         /// <summary>Tambour à deux peaux lacées, axe horizontal (X). Banga (fiche : Ø 44 cm, bleu), doundfa (fiche : Ø 35, long. 70, noir à points blancs) ou tbal (non fiché).</summary>
-        public static void TambourLace(Transform r, float diam, float L, Material corps, bool croise, bool sangle, bool baguette, bool poignees)
+        public static void TambourLace(Transform r, float diam, float L, Material corps, bool croise, bool sangle, bool baguette, bool poignees,
+                                       Material cercle = null, float lacet = 0.005f)
         {
             float R = diam * 0.5f;
             var axe = BuildKit.Group("Axe", r, new Vector3(0f, R + 0.01f, 0f), new Vector3(0f, 0f, 90f));   // Y local du groupe = X monde
@@ -775,30 +879,47 @@ namespace Ennejma.EditorTools
             {
                 C("Peau", axe, new Vector3(0f, s * (L * 0.5f + 0.002f), 0f), R + 0.004f, 0.004f, Pal.InstrPeau);
                 var cer = new[] { new Vector2(R + 0.002f, -0.012f), new Vector2(R + 0.014f, -0.012f), new Vector2(R + 0.014f, 0.012f), new Vector2(R + 0.002f, 0.012f), new Vector2(R + 0.002f, -0.012f) };
-                Mo("Cercle_" + (s < 0 ? "G" : "D"), axe, Lathe("Cercle", cer, 32), Pal.InstrBoisSombre, new Vector3(0f, s * (L * 0.5f - 0.01f), 0f));
+                Mo("Cercle_" + (s < 0 ? "G" : "D"), axe, Lathe("Cercle", cer, 32), cercle ?? Pal.InstrBoisSombre, new Vector3(0f, s * (L * 0.5f - 0.01f), 0f));
             }
-            int n = 10;
+            // laçage : les cordes suivent la surface du fût (une corde tendue en ligne droite traverserait le fût)
+            int n = croise ? 6 : 10;
+            var lacs = new List<CombineInstance>();
+            void Lace(float a0, float y0, float a1, float y1)
+            {
+                var pts = new Vector3[9];
+                for (int k = 0; k < 9; k++)
+                {
+                    float t = k / 8f, a = Mathf.Lerp(a0, a1, t);
+                    pts[k] = new Vector3(Mathf.Cos(a) * (R + 0.016f), Mathf.Lerp(y0, y1, t), Mathf.Sin(a) * (R + 0.016f));
+                }
+                lacs.Add(new CombineInstance { mesh = Tube("Lacet", pts, lacet, lacet, 6), transform = Matrix4x4.identity });
+            }
+            float yb = -L * 0.5f + 0.01f, yt = L * 0.5f - 0.01f, pas = Mathf.PI * 2f / n;
             for (int i = 0; i < n; i++)
             {
-                float a0 = i / (float)n * Mathf.PI * 2f, a1 = (i + 0.5f) / n * Mathf.PI * 2f, a2 = (i + 1f) / n * Mathf.PI * 2f;
-                Vector3 P(float a, float y) => new Vector3(Mathf.Cos(a) * (R + 0.016f), y, Mathf.Sin(a) * (R + 0.016f));
-                float yb = -L * 0.5f + 0.01f, yt = L * 0.5f - 0.01f;
-                if (croise)
-                {
-                    Fil("Lacet", axe, P(a0, yb), P(a2 + 0.6f, yt), 0.005f, Pal.InstrCordage);
-                    Fil("Lacet", axe, P(a2, yb), P(a0 - 0.6f, yt), 0.005f, Pal.InstrCordage);
-                }
-                else
-                {
-                    Fil("Lacet", axe, P(a0, yb), P(a1, yt), 0.005f, Pal.InstrCordage);
-                    Fil("Lacet", axe, P(a1, yt), P(a2, yb), 0.005f, Pal.InstrCordage);
-                }
+                float a0 = i * pas;
+                if (croise) { Lace(a0, yb, a0 + pas * 1.5f, yt); Lace(a0 + pas * 1.5f, yb, a0, yt); }
+                else { Lace(a0, yb, a0 + pas * 0.5f, yt); Lace(a0 + pas * 0.5f, yt, a0 + pas, yb); }
+            }
+            var lacage = new Mesh { name = "Lacage" };
+            lacage.CombineMeshes(lacs.ToArray(), true, true);
+            foreach (var ci in lacs) Object.DestroyImmediate(ci.mesh);
+            Mo("Lacage", axe, lacage, Pal.InstrCordage);
+            if (croise)   // corde de ceinture au milieu (photo du dound'fa)
+            {
+                var ceinture = new[] { new Vector2(R + 0.004f, -0.008f), new Vector2(R + 0.016f, -0.008f), new Vector2(R + 0.016f, 0.008f), new Vector2(R + 0.004f, 0.008f), new Vector2(R + 0.004f, -0.008f) };
+                Mo("Ceinture", axe, Lathe("Ceinture", ceinture, 32), Pal.InstrCordage);
             }
             if (sangle)
             {
-                var pts = Arc(new Vector3(0f, R + 0.01f, 0f), R + 0.08f, 200f, 340f, 10);
-                for (int i = 0; i < pts.Length; i++) pts[i] = new Vector3(pts[i].x * 0.6f, R + 0.01f - (pts[i].y - R - 0.01f), R * 0.6f);
-                Mo("Sangle", r, Tube("Sangle", pts, 0.012f, 0.012f, 6), Pal.InstrSangle);
+                // photo de la banga : sangle rayée pendue sur le flanc à deux anneaux de fer
+                // anneaux près des deux cercles, en haut du flanc ; la sangle descend le long du flanc et repose au sol
+                float xa = L * 0.5f - 0.05f, ya = R + 0.01f + R * 0.7f, za = -(R * 0.72f + 0.01f), zs = -(R + 0.05f);
+                var pts = new[] { new Vector3(-xa, ya, za), new Vector3(-xa, ya - 0.06f, zs + 0.02f), new Vector3(-xa, 0.1f, zs - 0.02f), new Vector3(-xa + 0.01f, 0.012f, zs - 0.1f),
+                                  new Vector3(0f, 0.012f, zs - 0.2f), new Vector3(xa - 0.01f, 0.012f, zs - 0.13f), new Vector3(xa, 0.1f, zs - 0.02f), new Vector3(xa, ya - 0.06f, zs + 0.02f), new Vector3(xa, ya, za) };
+                Mo("Sangle", r, Tube("Sangle", pts, 0.012f, 0.012f, 6), Pal.InstrSangle, Vector3.zero, Vector3.zero, new Vector3(1f, 1f, 1f));
+                for (int s = -1; s <= 1; s += 2)
+                    C("Anneau_Fer", r, new Vector3(s * xa, ya + 0.012f, za + 0.004f), 0.011f, 0.003f, Pal.InstrArgent, new Vector3(-45f, 0f, 0f));
             }
             if (baguette)
             {
@@ -810,7 +931,11 @@ namespace Ennejma.EditorTools
                 {
                     var pts = Arc(Vector3.zero, 0.05f, 0f, 180f, 8);
                     for (int i = 0; i < pts.Length; i++) pts[i] = new Vector3(s * L * 0.22f + pts[i].x, 2f * R + 0.01f + pts[i].y, 0f);
-                    Mo("Poignee_" + (s < 0 ? "G" : "D"), r, Tube("Poignee_" + (s < 0 ? "G" : "D"), pts, 0.008f, 0.008f, 6), Pal.InstrCuir);
+                    {
+                    Mo("Poignee_" + (s < 0 ? "G" : "D"), r, Tube("Poignee_" + (s < 0 ? "G" : "D"), pts, 0.009f, 0.009f, 6), Pal.InstrCuirClair);
+                    B("Boucle", r, new Vector3(s * L * 0.22f - 0.05f, 2f * R + 0.03f, 0f), new Vector3(0.012f, 0.025f, 0.022f), Pal.InstrArgent);
+                    B("Boucle", r, new Vector3(s * L * 0.22f + 0.05f, 2f * R + 0.03f, 0f), new Vector3(0.012f, 0.025f, 0.022f), Pal.InstrArgent);
+                }
                 }
         }
 
@@ -833,19 +958,29 @@ namespace Ennejma.EditorTools
         /// </summary>
         public static void Mezoued(Transform r)
         {
-            S("Sac_Peau", r, new Vector3(-0.08f, 0.13f, 0f), new Vector3(0.42f, 0.25f, 0.28f), Pal.InstrCuir);
-            S("Col", r, new Vector3(0.14f, 0.1f, 0f), new Vector3(0.1f, 0.08f, 0.08f), Pal.InstrCuir);
+            // outre : peau de chèvre entière, poils à l'extérieur, couchée ; arrière x = -0,29, col x = 0,11 (long. totale 64 cm)
+            var sac = new[] { new Vector2(0f, 0f), new Vector2(0.06f, 0.01f), new Vector2(0.1f, 0.04f), new Vector2(0.125f, 0.09f), new Vector2(0.13f, 0.15f),
+                              new Vector2(0.122f, 0.21f), new Vector2(0.1f, 0.27f), new Vector2(0.072f, 0.32f), new Vector2(0.048f, 0.36f), new Vector2(0.04f, 0.39f), new Vector2(0f, 0.4f) };
+            Mo("Sac_Peau", r, Lathe("Sac", sac, 24), Pal.InstrPoilChevre, new Vector3(-0.26f, 0.105f, 0f), new Vector3(0f, 0f, -90f), new Vector3(0.8f, 1f, 1f));
+            // moignons de pattes liés, terminés par des cornes noires (photo)
             for (int s = -1; s <= 1; s += 2)
             {
-                C("Patte", r, new Vector3(0.0f, 0.22f, s * 0.08f), 0.015f, 0.07f, Pal.InstrCuir, new Vector3(s * 30f, 0f, 0f));
-                C("Chalumeau", r, new Vector3(0.28f, 0.07f, s * 0.009f), 0.008f, 0.2f, Pal.InstrRoseau, new Vector3(0f, 0f, 90f));
-                for (int h = 0; h < 5; h++)
-                    C("Trou", r, new Vector3(0.22f + h * 0.03f, 0.078f, s * 0.009f), 0.0025f, 0.002f, Pal.InstrEbene);
-                var corne = new[] { new Vector2(0.008f, 0f), new Vector2(0.014f, 0.03f), new Vector2(0.025f, 0.06f), new Vector2(0.038f, 0.075f), new Vector2(0.033f, 0.075f), new Vector2(0.006f, 0f) };
-                Mo("Pavillon_Corne", r, Lathe("Pavillon", corne, 20), Pal.InstrCorne, new Vector3(0.38f, 0.07f, s * 0.012f), new Vector3(0f, 0f, -90f));
+                C("Patte", r, new Vector3(-0.02f, 0.19f, s * 0.05f), 0.018f, 0.06f, Pal.InstrPoilChevre, new Vector3(s * 25f, 0f, -15f));
+                C("Corne_Noire", r, new Vector3(0.0f, 0.23f, s * 0.068f), 0.007f, 0.05f, Pal.InstrCorne, new Vector3(s * 40f, 0f, -45f));
             }
-            C("Gland_Noir", r, new Vector3(0.47f, 0.035f, 0f), 0.012f, 0.06f, Pal.InstrCorne);
-            C("Porte_Vent", r, new Vector3(-0.05f, 0.3f, 0f), 0.006f, 0.2f, Pal.InstrRoseau, new Vector3(0f, 0f, -25f));
+            C("Porte_Vent", r, new Vector3(-0.1f, 0.27f, 0f), 0.006f, 0.2f, Pal.InstrRoseau, new Vector3(0f, 0f, -15f));
+            C("Collier_Bois", r, new Vector3(0.12f, 0.085f, 0f), 0.028f, 0.04f, Pal.InstrNoyer, new Vector3(0f, 0f, 90f));
+            // chalumeau double de roseau percé, puis pavillon en corne claire recourbé vers le haut, gland noir
+            for (int s = -1; s <= 1; s += 2)
+            {
+                C("Chalumeau", r, new Vector3(0.21f, 0.075f, s * 0.009f), 0.008f, 0.16f, Pal.InstrRoseau, new Vector3(0f, 0f, 93f));
+                for (int h = 0; h < 5; h++)
+                    C("Trou", r, new Vector3(0.16f + h * 0.025f, 0.084f, s * 0.009f), 0.0025f, 0.002f, Pal.InstrEbene);
+            }
+            var corne = new[] { new Vector3(0.285f, 0.07f, 0f), new Vector3(0.305f, 0.068f, 0f), new Vector3(0.325f, 0.075f, 0f), new Vector3(0.342f, 0.092f, 0f), new Vector3(0.35f, 0.115f, 0f) };
+            Mo("Pavillon_Corne", r, Tube("Pavillon_Corne", corne, 0.012f, 0.03f, 14), Pal.InstrCorneClaire);
+            Fil("Cordon", r, new Vector3(0.33f, 0.072f, 0f), new Vector3(0.34f, 0.04f, 0f), 0.003f, Pal.InstrCorne);
+            C("Gland_Noir", r, new Vector3(0.342f, 0.02f, 0f), 0.014f, 0.045f, Pal.InstrCorne);
         }
 
         /// <summary>
@@ -855,24 +990,36 @@ namespace Ennejma.EditorTools
         public static void Saxophone(Transform r, bool laiton = false)
         {
             var m = laiton ? Pal.InstrLaiton : Pal.InstrArgent;
-            var body = new List<Vector3> { new Vector3(0f, 0.7f, 0f), new Vector3(0f, 0.55f, 0f), new Vector3(0f, 0.4f, 0f), new Vector3(0f, 0.25f, 0f), new Vector3(0f, 0.18f, 0f) };
-            body.AddRange(Arc(new Vector3(0.07f, 0.18f, 0f), 0.07f, 180f, 360f, 10));
-            body.RemoveAt(5);
-            Mo("Corps", r, Tube("Corps", body.ToArray(), 0.02f, 0.05f, 18), m);
-            var bell = new[] { new Vector2(0.05f, 0f), new Vector2(0.055f, 0.1f), new Vector2(0.065f, 0.18f), new Vector2(0.085f, 0.235f), new Vector2(0.095f, 0.245f),
-                               new Vector2(0.09f, 0.245f), new Vector2(0.078f, 0.23f), new Vector2(0.05f, 0.16f), new Vector2(0.045f, 0f) };
-            Mo("Pavillon", r, Lathe("Pavillon", bell, 28), m, new Vector3(0.14f, 0.18f, 0f), new Vector3(0f, 0f, 8f));
-            var neck = new[] { new Vector3(0f, 0.69f, 0f), new Vector3(0f, 0.75f, 0f), new Vector3(0.02f, 0.79f, 0f), new Vector3(0.06f, 0.81f, 0f), new Vector3(0.1f, 0.805f, 0f) };
-            Mo("Bocal", r, Tube("Bocal", neck, 0.016f, 0.01f, 12), m);
-            C("Bec", r, new Vector3(0.13f, 0.8f, 0f), 0.011f, 0.06f, Pal.InstrEbene, new Vector3(0f, 0f, 95f));
-            for (int i = 0; i < 16; i++)
+            // corps conique (photo de la fiche) : du bocal (r 1,4 cm) à la culasse en U (r 4 cm), branche montante jusqu'au pavillon
+            var body = new List<Vector3>();
+            for (int i = 0; i <= 10; i++) body.Add(new Vector3(0f, 0.7f - i * 0.05f, 0f));
+            var u = Arc(new Vector3(0.07f, 0.2f, 0f), 0.07f, 180f, 360f, 12);
+            for (int i = 1; i < u.Length; i++) body.Add(u[i]);
+            for (int i = 1; i <= 5; i++) body.Add(new Vector3(0.14f, 0.2f + i * 0.05f, 0f));
+            Mo("Corps", r, Tube("Corps", body.ToArray(), 0.014f, 0.05f, 18), m);
+            // pavillon largement évasé, à bord roulé, ouvert vers le haut et l'avant
+            var bell = new[] { new Vector2(0.05f, 0f), new Vector2(0.054f, 0.04f), new Vector2(0.064f, 0.08f), new Vector2(0.08f, 0.11f), new Vector2(0.092f, 0.122f),
+                               new Vector2(0.094f, 0.127f), new Vector2(0.088f, 0.126f), new Vector2(0.078f, 0.114f), new Vector2(0.06f, 0.08f), new Vector2(0.046f, 0.02f) };
+            Mo("Pavillon", r, Lathe("Pavillon", bell, 32), m, new Vector3(0.14f, 0.45f, 0f), new Vector3(-12f, 0f, -22f));
+            // bocal recourbé du côté opposé au pavillon, bec noir
+            var neck = new[] { new Vector3(0f, 0.69f, 0f), new Vector3(0f, 0.75f, 0f), new Vector3(-0.015f, 0.79f, 0f), new Vector3(-0.05f, 0.812f, 0f), new Vector3(-0.09f, 0.808f, 0f) };
+            Mo("Bocal", r, Tube("Bocal", neck, 0.014f, 0.009f, 12), m);
+            C("Bec", r, new Vector3(-0.12f, 0.803f, 0f), 0.01f, 0.06f, Pal.InstrEbene, new Vector3(0f, 0f, 85f));
+            // clés : plateaux et boutons de nacre le long du corps, grands plateaux graves sur la culasse et la branche montante
+            for (int i = 0; i < 7; i++)
             {
-                float y = 0.66f - i * 0.03f;
-                float rr = Mathf.Lerp(0.02f, 0.05f, (0.7f - y) / 0.52f);
-                C("Cle", r, new Vector3(0f, y, -rr - 0.004f), 0.011f + i * 0.0004f, 0.004f, m, new Vector3(90f, 0f, 0f));
+                float y = 0.63f - i * 0.05f, rr = Mathf.Lerp(0.014f, 0.036f, (0.7f - y) / 0.5f);
+                C("Plateau", r, new Vector3(0f, y, -rr - 0.004f), 0.012f + i * 0.001f, 0.006f, m, new Vector3(90f, 0f, 0f));
+                S("Bouton_Nacre", r, new Vector3(0.012f, y + 0.012f, -rr - 0.016f), Vector3.one * 0.009f, Pal.Nacre);
             }
-            Fil("Tringle", r, new Vector3(0.025f, 0.66f, -0.02f), new Vector3(0.05f, 0.2f, -0.04f), 0.003f, m);
-            Fil("Tringle", r, new Vector3(-0.025f, 0.6f, -0.02f), new Vector3(-0.05f, 0.25f, -0.03f), 0.003f, m);
+            for (int i = 0; i < 3; i++)
+                C("Plateau_Grave", r, new Vector3(0.14f, 0.26f + i * 0.06f, -0.05f - 0.006f), 0.018f, 0.008f, m, new Vector3(90f, 0f, 0f));
+            for (int i = 0; i < 3; i++)
+                C("Cle_Palette", r, new Vector3(-0.022f, 0.66f - i * 0.025f, -0.006f), 0.007f, 0.004f, m, new Vector3(0f, 0f, 90f));
+            Fil("Tringle", r, new Vector3(0.022f, 0.66f, -0.022f), new Vector3(0.05f, 0.24f, -0.046f), 0.003f, m);
+            Fil("Tringle", r, new Vector3(-0.022f, 0.6f, -0.02f), new Vector3(-0.045f, 0.24f, -0.04f), 0.003f, m);
+            Fil("Tringle", r, new Vector3(0.05f, 0.24f, -0.046f), new Vector3(0.12f, 0.24f, -0.05f), 0.003f, m);
+            B("Garde_Cle", r, new Vector3(0.14f, 0.3f, -0.072f), new Vector3(0.05f, 0.1f, 0.004f), m);
         }
 
         /// <summary>Nay ou fifre (non fichés) : tube de roseau à nœuds, 6 trous devant et 1 derrière. Couché le long de X.</summary>
