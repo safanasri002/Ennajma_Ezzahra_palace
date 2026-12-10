@@ -456,7 +456,7 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Acrotere_Ouest", g, new Vector3(-61.85f, HautTotale + 0.35f, DoorZ), new Vector3(0.3f, 0.7f, len), Pal.Chaux, 0f, false);
 
             // Galerie : sol de marbre veiné, 11 arcs plein cintre sur colonnes de marbre à chapiteaux
-            MeshKit.WBox("Galerie_Sol", g, new Vector3((GalerieX + FacadeX) * 0.5f, 0.075f, DoorZ), new Vector3(FacadeX - GalerieX, 0.15f, len), Pal.MarbreVeine);
+            MeshKit.WBox("Galerie_Sol", g, new Vector3((GalerieX + FacadeX) * 0.5f, 0.075f, DoorZ), new Vector3(FacadeX - GalerieX, 0.15f, len), Pal.DallesGalerie);   // photo W58
             const int n = 11; const float pier = 0.36f;
             float openW = (len - (n + 1) * pier) / n;
             const float colTop = 2.75f;
@@ -465,12 +465,23 @@ namespace Ennejma.EditorTools
             for (int i = 0; i < piers.Length; i++)
             {
                 var c = new Vector3(FacadeX - 0.2f, 0f, z0 + piers[i]);
-                BuildKit.Box("Base", g, c + new Vector3(0f, 0.24f, 0f), new Vector3(0.34f, 0.18f, 0.34f), Pal.Marbre, 0f, false);
-                BuildKit.Cyl("Colonne", g, c + new Vector3(0f, 1.47f, 0f), 0.13f, 2.3f, Pal.Marbre, Vector3.zero, true);
-                BuildKit.Cyl("Astragale", g, c + new Vector3(0f, colTop - 0.2f, 0f), 0.16f, 0.05f, Pal.Marbre);
-                BuildKit.Box("Chapiteau", g, c + new Vector3(0f, colTop - 0.08f, 0f), new Vector3(0.4f, 0.16f, 0.4f), Pal.Marbre, 0f, false);
+                PropsDetails.ColonneGalerie(g, c, 0.15f, colTop);   // photos W58, W75 : chapiteau à rosaces
                 if (i == 2 || i == 4 || i == 7 || i == 9)
                     PropsDetails.Urne(g, new Vector3(FacadeX - 0.75f, 0.15f, z0 + piers[i] + (i < 6 ? 1.2f : -1.2f)), true);
+            }
+            // Voûtes d'arêtes blanches, arcs doubleaux retombant sur les colonnes, une lanterne par travée (photo W75)
+            {
+                float xMur = GalerieX, xArc = FacadeX - 0.4f, D = xArc - xMur;
+                const float R = 1.5f;                        // flèche : la clé (4,25 m) passe au-dessus des arcs de façade (4,19 m)
+                for (int i = 0; i + 1 < piers.Length; i++)
+                {
+                    float za = z0 + piers[i], zb = z0 + piers[i + 1];
+                    MeshKit.MeshObject("Voute_Aretes", g, PropsDetails.VouteAretes(D, zb - za, R), Pal.Chaux, new Vector3(xMur, colTop, za), Vector3.zero);
+                    PropsDetails.LanterneGalerie(g, new Vector3(xMur + D * 0.5f, colTop + R - 0.02f, (za + zb) * 0.5f), 2.45f);
+                }
+                var dbl = PropsDetails.Doubleau(D, R, 0.32f, 0.08f);
+                for (int i = 0; i < piers.Length; i++)
+                    MeshKit.MeshObject("Arc_Doubleau", g, dbl, Pal.Chaux, new Vector3(xMur, colTop, z0 + piers[i]), Vector3.zero);
             }
             for (int s = -1; s <= 1; s += 2)
                 BuildKit.Box("Galerie_Joue", g, new Vector3((GalerieX + FacadeX) * 0.5f, HautRdc * 0.5f, s < 0 ? z0 + 0.2f : z1 - 0.2f),
@@ -498,10 +509,10 @@ namespace Ennejma.EditorTools
                     BuildKit.Box("Encadrement", fond, new Vector3(lx, 1.5f, -0.02f), new Vector3(1.7f, 2.8f, 0.03f), Pal.Marbre, 0f, false);
                     BuildKit.Box("Porte_Secondaire", fond, new Vector3(lx, 1.45f, -0.04f), new Vector3(1.4f, 2.6f, 0.06f), Pal.BoisSombre, 0f, false);
                 }
-                else if (Mathf.Abs(i) == 5) PropsDetails.FenetreGrille(fond, new Vector3(lx, 0.95f, 0f), 0f, 1.0f, 1.8f);
+                else if (Mathf.Abs(i) == 5) PropsDetails.FenetreArabesques(fond, new Vector3(lx, 0.95f, 0f), 0f, 1.0f, 1.8f);   // photo W69
                 else
                 {
-                    PropsDetails.FenetreGrille(fond, new Vector3(lx, 0.95f, 0f), 0f, 1.1f, 1.8f);
+                    PropsDetails.FenetreArabesques(fond, new Vector3(lx, 0.95f, 0f), 0f, 1.1f, 1.8f);
                     if (Mathf.Abs(i) == 2) BuildKit.Box("Banc_Marbre", fond, new Vector3(lx + (i > 0 ? 1.2f : -1.2f), 0.4f, -0.35f), new Vector3(1.4f, 0.12f, 0.45f), Pal.Marbre);
                 }
             }

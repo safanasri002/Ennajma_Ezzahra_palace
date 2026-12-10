@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ennejma.EditorTools
@@ -104,98 +105,174 @@ namespace Ennejma.EditorTools
         public static void Eucalyptus(Transform parent, Vector3 pos, float height, bool tetard)
         {
             var g = BuildKit.Group(tetard ? "Eucalyptus_Tetard" : "Eucalyptus", parent, pos, new Vector3(0f, BuildKit.R(0f, 360f), 0f));
-            var lean = new Vector3(BuildKit.R(-5f, 5f), 0f, BuildKit.R(-5f, 5f));
+            var bois = new MeshKit.Vegetal();
+            var fr = new Veg.Frondaison();
+            var feuilles = Pal.Nuance(Pal.CarteEucalyptus, BuildKit.RI(0, 3));
+            var lean = Veg.Devier(Vector3.up, BuildKit.R(0f, 7f), BuildKit.R(0f, 360f));
             if (tetard)
             {
-                // Têtard : tronc pâle étêté, repousses courtes en boules de feuillage (photos 12, 21, 147)
-                float h = height * 0.55f;
-                BuildKit.Cyl("Tronc", g, new Vector3(0f, h * 0.5f, 0f), 0.22f, h, Pal.EcorceEucalyptus, lean, true);
-                int n = BuildKit.RI(4, 7);
-                for (int i = 0; i < n; i++)
+                // Têtard : fût pâle tortueux étêté, deux ou trois moignons noueux d'où partent des repousses droites
+                // portant de petites touffes (photos 01, 12, 21, 147)
+                float h = height * BuildKit.R(0.5f, 0.6f);
+                float r0 = BuildKit.R(0.2f, 0.28f);
+                var fut = new Port { Sinuosite = 0.12f, Montee = 0.3f, Bosses = 0.1f, Evase = 0.7f };
+                var axe = Veg.Branche(bois, null, new Vector3(0f, -0.2f, 0f), lean, h, r0, 0, fut, true);
+                Vector3 top = axe[axe.Count - 1];
+                var repousse = new Port { EnfantsMin = 1, EnfantsMax = 2, Angle = 25f, Montee = 0.6f, Sinuosite = 0.08f, RatioL = 0.6f,
+                                          RatioR = 0.7f, Depart = 0.5f, Evase = 0f, Bosses = 0.02f };
+                int nm = BuildKit.RI(2, 4);
+                for (int i = 0; i < nm; i++)
                 {
-                    float a = i * Mathf.PI * 2f / n + BuildKit.R(-0.3f, 0.3f);
-                    var top = new Vector3(Mathf.Cos(a) * BuildKit.R(0.4f, 1.0f), h + BuildKit.R(0.6f, height * 0.4f), Mathf.Sin(a) * BuildKit.R(0.4f, 1.0f));
-                    var d = top - new Vector3(0f, h, 0f);
-                    BuildKit.Cyl("Repousse", g, new Vector3(0f, h, 0f) + d * 0.5f, 0.06f, d.magnitude, Pal.EcorceEucalyptus, Quaternion.FromToRotation(Vector3.up, d.normalized).eulerAngles);
-                    float s = BuildKit.R(0.6f, 0.95f);
-                    Veg.Couronne(g, top, new Vector3(s, s * 0.9f, s), 9, 1.0f, Pal.CarteEucalyptus, Pal.CoeurEucalyptus, 0.55f);
+                    var md = Veg.Devier(lean, BuildKit.R(20f, 45f), i * 360f / nm + BuildKit.R(-30f, 30f));
+                    var moignon = Veg.Branche(bois, null, top, md, BuildKit.R(0.5f, 1.4f), r0 * 0.6f, 0, fut);
+                    Vector3 bout = moignon[moignon.Count - 1];
+                    BuildKit.Sph("Noeud", g, bout, Vector3.one * r0 * 0.85f, Pal.EcorceEucalyptusTex);
+                    int nr = BuildKit.RI(3, 6);
+                    for (int k = 0; k < nr; k++)
+                    {
+                        var tips = new List<Vector3>();
+                        var axeR = Veg.Branche(bois, tips, bout, Veg.Devier(Vector3.up, BuildKit.R(5f, 35f), BuildKit.R(0f, 360f)),
+                                               BuildKit.R(1.0f, height * 0.25f), 0.045f, 1, repousse);
+                        fr.Grappe(axeR[axeR.Count * 2 / 3], new Vector3(0.5f, 0.6f, 0.5f), 4, 0.8f);
+                        foreach (var t in tips) fr.Grappe(t, new Vector3(0.7f, 0.8f, 0.7f) * BuildKit.R(0.8f, 1.2f), 7, 0.9f);
+                    }
                 }
+                bois.Build("Bois", g, Pal.EcorceEucalyptusTex);
+                fr.Build(g, feuilles);
+                Veg.ColliderTronc(g, r0, 3f);
                 return;
             }
-            // Port libre : grandes branches obliques et feuillage aéré qui retombe (photos 01, 32, 138)
-            BuildKit.Cyl("Tronc", g, new Vector3(0f, height * 0.3f, 0f), BuildKit.R(0.16f, 0.24f), height * 0.6f, Pal.EcorceEucalyptus, lean, true);
-            int b = BuildKit.RI(3, 5);
-            for (int i = 0; i < b; i++)
+            // Port libre : fût élancé qui se divise en charpentières obliques, feuillage clair et aéré qui retombe (photos 01, 32, 138)
             {
-                float a = i * Mathf.PI * 2f / b + BuildKit.R(-0.4f, 0.4f);
-                var start = new Vector3(0f, height * BuildKit.R(0.45f, 0.6f), 0f);
-                var end = start + new Vector3(Mathf.Cos(a) * BuildKit.R(2f, 4f), height * BuildKit.R(0.25f, 0.4f), Mathf.Sin(a) * BuildKit.R(2f, 4f));
-                var d = end - start;
-                BuildKit.Cyl("Branche", g, (start + end) * 0.5f, 0.08f, d.magnitude, Pal.EcorceEucalyptus, Quaternion.FromToRotation(Vector3.up, d.normalized).eulerAngles);
-                float s = BuildKit.R(1.8f, 2.6f);
-                Veg.Couronne(g, end, new Vector3(s, s * 0.6f, s), 16, 1.8f, Pal.CarteEucalyptus, Pal.CoeurEucalyptus, 0.45f);
+                float r0 = BuildKit.R(0.24f, 0.34f);
+                var port = new Port { EnfantsMin = 2, EnfantsMax = 3, Angle = 28f, Montee = 0.5f, Sinuosite = 0.16f, RatioL = 0.68f,
+                                      RatioR = 0.65f, Depart = 0.55f, Evase = 0.6f, Bosses = 0.06f };
+                var tips = new List<Vector3>();
+                Veg.Branche(bois, tips, new Vector3(0f, -0.2f, 0f), lean, height * 0.42f, r0, 3, port, true);
+                foreach (var t in tips) fr.Grappe(t + Vector3.down * 0.3f, new Vector3(1.3f, 0.9f, 1.3f) * BuildKit.R(0.8f, 1.15f), 9, 1.3f);
+                bois.Build("Bois", g, Pal.EcorceEucalyptusTex);
+                fr.Build(g, feuilles);
+                Veg.ColliderTronc(g, r0, 3f);
             }
         }
 
-        /// <summary>Cyprès méditerranéen ancien : tronc visible en bas, flamme haute et irrégulière (photos 10, 13, 16).</summary>
+        /// <summary>
+        /// Cyprès méditerranéen ancien (photos 10, 13, 16) : tronc gris clair fibreux visible sur 3 à 5 m, parfois doublé,
+        /// flamme haute et irrégulière qui suit un axe légèrement courbé, renflée au tiers bas et effilée en pointe.
+        /// </summary>
         public static void CypresAncien(Transform parent, Vector3 pos, float height)
         {
-            var g = BuildKit.Group("Cypres_Ancien", parent, pos);
-            float r = BuildKit.R(0.9f, 1.3f);
-            float bottom = BuildKit.R(3f, 5.5f);   // troncs nus visibles sur 3 à 5 m (photos 10, 121, 157)
-            BuildKit.Cyl("Tronc", g, new Vector3(0f, bottom * 0.5f + 0.2f, 0f), 0.22f, bottom + 0.4f, Pal.TroncCypres, Vector3.zero, true);
+            var g = BuildKit.Group("Cypres_Ancien", parent, pos, new Vector3(0f, BuildKit.R(0f, 360f), 0f));
+            float R0 = BuildKit.R(0.9f, 1.3f);
+            float bottom = BuildKit.R(2.2f, 4.2f);   // la flamme descend bas sur le tronc (photo 10)
             float body = height - bottom;
-            BuildKit.Cap("Coeur", g, new Vector3(0f, bottom + body * 0.5f, 0f), r * 0.7f, body * 0.92f, Pal.CoeurCypres, false);
-            Veg.Couronne(g, new Vector3(0f, bottom + body * 0.5f, 0f), new Vector3(r, body * 0.5f, r), Mathf.RoundToInt(body * 3.2f), 1.4f, Pal.CarteCypres, null);
+            var bois = new MeshKit.Vegetal();
+            var port = new Port { Sinuosite = 0.1f, Montee = 0.35f, Evase = 0.45f, Bosses = 0.1f };
+            var lean = Veg.Devier(Vector3.up, BuildKit.R(0f, 5f), BuildKit.R(0f, 360f));
+            float r0 = BuildKit.R(0.15f, 0.22f);
+            var axe = Veg.Branche(bois, null, new Vector3(0f, -0.2f, 0f), lean, bottom + body * 0.35f, r0, 0, port, true);
+            Vector3 pied = axe[axe.Count * 2 / 5];   // point de l'axe vers le bas de la flamme
+            if (BuildKit.Chance(0.4f))
+            {
+                // Second tronc qui rejoint la flamme (photo 10, à gauche)
+                var off = new Vector3(BuildKit.R(-0.45f, 0.45f), -0.2f, BuildKit.R(-0.45f, 0.45f));
+                var cible = pied + Vector3.up * 0.8f;
+                Veg.Branche(bois, null, off, cible - off, (cible - off).magnitude, r0 * 0.7f, 0, port, true);
+            }
+            bois.Build("Tronc", g, Pal.EcorceCypresTex);
+            Veg.ColliderTronc(g, r0, 3f);
+
+            Vector3 axe0 = new Vector3(pied.x, bottom, pied.z);
+            Vector3 courbe = new Vector3(BuildKit.R(-0.8f, 0.8f), 0f, BuildKit.R(-0.8f, 0.8f));
+            float ox = BuildKit.R(0f, 100f);
+            Vector3 Axe(float t) => axe0 + Vector3.up * (body * t) + courbe * (t * t);
+            float Profil(float t) => R0 * (t < 0.3f ? Mathf.Lerp(0.7f, 1f, Mathf.SmoothStep(0f, 1f, t / 0.3f)) : Mathf.Pow(1f - (t - 0.3f) / 0.7f, 0.75f))
+                                     * (0.8f + 0.4f * Mathf.PerlinNoise(ox, t * 5f)) + 0.05f;
+
+            // Cœur sombre qui épouse la flamme (empêche de voir à travers sans former de boule)
+            var coeur = new MeshKit.Vegetal();
+            var cp = new List<Vector3> { Axe(0f) - Vector3.up * 0.35f };   // fond fermé en pointe
+            var cr = new List<float> { 0.04f };
+            for (int i = 0; i <= 12; i++)
+            {
+                float t = i / 12f;
+                cp.Add(Axe(t * 0.97f));
+                cr.Add(Profil(t) * 0.6f);
+            }
+            coeur.Tube(cp, cr, 0.15f, 8);
+            coeur.Build("Coeur", g, Pal.CoeurCypres);
+
+            var fr = new Veg.Frondaison();
+            int n = Mathf.RoundToInt(body * R0 * 9f);
+            for (int i = 0; i < n; i++)
+            {
+                float t = BuildKit.R(0f, 1f);
+                float a = BuildKit.R(0f, Mathf.PI * 2f);
+                bool interieur = BuildKit.Chance(0.25f);
+                float k = interieur ? BuildKit.R(0.45f, 0.7f) : BuildKit.R(0.75f, 1.05f);
+                Vector3 c = Axe(t);
+                Vector3 p = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (Profil(t) * k) + Vector3.up * BuildKit.R(-0.2f, 0.2f);
+                fr.Carte(p, BuildKit.R(0.8f, 1.2f) * Mathf.Lerp(1.2f, 0.7f, t), interieur, c - Vector3.up * 0.4f);
+            }
+            // Dessous de la flamme : rameaux qui retombent (sinon on voit le cœur sombre par en dessous)
+            int nb = Mathf.RoundToInt(R0 * 14f);
+            for (int i = 0; i < nb; i++)
+            {
+                float a = BuildKit.R(0f, Mathf.PI * 2f);
+                Vector3 c = Axe(0f);
+                Vector3 p = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (Profil(0f) * BuildKit.R(0.1f, 0.85f)) - Vector3.up * BuildKit.R(0.1f, 0.45f);
+                fr.Carte(p, BuildKit.R(0.9f, 1.3f), BuildKit.Chance(0.5f), c + Vector3.up * 0.8f);
+            }
+            fr.Build(g, Pal.Nuance(Pal.CarteCypres, BuildKit.RI(0, 3)));
         }
 
-        /// <summary>Agave : rosette de feuilles épaisses gris-bleu.</summary>
+        /// <summary>Agave : rosette de feuilles charnues en gouttière, bleu-gris, bords épineux ; les feuilles extérieures s'étalent et retombent.</summary>
         public static void Agave(Transform parent, Vector3 pos, float size = 1f)
         {
             var g = BuildKit.Group("Agave", parent, pos, new Vector3(0f, BuildKit.R(0f, 360f), 0f));
-            int n = BuildKit.RI(11, 16);
+            var m = new MeshKit.Vegetal();
+            int n = BuildKit.RI(14, 21);
             for (int i = 0; i < n; i++)
             {
-                var leaf = BuildKit.Group("Feuille", g, Vector3.zero, new Vector3(BuildKit.R(-70f, -30f), i * 360f / n, 0f));
-                BuildKit.Box("Limbe", leaf, new Vector3(0f, 0f, 0.45f * size), new Vector3(0.14f * size, 0.04f * size, 0.9f * size), Pal.Agave, 0f, false);
+                float k = i / (float)n;   // 0 = feuilles extérieures, 1 = cœur
+                float elev = Mathf.Lerp(12f, 72f, k) + BuildKit.R(-6f, 6f);
+                var dir = Quaternion.Euler(0f, i * 137.5f, 0f) * Quaternion.Euler(-elev, 0f, 0f) * Vector3.forward;
+                m.Lame(Vector3.up * 0.05f, dir, size * Mathf.Lerp(1f, 0.7f, k) * BuildKit.R(0.9f, 1.1f), size * 0.17f * Mathf.Lerp(1f, 0.8f, k),
+                       Mathf.Lerp(0.3f, 0.05f, k), 0.4f, size * 0.05f, 8);
             }
+            m.Build("Rosette", g, Pal.AgaveFeuille);
         }
 
         /// <summary>Arbuste bas (pittosporum, laurier-rose, lentisque) en touffes.</summary>
         public static void Arbuste(Transform parent, Vector3 pos, float size, Material m = null)
         {
             var g = BuildKit.Group("Arbuste", parent, pos);
-            var feuilles = m == Pal.Haie ? Pal.CarteMaquis : Pal.CarteMaquis;
-            Veg.Couronne(g, new Vector3(0f, size * 0.42f, 0f), new Vector3(size * 0.55f, size * 0.42f, size * 0.55f), Mathf.Max(6, Mathf.RoundToInt(size * 7f)), Mathf.Max(0.6f, size * 0.55f), feuilles, Pal.CoeurSombre);
+            var feuilles = Pal.Nuance(Pal.CarteMaquis, BuildKit.RI(0, 3));
+            // Pas de cœur opaque (il se voyait comme une boule sombre) : plus de cartes, celles du centre à l'ombre
+            Veg.Couronne(g, new Vector3(0f, size * 0.42f, 0f), new Vector3(size * 0.55f, size * 0.42f, size * 0.55f), Mathf.Max(10, Mathf.RoundToInt(size * 12f)), Mathf.Max(0.5f, size * 0.5f), feuilles, null);
         }
 
-        /// <summary>Jeune bigaradier (oranger amer) des carrés du jardin persan.</summary>
+        /// <summary>Jeune bigaradier (oranger amer) des carrés du jardin persan : tige fine, trois charpentières, boule dense.</summary>
         public static void Bigaradier(Transform parent, Vector3 pos)
         {
-            var g = BuildKit.Group("Bigaradier", parent, pos);
-            BuildKit.Cyl("Tronc", g, new Vector3(0f, 0.6f, 0f), 0.05f, 1.2f, Pal.Tronc);
-            Veg.Couronne(g, new Vector3(0f, 1.7f, 0f), new Vector3(0.6f, 0.7f, 0.6f), 16, 0.75f, Pal.CarteBigaradier, null);
+            var g = BuildKit.Group("Bigaradier", parent, pos, new Vector3(0f, BuildKit.R(0f, 360f), 0f));
+            var bois = new MeshKit.Vegetal();
+            var port = new Port { EnfantsMin = 3, EnfantsMax = 4, Angle = 38f, Montee = 0.4f, Sinuosite = 0.15f, RatioL = 0.55f, Depart = 0.85f, Evase = 0.4f, Bosses = 0.03f };
+            Veg.Branche(bois, null, new Vector3(0f, -0.1f, 0f), Vector3.up, 1.3f, 0.05f, 1, port, true);
+            bois.Build("Bois", g, Pal.EcorceGriseTex);
+            Veg.Couronne(g, new Vector3(0f, 1.75f, 0f), new Vector3(0.62f, 0.68f, 0.62f), 16, 0.75f, Pal.CarteBigaradier, null);
         }
 
-        /// <summary>Arbre caduc dénudé (photos d'hiver 28 à 35) : tronc et branches sans feuilles.</summary>
+        /// <summary>Arbre caduc dénudé (photos d'hiver 28 à 35) : tronc et ramure fine qui se divise quatre fois.</summary>
         public static void ArbreNu(Transform parent, Vector3 pos, float height)
         {
-            var g = BuildKit.Group("Arbre_Caduc_Nu", parent, pos);
-            BuildKit.Cyl("Tronc", g, new Vector3(0f, height * 0.25f, 0f), 0.2f, height * 0.5f, Pal.BrancheNue, Vector3.zero, true);
-            Branches(g, new Vector3(0f, height * 0.45f, 0f), Vector3.up, height * 0.35f, 0.12f, 3);
-        }
-
-        static void Branches(Transform g, Vector3 start, Vector3 dir, float len, float r, int depth)
-        {
-            if (depth == 0) return;
-            int n = BuildKit.RI(2, 4);
-            for (int i = 0; i < n; i++)
-            {
-                var d = (dir + new Vector3(BuildKit.R(-0.9f, 0.9f), BuildKit.R(0.2f, 0.8f), BuildKit.R(-0.9f, 0.9f))).normalized;
-                var end = start + d * len;
-                BuildKit.Cyl("Branche", g, (start + end) * 0.5f, r, len, Pal.BrancheNue, Quaternion.FromToRotation(Vector3.up, d).eulerAngles);
-                Branches(g, end, d, len * 0.65f, r * 0.6f, depth - 1);
-            }
+            var g = BuildKit.Group("Arbre_Caduc_Nu", parent, pos, new Vector3(0f, BuildKit.R(0f, 360f), 0f));
+            var bois = new MeshKit.Vegetal();
+            var port = new Port { EnfantsMin = 2, EnfantsMax = 3, Angle = 32f, Montee = 0.45f, Sinuosite = 0.2f, RatioL = 0.7f, RatioR = 0.6f,
+                                  Depart = 0.5f, Evase = 0.5f, Bosses = 0.05f };
+            Veg.Branche(bois, null, new Vector3(0f, -0.2f, 0f), Veg.Devier(Vector3.up, BuildKit.R(0f, 6f), BuildKit.R(0f, 360f)), height * 0.38f, 0.2f, 4, port, true);
+            bois.Build("Bois", g, Pal.EcorceGriseTex);
+            Veg.ColliderTronc(g, 0.2f, 3f);
         }
 
         // ================================================================ Esplanade
