@@ -79,7 +79,17 @@ namespace Ennejma.EditorTools
             a.mainLightShadowmapResolution = shadowRes;
             var so = new SerializedObject(a);   // ombres douces : propriété en lecture seule, on passe par le champ sérialisé
             so.FindProperty("m_SoftShadowsSupported").boolValue = true;
+            // Forward (limite de 4 lumières additionnelles par objet) : dans le musée (≈ 45 spots), un sol ou un mur ne recevait
+            // que 4 spots, choisis parmi ceux visibles, d'où un éclairage qui change avec l'angle. Forward+ n'a pas cette limite.
+            so.FindProperty("m_AdditionalLightsPerObjectLimit").intValue = 8;   // utilisé seulement si on revient en Forward
             so.ApplyModifiedPropertiesWithoutUndo();
+            var renderers = so.FindProperty("m_RendererDataList");
+            for (int i = 0; i < renderers.arraySize; i++)
+                if (renderers.GetArrayElementAtIndex(i).objectReferenceValue is UniversalRendererData rd)
+                {
+                    rd.renderingMode = RenderingMode.ForwardPlus;
+                    EditorUtility.SetDirty(rd);
+                }
             EditorUtility.SetDirty(a);
         }
     }

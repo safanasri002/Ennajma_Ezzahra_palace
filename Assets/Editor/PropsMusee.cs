@@ -43,6 +43,11 @@ namespace Ennejma.EditorTools
         public static Material MarbreDalles => BuildKit.TexMat("Musee_Marbre_Blanc_Dalles", () => TexMusee.MarbreDalles, Vector2.one / 2f, 0.55f, Color.white);
         public static Material MarbreDallesVestibule => BuildKit.TexMat("Musee_Marbre_Blanc_Vestibule", () => TexMusee.MarbreDalles, Vector2.one / 2f, 0.6f, new Color(0.93f, 0.96f, 1f));
         public static Material Plinthe => BuildKit.Mat("Musee_Plinthe_Marbre", new Color(0.82f, 0.8f, 0.76f), 0.5f);
+        // Couloir d'accès (ajout de jeu, hypothèse 34) : même enduit et même marbre que le musée, assombris
+        public static Material EnduitCouloir => BuildKit.TexMat("Musee_Enduit_Couloir", () => TexMusee.Enduit, Vector2.one / 2f, 0.06f, new Color(0.27f, 0.28f, 0.27f));
+        public static Material MarbreCouloir => BuildKit.TexMat("Musee_Marbre_Couloir", () => TexMusee.MarbreDalles, Vector2.one / 2f, 0.45f, new Color(0.5f, 0.49f, 0.46f));
+        public static Material VerreLanterneAmbre => BuildKit.Emissive("Musee_Verre_Lanterne_Ambre", new Color(0.78f, 0.52f, 0.26f), new Color(1f, 0.58f, 0.24f) * 0.75f);
+        public static Material BoisPorteAncienne => BuildKit.TexMat("Musee_Bois_Porte_Ancienne", () => TexInstr.BoisFil, Vector2.one, 0.25f, new Color(0.24f, 0.15f, 0.09f));
         public static Material TacheHumidite => Transparent(BuildKit.TexMat("Musee_Tache_Humidite", () => TexMusee.Tache, new Vector2(1f / 4f, 1f), 0.05f, Color.white), 1f);
 
         // ---------------------------------------------------------------- Portes
@@ -351,11 +356,13 @@ namespace Ennejma.EditorTools
             float zc = depth * 0.5f;
             BuildKit.Box("Socle", g, new Vector3(0f, (plateau - 0.05f) * 0.5f, zc - 0.08f), new Vector3(L - 0.2f, plateau - 0.05f, depth - 0.16f), Pal.SocleNoir);
             BuildKit.Box("Plateau", g, new Vector3(0f, plateau - 0.025f, zc), new Vector3(L, 0.05f, depth), fond, 0f, false);
-            BuildKit.Box("Bandeau_Plateau", g, new Vector3(0f, plateau - 0.06f, depth - 0.01f), new Vector3(L, 0.12f, 0.03f), Pal.SocleNoir, 0f, false);
+            // faces jamais coplanaires (sinon scintillement selon l'angle) : bandeau 1 cm sous le plateau, verre enfoncé de 5 mm
+            BuildKit.Box("Bandeau_Plateau", g, new Vector3(0f, plateau - 0.07f, depth - 0.01f), new Vector3(L, 0.12f, 0.03f), Pal.SocleNoir, 0f, false);
             BuildKit.Box("Fond", g, new Vector3(0f, plateau + glassH * 0.5f, 0.015f), new Vector3(L, glassH + 0.1f, 0.03f), fond, 0f, false);
-            BuildKit.Box("Verre_Face", g, new Vector3(0f, plateau + glassH * 0.5f, depth - 0.01f), new Vector3(L, glassH, 0.01f), Pal.VerreVitrine);
-            BuildKit.Box("Verre_Cote_G", g, new Vector3(-L * 0.5f + 0.005f, plateau + glassH * 0.5f, zc), new Vector3(0.01f, glassH, depth), Pal.VerreVitrine);
-            BuildKit.Box("Verre_Cote_D", g, new Vector3(L * 0.5f - 0.005f, plateau + glassH * 0.5f, zc), new Vector3(0.01f, glassH, depth), Pal.VerreVitrine);
+            float gy = plateau + (glassH - 0.005f) * 0.5f, gH = glassH + 0.005f;
+            BuildKit.Box("Verre_Face", g, new Vector3(0f, gy, depth - 0.01f), new Vector3(L - 0.022f, gH, 0.01f), Pal.VerreVitrine);
+            BuildKit.Box("Verre_Cote_G", g, new Vector3(-L * 0.5f + 0.005f, gy, zc), new Vector3(0.01f, gH, depth - 0.002f), Pal.VerreVitrine);
+            BuildKit.Box("Verre_Cote_D", g, new Vector3(L * 0.5f - 0.005f, gy, zc), new Vector3(0.01f, gH, depth - 0.002f), Pal.VerreVitrine);
             float top = plateau + glassH;
             BuildKit.Box("Auvent", g, new Vector3(0f, top + 0.2f, zc), new Vector3(L, 0.4f, depth + 0.02f), Pal.SocleNoir, 0f, false);
             Rampe(g, new Vector3(0f, top - 0.012f, depth * 0.7f), L - 0.1f, false);
@@ -399,7 +406,7 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Socle", g, new Vector3(0f, p * 0.5f, 0f), new Vector3(L - 0.3f, p, w - 0.25f), Pal.SocleNoir);
             BuildKit.Box("Plateau", g, new Vector3(0f, p + 0.02f, 0f), new Vector3(L, 0.04f, w), Pal.FondVitrineVert, 0f, false);
             BuildKit.Box("Cadre_Bas", g, new Vector3(0f, p - 0.05f, 0f), new Vector3(L + 0.04f, 0.1f, w + 0.04f), Pal.MontantVert, 0f, false);
-            BuildKit.Box("Verre", g, new Vector3(0f, (p + top) * 0.5f, 0f), new Vector3(L, top - p, w), Pal.VerreVitrine);
+            BuildKit.Box("Verre", g, new Vector3(0f, (p + top) * 0.5f, 0f), new Vector3(L + 0.006f, top - p, w + 0.006f), Pal.VerreVitrine);
             for (int sx = -1; sx <= 1; sx += 2)
                 for (int sz = -1; sz <= 1; sz += 2)
                     BuildKit.Box("Montant", g, new Vector3(sx * L * 0.5f, (p + top) * 0.5f, sz * w * 0.5f), new Vector3(0.035f, top - p, 0.035f), Pal.ChantVerre, 0f, false);
@@ -418,10 +425,12 @@ namespace Ennejma.EditorTools
         {
             var g = BuildKit.Group(name, parent, pos, new Vector3(0f, yaw, 0f));
             float p = HautPlateau, gh = 0.95f;
-            BuildKit.Box("Socle", g, new Vector3(0f, p * 0.5f, 0f), new Vector3(L - 0.2f, p, w - 0.2f), Pal.SocleNoir);
+            // faces jamais coplanaires (sinon scintillement selon l'angle) : socle et bandeau sous le plateau,
+            // verre un peu plus large que le plateau et enfoncé de 5 mm
+            BuildKit.Box("Socle", g, new Vector3(0f, (p - 0.05f) * 0.5f, 0f), new Vector3(L - 0.2f, p - 0.05f, w - 0.2f), Pal.SocleNoir);
             BuildKit.Box("Plateau", g, new Vector3(0f, p - 0.025f, 0f), new Vector3(L, 0.05f, w), fond, 0f, false);
-            BuildKit.Box("Bandeau", g, new Vector3(0f, p - 0.06f, 0f), new Vector3(L + 0.02f, 0.12f, w + 0.02f), Pal.SocleNoir, 0f, false);
-            BuildKit.Box("Verre", g, new Vector3(0f, p + gh * 0.5f, 0f), new Vector3(L, gh, w), Pal.VerreVitrine);
+            BuildKit.Box("Bandeau", g, new Vector3(0f, p - 0.07f, 0f), new Vector3(L + 0.02f, 0.12f, w + 0.02f), Pal.SocleNoir, 0f, false);
+            BuildKit.Box("Verre", g, new Vector3(0f, p + (gh - 0.005f) * 0.5f, 0f), new Vector3(L + 0.006f, gh + 0.005f, w + 0.006f), Pal.VerreVitrine);
             BuildKit.Box("Auvent", g, new Vector3(0f, p + gh + 0.35f, 0f), new Vector3(L + 0.04f, 0.5f, w + 0.04f), Pal.SocleNoir, 0f, false);
             Rampe(g, new Vector3(0f, p + gh - 0.012f, 0f), L - 0.1f, true);
             LampeVitrine(g, new Vector3(0f, p + gh - 0.03f, 0f), 1.1f, 1.8f);
@@ -437,7 +446,7 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Pied_2", g, new Vector3(0f, p * 0.5f, 0f), new Vector3(0.12f, p, 0.5f), Pal.SocleNoir);
             BuildKit.Box("Plateau", g, new Vector3(0f, p + 0.02f, 0f), new Vector3(size + 0.06f, 0.04f, size + 0.06f), Pal.SocleNoir);
             BuildKit.Box("Tissu", g, new Vector3(0f, p + 0.041f, 0f), new Vector3(size, 0.002f, size), Pal.FondVitrine, 0f, false);
-            BuildKit.Box("Verre", g, new Vector3(0f, p + 0.04f + glassH * 0.5f, 0f), new Vector3(size, glassH, size), Pal.VerreVitrine);
+            BuildKit.Box("Verre", g, new Vector3(0f, p + 0.04f + glassH * 0.5f, 0f), new Vector3(size + 0.006f, glassH, size + 0.006f), Pal.VerreVitrine);
             return BuildKit.Group("Plateau_Repere", g, new Vector3(0f, p + 0.042f, 0f));
         }
 
@@ -468,6 +477,78 @@ namespace Ennejma.EditorTools
         public static void PanneauTexte(Transform parent, Vector3 pos, float yaw, float w, float h)
         {
             BuildKit.BoxE("Panneau_Texte", parent, pos, new Vector3(w, h, 0.01f), Pal.PanneauBlanc, new Vector3(0f, yaw, 0f), false);
+        }
+
+        // ---------------------------------------------------------------- Lanterne du couloir d'accès
+        static Mesh _domeLanterne, _verreLanterne, _culotLanterne;
+
+        /// <summary>
+        /// Lanterne murale du couloir d'accès (ajout de jeu, hypothèse 34) : potence de fer forgé à volute, lanterne
+        /// octogonale en verre dépoli ambré dans une armature de fer, dôme à fleuron, culot et goutte pendante.
+        /// pos = point d'appui au mur, à la hauteur du bras ; le -Z local sort du mur. La lanterne descend de 0,5 m
+        /// sous le bras et s'écarte de 0,22 m du mur (assez haut et assez près pour ne pas gêner la tête du visiteur).
+        /// </summary>
+        public static void LanterneCouloir(Transform parent, Vector3 pos, float yaw, float intensity, float range)
+        {
+            var g = BuildKit.Group("Lanterne_Couloir", parent, pos, new Vector3(0f, yaw, 0f));
+            const float bras = 0.22f;
+
+            // potence : platine murale, bras, volute de soutien
+            BuildKit.Box("Platine", g, new Vector3(0f, -0.07f, -0.008f), new Vector3(0.07f, 0.2f, 0.016f), Pal.FerNoir, 0f, false);
+            for (int s = -1; s <= 1; s += 2)
+                BuildKit.Sph("Rivet", g, new Vector3(0f, -0.07f + s * 0.075f, -0.018f), Vector3.one * 0.016f, Pal.FerNoir);
+            BuildKit.Box("Bras", g, new Vector3(0f, 0f, -bras * 0.5f - 0.01f), new Vector3(0.016f, 0.016f, bras + 0.02f), Pal.FerNoir, 0f, false);
+            const float r = 0.12f;          // volute en quart de cercle, du mur (y = -r) au bras (z = -r)
+            Vector3 Arc(float a) => new Vector3(0f, -r + r * Mathf.Sin(a), -r + r * Mathf.Cos(a));
+            const int nSeg = 7;
+            for (int k = 0; k < nSeg; k++)
+            {
+                Vector3 p0 = Arc(k * Mathf.PI * 0.5f / nSeg), p1 = Arc((k + 1) * Mathf.PI * 0.5f / nSeg), d = p1 - p0;
+                BuildKit.BoxE("Volute", g, (p0 + p1) * 0.5f, new Vector3(0.011f, 0.011f, d.magnitude + 0.004f), Pal.FerNoir,
+                              new Vector3(Mathf.Atan2(-d.y, d.z) * Mathf.Rad2Deg, 0f, 0f), false);
+            }
+            BuildKit.Sph("Enroulement", g, new Vector3(0f, -r - 0.012f, -0.022f), Vector3.one * 0.026f, Pal.FerNoir);
+            BuildKit.Sph("Bouton_Bras", g, new Vector3(0f, 0.004f, -bras - 0.016f), Vector3.one * 0.024f, Pal.FerNoir);
+
+            // lanterne suspendue au bout du bras
+            var L = BuildKit.Group("Lanterne", g, new Vector3(0f, -0.012f, -bras + 0.01f));
+            BuildKit.Cyl("Crochet", L, new Vector3(0f, -0.018f, 0f), 0.005f, 0.036f, Pal.FerNoir);
+            BuildKit.Sph("Fleuron", L, new Vector3(0f, -0.04f, 0f), new Vector3(0.026f, 0.034f, 0.026f), Pal.FerNoir);
+            if (_domeLanterne == null)
+                _domeLanterne = PropsInstruments.Lathe("Dome_Lanterne_Couloir", new[]
+                {
+                    new Vector2(0f, -0.13f), new Vector2(0.094f, -0.13f), new Vector2(0.094f, -0.118f), new Vector2(0.072f, -0.095f),
+                    new Vector2(0.044f, -0.072f), new Vector2(0.02f, -0.056f), new Vector2(0f, -0.05f)
+                }, 8);
+            if (_verreLanterne == null)
+                _verreLanterne = PropsInstruments.Lathe("Verre_Lanterne_Couloir", new[]
+                {
+                    new Vector2(0f, -0.38f), new Vector2(0.062f, -0.38f), new Vector2(0.078f, -0.26f), new Vector2(0.082f, -0.13f), new Vector2(0f, -0.13f)
+                }, 8);
+            if (_culotLanterne == null)
+                _culotLanterne = PropsInstruments.Lathe("Culot_Lanterne_Couloir", new[]
+                {
+                    new Vector2(0f, -0.45f), new Vector2(0.012f, -0.44f), new Vector2(0.03f, -0.41f), new Vector2(0.064f, -0.386f),
+                    new Vector2(0.07f, -0.378f), new Vector2(0f, -0.378f)
+                }, 8);
+            MeshKit.MeshObject("Dome", L, _domeLanterne, Pal.FerNoir, Vector3.zero, new Vector3(0f, 22.5f, 0f));
+            MeshKit.MeshObject("Verre_Ambre", L, _verreLanterne, Pal.VerreLanterneAmbre, Vector3.zero, new Vector3(0f, 22.5f, 0f));
+            MeshKit.MeshObject("Culot", L, _culotLanterne, Pal.FerNoir, Vector3.zero, new Vector3(0f, 22.5f, 0f));
+            BuildKit.Sph("Goutte", L, new Vector3(0f, -0.462f, 0f), new Vector3(0.022f, 0.03f, 0.022f), Pal.FerNoir);
+            // armature : huit montants sur les arêtes du verre, deux bagues et une bague médiane
+            for (int k = 0; k < 8; k++)
+            {
+                float a = (k * 45f + 22.5f) * Mathf.Deg2Rad;
+                Vector3 bas = new Vector3(Mathf.Cos(a) * 0.065f, -0.38f, -Mathf.Sin(a) * 0.065f);
+                Vector3 haut = new Vector3(Mathf.Cos(a) * 0.085f, -0.13f, -Mathf.Sin(a) * 0.085f);
+                var m = BuildKit.Cyl("Montant", L, (bas + haut) * 0.5f, 0.0045f, (haut - bas).magnitude, Pal.FerNoir);
+                m.transform.localRotation = Quaternion.FromToRotation(Vector3.up, (haut - bas).normalized);
+            }
+            BuildKit.Cyl("Bague_Haute", L, new Vector3(0f, -0.134f, 0f), 0.088f, 0.012f, Pal.FerNoir);
+            BuildKit.Cyl("Bague_Mediane", L, new Vector3(0f, -0.26f, 0f), 0.081f, 0.006f, Pal.FerNoir);
+            BuildKit.Cyl("Bague_Basse", L, new Vector3(0f, -0.378f, 0f), 0.066f, 0.01f, Pal.FerNoir);
+            if (intensity > 0f)
+                BuildKit.PointLight("Lumiere_Lanterne", L, new Vector3(0f, -0.25f, -0.02f), new Color(1f, 0.72f, 0.42f), intensity, range);
         }
 
         // ---------------------------------------------------------------- Mobilier

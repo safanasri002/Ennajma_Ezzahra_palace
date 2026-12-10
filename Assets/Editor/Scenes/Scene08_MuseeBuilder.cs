@@ -9,8 +9,9 @@ namespace Ennejma.EditorTools
     /// D'après la visite virtuelle du CMAM (panoramas « Musée d'Instruments de Musique Mannoubi Snoussi » et
     /// « … Ahmed Elwafi », fiches des objets) et la photo 53 de l'autrice. Cotes estimées : voir MUSEE_HYPOTHESES.md.
     ///
-    ///   Salle Mannoubi Snoussi  x 0 → 7,5   z 1 → 9,6   (arrivée par la porte vert sombre, mur nord, depuis 07_Couloir_Secret)
+    ///   Salle Mannoubi Snoussi  x 0 → 7,5   z 1 → 9,6   (porte vert sombre fermée au mur nord)
     ///   Vestibule bleu          x 7,5 → 10  z 3,5 → 5,7 (puits de lumière, portes bleues ouvertes)
+    ///   Couloir d'accès sombre  x 2,5 → 9,3 z 6 → 13,1  (ajout de jeu : arrivée depuis l'étage, débouche au nord du vestibule)
     ///   Salle Ahmed Elwafi      x 10 → 21   z 0 → 10    (piliers, estrade de marbre noir, claviers)
     /// Sol à y = 0, plafond gris-noir à 3 m. +Z = nord.
     /// </summary>
@@ -18,7 +19,7 @@ namespace Ennejma.EditorTools
     {
         public const string SceneName = "08_Musee_Instruments";
         public const string ScenePath = "Assets/Scenes/08_Musee_Instruments.unity";
-        public const string PrevScene = "07_Couloir_Secret";
+        public const string PrevScene = "03_Etage_Chambres";
 
         const float H = 3f;          // plafond des salles
         const float HV = 3.4f;       // plafond du vestibule (puits de lumière)
@@ -31,6 +32,11 @@ namespace Ennejma.EditorTools
         const float EX0 = 10f, EX1 = 21f, EZ0 = 0f, EZ1 = 10f;
         // Porte vert sombre (arrivée du couloir secret)
         static readonly Vector3 PorteSecrete = new Vector3(6.6f, 0f, SZ1);
+        // Vestibule
+        const float VZ0 = 3.5f, VZ1 = 5.7f;
+        // Couloir d'accès (en L) : branche nord-sud x CX0 → CX1 depuis le vestibule, puis branche est-ouest z CZN0 → CZN1
+        // jusqu'à la porte d'arrivée (x = CXW). Plafond bas, enduit sombre, trois lanternes faibles.
+        const float CX0 = 8.2f, CX1 = 9.3f, CZN0 = 12.0f, CZN1 = 13.1f, CXW = 2.5f, HC = 2.5f;
 
         [MenuItem("Ennejma/Phase 2/Scène 8 - Musée des instruments", priority = 8)]
         public static void Build()
@@ -47,16 +53,19 @@ namespace Ennejma.EditorTools
             BuildVestibule(BuildKit.Group("Vestibule_Bleu", root));
             BuildSalleElwafi(BuildKit.Group("Salle_Ahmed_Elwafi", root));
 
+            BuildCouloir(BuildKit.Group("Couloir_Acces", root));
+
+            // Arrivée par le couloir sombre (depuis l'étage) ; la porte vert sombre de la salle Snoussi reste fermée
             var gameplay = new GameObject("=== GAMEPLAY ===").transform;
-            var spawnPos = new Vector3(PorteSecrete.x, 0.05f, SZ1 - 0.85f);
-            BuildKit.Spawn(gameplay, spawnPos, 180f, "FromCouloirSecret");
-            BuildKit.Transition(gameplay, new Vector3(PorteSecrete.x, 1.2f, SZ1 - 0.15f), new Vector3(1.0f, 2.4f, 0.3f), PrevScene, "FromMusee");
-            BuildKit.CreatePlayer(spawnPos, 180f);
+            var spawnPos = new Vector3(CXW + 0.9f, 0.05f, (CZN0 + CZN1) * 0.5f);
+            BuildKit.Spawn(gameplay, spawnPos, 90f, "FromEtage");
+            BuildKit.Transition(gameplay, new Vector3(CXW + 0.25f, 1.2f, (CZN0 + CZN1) * 0.5f), new Vector3(0.3f, 2.2f, 1.0f), PrevScene, "FromMusee");
+            BuildKit.CreatePlayer(spawnPos, 90f);
 
             BuildKit.SaveScene(scene, SceneName);
             if (!Application.isBatchMode)
                 EditorUtility.DisplayDialog("Ennejma Ezzahra",
-                    "Scène 8 (musée des instruments) construite !\n\nVous arrivez par la porte vert sombre de la salle Mannoubi Snoussi.", "OK");
+                    "Scène 8 (musée des instruments) construite !\n\nVous arrivez par le couloir sombre qui mène au vestibule bleu.", "OK");
         }
 
         /// <summary>Génère la scène puis enregistre les captures de contrôle dans Screenshots/ (mode batch).</summary>
@@ -81,6 +90,10 @@ namespace Ennejma.EditorTools
             new CaptureTool.Pose("11_elwafi_cordes", new Vector3(17.5f, 1.65f, 6.0f), new Vector3(6f, 30f, 0f)),
             new CaptureTool.Pose("12_detail_qanun", new Vector3(3.6f, 1.75f, 2.5f), new Vector3(50f, 180f, 0f)),
             new CaptureTool.Pose("13_detail_hadharya", new Vector3(11.6f, 1.5f, 5.6f), new Vector3(42f, 0f, 0f)),
+            new CaptureTool.Pose("14_couloir_depuis_arrivee", new Vector3(3.4f, 1.65f, 12.55f), new Vector3(2f, 90f, 0f)),
+            new CaptureTool.Pose("15_couloir_vers_vestibule", new Vector3(8.75f, 1.65f, 12.4f), new Vector3(2f, 180f, 0f)),
+            new CaptureTool.Pose("16_vestibule_depuis_couloir", new Vector3(8.75f, 1.65f, 6.6f), new Vector3(6f, 180f, 0f)),
+            new CaptureTool.Pose("17_detail_lanterne_couloir", new Vector3(4.3f, 1.75f, 12.35f), new Vector3(-28f, 0f, 0f)),
         };
 
         // =====================================================================  OUTILS
@@ -247,10 +260,11 @@ namespace Ennejma.EditorTools
         // =====================================================================  VESTIBULE BLEU
         static void BuildVestibule(Transform g)
         {
-            const float z0 = 3.5f, z1 = 5.7f;
+            const float z0 = VZ0, z1 = VZ1;
             SolPlafond(g, SX1 + T, EX0 - T, z0, z1, HV, Pal.MarbreDallesVestibule, 0f);
             Mur(g, "Mur_Sud", true, z0 - T * 0.5f, SX1, EX0, HV, Pal.EnduitVestibule);
-            Mur(g, "Mur_Nord", true, z1 + T * 0.5f, SX1, EX0, HV, Pal.EnduitVestibule);
+            // baie du couloir d'accès, entre les battants ouverts des deux portes bleues
+            Mur(g, "Mur_Nord", true, z1 + T * 0.5f, SX1, EX0, HV, Pal.EnduitVestibule, new Vector3((CX0 + CX1) * 0.5f, CX1 - CX0, 2.3f));
             // dessus des portes (le vestibule est plus haut que les salles)
             BuildKit.Box("Retombee_Ouest", g, new Vector3(SX1 + T * 0.5f, (H + HV) * 0.5f, (z0 + z1) * 0.5f), new Vector3(T, HV - H, z1 - z0), Pal.EnduitVestibule, 0f, false);
             BuildKit.Box("Retombee_Est", g, new Vector3(EX0 - T * 0.5f, (H + HV) * 0.5f, (z0 + z1) * 0.5f), new Vector3(T, HV - H, z1 - z0), Pal.EnduitVestibule, 0f, false);
@@ -269,7 +283,56 @@ namespace Ennejma.EditorTools
             }
             PropsMusee.Spot("Lumiere_Puits", g, new Vector3(cx, HV - 0.1f, cz), new Vector3(cx, 0f, cz), new Color(0.88f, 0.94f, 1f), 4f, 6f, 110f);
             PropsMusee.MeubleBois(g, new Vector3(8.15f, 0f, z0 + 0.23f), 180f);
-            PropsMusee.SonnerieIncendie(g, new Vector3(9.3f, 2.2f, z1 - 0.01f), 0f);
+            PropsMusee.SonnerieIncendie(g, new Vector3(9.55f, 2.2f, z1 - 0.01f), 0f);   // à côté de la baie du couloir
+        }
+
+        // =====================================================================  COULOIR D'ACCÈS (ajout de jeu)
+        /// <summary>
+        /// Couloir sombre en L entre l'étage et le musée (hypothèse 34 : absent de la visite du CMAM, ajouté pour le jeu).
+        /// Le visiteur arrive par une vieille porte de bois à l'ouest, avance dans la pénombre (plafond bas, enduit sombre,
+        /// trois lanternes faibles), tourne au sud et voit au bout la lumière du puits du vestibule bleu ; là, la salle
+        /// Mannoubi Snoussi est à droite et la salle Ahmed Elwafi à gauche.
+        /// Sols et plafonds en deux pièces qui ne se chevauchent pas, murs aboutés sans faces coplanaires visibles.
+        /// </summary>
+        static void BuildCouloir(Transform g)
+        {
+            float zDebut = VZ1 + T;                    // face nord du mur du vestibule
+            float zm = (CZN0 + CZN1) * 0.5f;
+            // sol et plafond : branche nord-sud (sous la baie comprise), puis branche est-ouest
+            MeshKit.WBox("Sol_Couloir", g, new Vector3((CX0 + CX1) * 0.5f, -0.05f, (VZ1 + CZN0) * 0.5f), new Vector3(CX1 - CX0 + 2f * T, 0.1f, CZN0 - VZ1), Pal.MarbreCouloir);
+            MeshKit.WBox("Sol_Couloir", g, new Vector3((CXW - T + CX1 + T) * 0.5f, -0.05f, (CZN0 + CZN1 + T) * 0.5f), new Vector3(CX1 - CXW + 2f * T, 0.1f, CZN1 + T - CZN0), Pal.MarbreCouloir);
+            BuildKit.Box("Plafond_Couloir", g, new Vector3((CX0 + CX1) * 0.5f, HC + 0.05f, (zDebut + CZN0) * 0.5f), new Vector3(CX1 - CX0 + 2f * T, 0.1f, CZN0 - zDebut), Pal.PlafondNoir, 0f, false);
+            BuildKit.Box("Plafond_Couloir", g, new Vector3((CXW - T + CX1 + T) * 0.5f, HC + 0.05f, (CZN0 + CZN1 + T) * 0.5f), new Vector3(CX1 - CXW + 2f * T, 0.1f, CZN1 + T - CZN0), Pal.PlafondNoir, 0f, false);
+
+            // murs : branche nord-sud
+            Mur(g, "Mur_Couloir_Ouest", false, CX0 - T * 0.5f, zDebut, CZN0 - T, HC, Pal.EnduitCouloir);
+            Mur(g, "Mur_Couloir_Est", false, CX1 + T * 0.5f, zDebut, CZN1, HC, Pal.EnduitCouloir);
+            // branche est-ouest (le mur sud ferme l'angle intérieur, le mur nord l'angle extérieur)
+            Mur(g, "Mur_Couloir_Sud", true, CZN0 - T * 0.5f, CXW - T, CX0, HC, Pal.EnduitCouloir);
+            Mur(g, "Mur_Couloir_Nord", true, CZN1 + T * 0.5f, CXW - T, CX1 + T, HC, Pal.EnduitCouloir);
+            // mur d'arrivée percé de la porte de bois (fermée, fond noir derrière)
+            Mur(g, "Mur_Couloir_Arrivee", false, CXW - T * 0.5f, CZN0, CZN1, HC, Pal.EnduitCouloir, new Vector3(zm, 1.0f, 2.2f));
+            BuildKit.Box("Fond_Porte", g, new Vector3(CXW - T - 0.05f, 1.15f, zm), new Vector3(0.1f, 2.3f, 1.2f), Pal.PlafondNoir, 0f, false);
+            PropsMusee.PortePanneaux(g, "Porte_Arrivee_Etage", new Vector3(CXW - T * 0.5f, 0f, zm), -90f, 1.0f, 2.2f, Pal.BoisPorteAncienne, 1, 0f, true);
+            // encadrement de bois sombre de la baie du vestibule, côté couloir
+            for (int s = -1; s <= 1; s += 2)
+                BuildKit.Box("Chambranle_Baie", g, new Vector3((CX0 + CX1) * 0.5f + s * ((CX1 - CX0) * 0.5f - 0.04f), 1.15f, zDebut + 0.03f), new Vector3(0.08f, 2.3f, 0.06f), Pal.SocleNoir, 0f, false);
+            BuildKit.Box("Linteau_Baie", g, new Vector3((CX0 + CX1) * 0.5f, 2.26f, zDebut + 0.03f), new Vector3(CX1 - CX0, 0.08f, 0.06f), Pal.SocleNoir, 0f, false);
+
+            // plinthes sombres (le long des faces visibles)
+            MeshKit.WBox("Plinthe_Couloir", g, new Vector3(CX0 + 0.01f, 0.06f, (zDebut + CZN0) * 0.5f), new Vector3(0.02f, 0.12f, CZN0 - zDebut), Pal.SocleNoir, 0f, false);
+            MeshKit.WBox("Plinthe_Couloir", g, new Vector3(CX1 - 0.01f, 0.06f, (zDebut + CZN1 - 0.02f) * 0.5f), new Vector3(0.02f, 0.12f, CZN1 - 0.02f - zDebut), Pal.SocleNoir, 0f, false);
+            MeshKit.WBox("Plinthe_Couloir", g, new Vector3((CXW + CX0) * 0.5f, 0.06f, CZN0 + 0.01f), new Vector3(CX0 - CXW, 0.12f, 0.02f), Pal.SocleNoir, 0f, false);
+            MeshKit.WBox("Plinthe_Couloir", g, new Vector3((CXW + CX1) * 0.5f, 0.06f, CZN1 - 0.01f), new Vector3(CX1 - CXW - 0.02f, 0.12f, 0.02f), Pal.SocleNoir, 0f, false);
+
+            // trois lanternes de fer et verre ambré, faibles (portée courte : la lumière ne traverse pas jusqu'aux salles)
+            PropsMusee.LanterneCouloir(g, new Vector3(4.3f, 2.3f, CZN1), 0f, 0.5f, 2.8f);
+            PropsMusee.LanterneCouloir(g, new Vector3((CX0 + CX1) * 0.5f, 2.3f, CZN1), 0f, 0.55f, 2.8f);
+            PropsMusee.LanterneCouloir(g, new Vector3(CX0, 2.3f, 10.9f), -90f, 0.4f, 2.6f);
+
+            BuildKit.Info(g, new Vector3(CXW + 1.2f, 1.2f, zm), new Vector3(1.2f, 2.4f, CZN1 - CZN0), "Vers le musée des instruments",
+                "Ce couloir mène au musée des instruments de musique du Centre des musiques arabes et méditerranéennes. " +
+                "Au bout, dans le vestibule bleu : à droite la salle Mannoubi Snoussi, à gauche la salle Ahmed Elwafi.");
         }
 
         // =====================================================================  SALLE AHMED ELWAFI

@@ -11,9 +11,11 @@ namespace Ennejma
     {
         public const string SceneMusee = "08_Musee_Instruments";
 
-        // Vestibule bleu : x 7,8 → 9,7 ; z 3,5 → 5,7 ; passage à z = 4,6. Le lutrin est contre le mur nord,
-        // le livre tourné vers le passage (le visiteur regarde vers le nord pour lire).
-        static readonly Vector3 PositionLivre = new Vector3(8.75f, 0.96f, 5.32f);
+        // Vestibule bleu : x 7,8 → 9,7 ; z 3,5 → 5,7 ; passage à z = 4,6. Le couloir d'accès débouche au milieu du
+        // mur nord : le lutrin est en face, contre le mur sud, sous le puits de lumière, entre le meuble de bois et
+        // le battant de la porte est ; le livre est tourné vers le nord (le visiteur qui arrive le lit en regardant au sud).
+        static readonly Vector3 PositionLivre = new Vector3(8.89f, 0.96f, 3.77f);
+        const float Orientation = 180f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoInitialize()
@@ -34,7 +36,7 @@ namespace Ennejma
 
             var bookGo = new GameObject("Livre_Ancien_Musee");
             bookGo.transform.position = PositionLivre;
-            bookGo.transform.rotation = Quaternion.Euler(-18f, 0f, 0f);
+            bookGo.transform.rotation = Quaternion.Euler(-18f, Orientation, 0f);
 
             var col = bookGo.AddComponent<BoxCollider>();
             col.center = new Vector3(0.06f, 0.02f, 0f);
@@ -51,7 +53,9 @@ namespace Ennejma
             if (bois.HasProperty("_Smoothness")) bois.SetFloat("_Smoothness", 0.3f);
 
             var stand = new GameObject("Lutrin_Livre_Musee");
-            stand.transform.position = new Vector3(PositionLivre.x + 0.09f, 0.48f, PositionLivre.z);
+            // le lutrin est décalé de 9 cm vers la droite du livre (repère du livre), comme à l'entrée
+            stand.transform.SetPositionAndRotation(PositionLivre + Quaternion.Euler(0f, Orientation, 0f) * new Vector3(0.09f, 0f, 0f) + Vector3.up * (0.48f - PositionLivre.y),
+                                                   Quaternion.Euler(0f, Orientation, 0f));
             Piece(stand.transform, PrimitiveType.Cube, new Vector3(0f, -0.45f, 0f), new Vector3(0.42f, 0.06f, 0.36f), Vector3.zero, bois);
             Piece(stand.transform, PrimitiveType.Cylinder, new Vector3(0f, -0.02f, 0f), new Vector3(0.09f, 0.44f, 0.09f), Vector3.zero, bois);
             Piece(stand.transform, PrimitiveType.Cube, new Vector3(0f, 0.44f, 0f), new Vector3(0.44f, 0.028f, 0.38f), new Vector3(-18f, 0f, 0f), bois);

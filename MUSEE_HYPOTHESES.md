@@ -11,7 +11,7 @@ Statut : **H** = hypothèse à valider, **V** = validé par l'autrice.
 | 1 | Dimensions des salles | Estimées par projection des panoramas sur le sol (appareil supposé à 1,6 m) ; aucune cote connue. Snoussi ≈ 7 × 9 m, Elwafi ≈ 11 × 9 m | H |
 | 2 | Hauteur sous plafond | ≈ 3 m ; 2,6 m sous le bandeau courbe (Snoussi) | H |
 | 3 | Périmètre | Les deux salles + le vestibule bleu (≈ 2 × 3 m) | V (2026-12-10) |
-| 4 | Porte vert sombre fermée (salle Snoussi) | Arrivée du `07_Couloir_Secret` | V (2026-12-10) |
+| 4 | Porte vert sombre fermée (salle Snoussi) | Porte fermée, décor : l'arrivée se fait par le couloir d'accès (n° 34) | V (2026-12-10) |
 | 5 | Instruments sans fiche | Ouds, luths, bendirs, tbal, naqqarat, nays, cuivres, piano, harmoniums : type identifié à l'œil, taille d'après les proportions usuelles | H |
 | 6 | Arrière des vitrines | Côtés non visibles sur les panoramas : fermés par un fond de tissu gris-bleu identique | H |
 | 7 | Équipements modernes | Sonneries incendie rouges, détecteurs, grilles de clim, rails de spots, bloc « sortie », prises : reproduits | V (2026-12-10) |
@@ -85,4 +85,5 @@ sur la photo, non reproduite), tête sculptée de la viole d'amour (simplifiée)
 | 30 | Sol | Marbre crème « nuageux », veines diffuses brun-beige, joints serrés (panoramas p31, p33) | V |
 | 31 | Socles et auvents des vitrines | Bois brun très sombre (panoramas) au lieu du noir plat | V |
 | 32 | Tirages photo | Tirages noir et blanc neutres à bord blanc : les photos du CMAM ne sont pas reproduites (droits) | H |
-| 33 | Livre ancien sur lutrin, vestibule bleu | **Ajout de jeu, absent du vrai musée.** Texte : `TextesLivres.Musee*` (faits établis uniquement) | H |
+| 33 | Livre ancien sur lutrin, vestibule bleu | **Ajout de jeu, absent du vrai musée.** Contre le mur sud, face au couloir d'accès. Texte : `TextesLivres.Musee*` (faits établis uniquement) | H |
+| 34 | Couloir d'accès sombre (depuis l'étage) | **Ajout de jeu, absent de la visite du CMAM.** Couloir en L de 1,1 m de large, plafond à 2,5 m, enduit et marbre du musée assombris, trois lanternes murales faibles ; porte de bois ancienne à l'arrivée ; débouche au milieu du mur nord du vestibule bleu (Snoussi à droite, Elwafi à gauche) | H |
