@@ -145,18 +145,15 @@ namespace Ennejma.EditorTools
                 if (m.doorId == "Z9_Z8" && m.passable) z9Z8 = true;
             if (!z9Z8) errors.Add("DoorMarker Z9_Z8 (passable) absent.");
 
-            // ---- Z2 : chambre bleue R10 ----
-            CheckFloorHit(errors, new Vector3(-42.7f, PropsEtage2.YE + 1f, 80.5f));   // vestibule
-            CheckFloorHit(errors, new Vector3(-40.5f, PropsEtage2.YE + 1f, 80.5f));   // chambre
-            CheckFloorHit(errors, new Vector3(-42.7f, PropsEtage2.YE + 1f, 82.2f));   // salle de bain
-            bool z2Vestibule = false, z2SalleDeBain = false;
+            // ---- Z2 : petite chambre bleue R10 (vestibule à l'ouest, chambre à l'est) ----
+            CheckFloorHit(errors, new Vector3(-42.6f, PropsEtage2.YE + 1f, 82.45f));   // vestibule
+            CheckFloorHit(errors, new Vector3(-38.5f, PropsEtage2.YE + 1f, 82.45f));   // chambre
+            bool z2Vestibule = false;
             foreach (var m in Object.FindObjectsByType<DoorMarker>())
-            {
                 if (m.doorId == "Z2_Vestibule" && m.passable) z2Vestibule = true;
-                if (m.doorId == "Z2_SalleDeBain" && m.passable) z2SalleDeBain = true;
-            }
             if (!z2Vestibule) errors.Add("DoorMarker Z2_Vestibule (passable) absent.");
-            if (!z2SalleDeBain) errors.Add("DoorMarker Z2_SalleDeBain (passable) absent.");
+            // Salle de bain attenante (frames 445-452) : hors périmètre de cette étape,
+            // elle sera ajoutée au nord du vestibule avec sa propre porte.
             if (GameObject.Find("Panneau_10") == null)
                 errors.Add("Panneau_10 absent (n°10 devant la porte Z2).");
 

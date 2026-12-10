@@ -117,6 +117,24 @@ namespace Ennejma.EditorTools
             new CaptureTool.Pose("24_atelier_mur_droit_cheminee", new Vector3(-63.05f, YE + 1.55f, 75.5f), new Vector3(4f, -28f, 0f)),
             new CaptureTool.Pose("25_atelier_mur_gauche_tableaux", new Vector3(-63.2f, YE + 1.55f, 77.3f), new Vector3(4f, -148f, 0f)),
             new CaptureTool.Pose("26_atelier_vue_retour_couloir", new Vector3(-63.6f, YE + 1.55f, 75.9f), new Vector3(3f, 72f, 0f)),
+            // Salle 10 — Petite Chambre Bleue (frames 413-431)
+            new CaptureTool.Pose("27_z2_porte_depuis_galerie", new Vector3(-45.2f, YE + 1.60f, ChambreBleueBuilder.DoorZ), new Vector3(0f, 90f, 0f)),
+            new CaptureTool.Pose("28_z2_vestibule", new Vector3(-42.62f, YE + 1.58f, 81.98f), new Vector3(1f, 50f, 0f)),
+            new CaptureTool.Pose("29_z2_chambre_fenetre", new Vector3(-39.50f, YE + 1.58f, 82.45f), new Vector3(0f, 90f, 0f)),
+            new CaptureTool.Pose("30_z2_armoire_vestibule", new Vector3(-41.42f, YE + 1.52f, 84.02f), new Vector3(-2f, 180f, 0f)),
+            new CaptureTool.Pose("31_z2_chambre_ensemble", new Vector3(-37.60f, YE + 1.60f, 81.70f), new Vector3(-2f, -42f, 0f)),
+            new CaptureTool.Pose("32_z2_retour_vestibule", new Vector3(-37.90f, YE + 1.56f, 83.35f), new Vector3(2f, -148f, 0f)),
+            new CaptureTool.Pose("33_z2_lanterne", new Vector3(-39.50f, YE + 1.60f, 82.05f), new Vector3(-22f, 82f, 0f)),
+            new CaptureTool.Pose("34_z2_panneau_nabeul", new Vector3(-39.10f, YE + 1.52f, 81.95f), new Vector3(5f, 37f, 0f)),
+            new CaptureTool.Pose("35_z2_panneau_face", new Vector3(-37.72f, YE + 1.58f, 82.30f), new Vector3(9f, 0f, 0f)),
+            new CaptureTool.Pose("36_z2_plafond_bandeau", new Vector3(-38.10f, YE + 1.60f, 82.40f), new Vector3(-34f, 148f, 0f)),
+            new CaptureTool.Pose("37_z2_bouquet", new Vector3(-36.10f, YE + 1.32f, 83.10f), new Vector3(-14f, -50f, 0f)),
+            new CaptureTool.Pose("38_z2_bouquet_detail", new Vector3(-36.40f, YE + 1.30f, 83.30f), new Vector3(4f, -46f, 0f)),
+            new CaptureTool.Pose("39_z2_rideau", new Vector3(-38.40f, YE + 1.55f, 82.05f), new Vector3(2f, 84f, 0f)),
+            new CaptureTool.Pose("40_z2_rideau_large", new Vector3(-38.20f, YE + 1.62f, 83.30f), new Vector3(4f, 48f, 0f)),
+            new CaptureTool.Pose("41_z2_banquette", new Vector3(-38.06f, YE + 1.05f, 82.35f), new Vector3(-6f, 0f, 0f)),
+            new CaptureTool.Pose("42_z2_banquette_detail", new Vector3(-38.60f, YE + 0.95f, 82.85f), new Vector3(-14f, 22f, 0f)),
+            new CaptureTool.Pose("43_z2_banquette_angle", new Vector3(-37.10f, YE + 0.85f, 82.60f), new Vector3(-10f, -28f, 0f)),
         };
 
         struct Opening
@@ -173,6 +191,8 @@ namespace Ennejma.EditorTools
             BuildEscalierNord(cage);
             BuildZ3(z3);
             AtelierBaronBuilder.Build(atelier, game);
+            // Salle 10 — Petite Chambre Bleue : vestibule + chambre à l'est de la galerie (porte Z2).
+            ChambreBleueBuilder.Build(root);
             BuildGameplay(game);
         }
 
@@ -207,7 +227,8 @@ namespace Ennejma.EditorTools
             // (le tronçon haut, percé de la porte de la niche, est construit par BuildMurs).
             // Ouverture identique à la scène 2 (arc de la descente) : 3,1 m de large,
             // naissance à 2,9 m, colonnes jumelées à ±1,92 de l'axe.
-            MeshKit.ArcadeWall("Mur_Est_Bas", g, new Vector3(-43f, YH, 86f), 90f, 16f, YE - YH, 0.6f, 1, 3.1f, 2.9f, 15f,
+            // 2 cm sous YE pour ne pas coïncider avec Sol_Z2_Hex au seuil de la Petite Chambre Bleue (y = YE)
+            MeshKit.ArcadeWall("Mur_Est_Bas", g, new Vector3(-43f, YH, 86f), 90f, 16f, YE - YH - 0.02f, 0.6f, 1, 3.1f, 2.9f, 15f,
                                PalEtage2.StucTreillis, PalEtage2.Stuc, 0.3f);
             for (int s = -1; s <= 1; s += 2)
                 ColonnesJumelees(g, new Vector3(-43.6f, YH, ZA + s * 1.92f), 90f, 2.9f, 0.16f, PalEtage2.MarbreColonne, 0.42f);
@@ -251,9 +272,12 @@ namespace Ennejma.EditorTools
             WainscotX(parent, "Lambris_Sud", 70.23f, XW, XE, sud);
             BuildKit.Box("Frise_Sud", parent, new Vector3(-49.3f, YE + 4.9f, 70.23f), new Vector3(12f, 0.08f, 0.06f), PalEtage2.BoisDore, 0f, false);
 
+            // Le passage B ouvre sur la niche Z8 ; la porte Z2 dessert la Petite Chambre Bleue
+            // (salle 10, frames 413-431), aménagée à l'est du mur, face à l'extrémité G.
             var est = new[]
             {
                 new Opening(ZA, 1.6f, 2.4f, "B", "Z8", true, false),
+                new Opening(ChambreBleueBuilder.DoorZ, ChambreBleueBuilder.DoorW, ChambreBleueBuilder.DoorH, "Z2_Vestibule", "Z2", true, false),
             };
             BuildWallZ(parent, "Mur_Haut_Est", -43.1f, 70f, 86f, YE, YC - YE, 0.4f, PalEtage2.Stuc, -43.3f, 90f, est);
             // Le passage B donne sur la niche Z8 ouverte : le lambris s'interrompt de part et d'autre.
