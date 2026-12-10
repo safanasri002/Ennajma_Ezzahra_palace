@@ -60,6 +60,55 @@ namespace Ennejma.EditorTools
             BuildWallArtworksAndFireplace(root, ye);
             BuildStudioWorkspace(root, ye);
             BuildLightingAndTriggers(root, gameplay, ye);
+            if (gameplay != null) BuildLienMusee(gameplay, ye);
+        }
+
+        // ========================================================================= PASSAGE SECRET VERS LE MUSÉE (ajout de jeu)
+        // La niche peinte du mur ouest (z 82,12 → 83,18), à gauche de l'entrée, est une porte dérobée : elle est
+        // ouverte en grand vers l'atelier et laisse voir un court passage sombre (même enduit, même marbre et même
+        // lanterne que le couloir d'accès du musée, scène 8). Au fond, la transition vers 08_Musee_Instruments.
+        // Hypothèse 35 de MUSEE_HYPOTHESES.md : ce passage n'existe pas dans le vrai palais.
+        public const float PassageZ0 = 82.12f, PassageZ1 = 83.18f, PassageH = 2.55f;
+        const float PassageFond = -62.0f;            // x local du fond du passage (au-delà du mur ouest x = -60,6)
+        const float OuvertureNiche = -60f;           // niche-porte ouverte vers l'atelier, charnière au bord nord : la toile
+                                                     // reste tournée vers l'entrée et on passe côté sud
+
+        /// <summary>Repère local de l'atelier (x, z) → monde (pour les objets de jeu, posés hors du groupe pivoté).</summary>
+        static Vector3 Monde(float lx, float y, float lz) => new Vector3(Offset.x - lz, y, Offset.z + lx);
+
+        static void BuildPassageSecret(Transform parent, float ye)
+        {
+            var g = BuildKit.Group("Passage_Secret_Musee", parent);
+            float w = PassageZ1 - PassageZ0, zm = (PassageZ0 + PassageZ1) * 0.5f;
+
+            // niche-porte : panneau de bois enduit, bord de stuc et toile, pivotant sur son bord nord
+            var pivot = BuildKit.Group("Niche_Porte_Ouverte", g, new Vector3(XMin, ye, PassageZ1), new Vector3(0f, OuvertureNiche, 0f));
+            BuildKit.Box("Panneau_Niche", pivot, new Vector3(-0.03f, PassageH * 0.5f, -w * 0.5f), new Vector3(0.06f, PassageH - 0.01f, w - 0.01f), PalEtage2.Chaux, 0f, true);
+            BuildKit.Box("Niche_Arabe_Bord", pivot, new Vector3(0.018f, 1.32f, -w * 0.5f), new Vector3(0.03f, 2.38f, w - 0.01f), PalEtage2.Stuc, 0f, false);
+            FramedProcedural(pivot, "Toile_Figure_Arabe", new Vector3(0.03f, 1.32f, -w * 0.5f), -90f, 0.92f, 2.18f, "Arab_Figure", "wood");
+            for (int h = 0; h < 3; h++)
+                BuildKit.Cyl("Gond_Niche_" + h, pivot, new Vector3(-0.03f, 0.35f + h * 0.85f, -0.01f), 0.013f, 0.08f, PalEtage2.Fer);
+
+            // court passage sombre derrière le mur (sol, parois, plafond, fond)
+            float xa = XMin - 0.2f, L = xa - PassageFond, xc = (xa + PassageFond) * 0.5f;
+            MeshKit.WBox("Sol_Passage_Secret", g, new Vector3((XMin + PassageFond) * 0.5f, ye - 0.1f, zm), new Vector3(XMin - PassageFond, 0.2f, w), Pal.MarbreCouloir);
+            for (int s = -1; s <= 1; s += 2)
+                MeshKit.WBox("Paroi_Passage_Secret", g, new Vector3(xc, ye + PassageH * 0.5f, zm + s * (w * 0.5f + 0.1f)), new Vector3(L, PassageH, 0.2f), Pal.EnduitCouloir);
+            BuildKit.Box("Plafond_Passage_Secret", g, new Vector3(xc - 0.1f, ye + PassageH + 0.05f, zm), new Vector3(L + 0.2f, 0.1f, w + 0.4f), Pal.PlafondNoir, 0f, false);
+            MeshKit.WBox("Fond_Passage_Secret", g, new Vector3(PassageFond - 0.1f, ye + PassageH * 0.5f, zm), new Vector3(0.2f, PassageH, w + 0.4f), Pal.EnduitCouloir);
+            // lanterne du couloir du musée, faible : on l'aperçoit depuis l'atelier par la niche ouverte
+            PropsMusee.LanterneCouloir(g, new Vector3(PassageFond, ye + 2.3f, zm), -90f, 0.35f, 1.8f);
+        }
+
+        /// <summary>Transition vers le musée au fond du passage, et arrivée « FromMusee » devant la niche ouverte.</summary>
+        static void BuildLienMusee(Transform gameplay, float ye)
+        {
+            float zm = (PassageZ0 + PassageZ1) * 0.5f;
+            // dans le repère monde, l'axe x local de l'atelier devient l'axe z (taille du trigger : 1,0 en x, 0,3 en z)
+            BuildKit.Transition(gameplay, Monde(PassageFond + 0.5f, ye + 1.2f, zm), new Vector3(PassageZ1 - PassageZ0 - 0.06f, 2.2f, 0.3f),
+                                Scene08_MuseeBuilder.SceneName, "FromEtage");
+            // arrivée depuis le musée : dans l'atelier, au sud de la niche ouverte, regard vers l'intérieur (x local + = z monde +)
+            BuildKit.Spawn(gameplay, Monde(XMin + 0.8f, ye + 0.05f, 82.3f), 0f, "FromMusee");
         }
 
         // ========================================================================= 1. SHELL
@@ -82,14 +131,22 @@ namespace Ennejma.EditorTools
             // rotation, ils forment les faces sud (accrochage de tableaux) et nord (cheminée) ; la
             // face est (porte) est fournie par le mur ouest de la galerie (porte O2) et la face ouest
             // par la grande baie voilée vers l'extérieur.
-            MeshKit.WBox("Mur_Atelier_Ouest", g, new Vector3(XMin - 0.1f, ye + (PropsEtage2.YC - ye) * 0.5f, cz),
-                         new Vector3(0.2f, PropsEtage2.YC - ye, rd + 0.2f), PalEtage2.Chaux);
+            // Mur ouest percé derrière la niche peinte (passage secret vers le musée, voir BuildPassageSecret)
+            float hMur = PropsEtage2.YC - ye, z0Mur = cz - (rd + 0.2f) * 0.5f, z1Mur = cz + (rd + 0.2f) * 0.5f;
+            MeshKit.WBox("Mur_Atelier_Ouest", g, new Vector3(XMin - 0.1f, ye + hMur * 0.5f, (z0Mur + PassageZ0) * 0.5f),
+                         new Vector3(0.2f, hMur, PassageZ0 - z0Mur), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Atelier_Ouest", g, new Vector3(XMin - 0.1f, ye + hMur * 0.5f, (PassageZ1 + z1Mur) * 0.5f),
+                         new Vector3(0.2f, hMur, z1Mur - PassageZ1), PalEtage2.Chaux);
+            MeshKit.WBox("Mur_Atelier_Ouest_Linteau", g, new Vector3(XMin - 0.1f, ye + PassageH + (hMur - PassageH) * 0.5f, (PassageZ0 + PassageZ1) * 0.5f),
+                         new Vector3(0.2f, hMur - PassageH, PassageZ1 - PassageZ0), PalEtage2.Chaux);
             MeshKit.WBox("Mur_Atelier_Est", g, new Vector3(XMax + 0.1f, ye + (PropsEtage2.YC - ye) * 0.5f, cz),
                          new Vector3(0.2f, PropsEtage2.YC - ye, rd + 0.2f), PalEtage2.Chaux);
 
             // Plinthes claires discrètes en pied de mur
             var plinthe = PalEtage2.MarbreBlancPanneau;
-            BuildKit.Box("Plinthe_Ouest", g, new Vector3(XMin + 0.012f, ye + 0.06f, cz - 0.1f), new Vector3(0.024f, 0.12f, rd - 0.2f), plinthe, 0f, false);
+            float zp0 = cz - 0.1f - (rd - 0.2f) * 0.5f, zp1 = cz - 0.1f + (rd - 0.2f) * 0.5f;   // plinthe interrompue au passage
+            BuildKit.Box("Plinthe_Ouest", g, new Vector3(XMin + 0.012f, ye + 0.06f, (zp0 + PassageZ0) * 0.5f), new Vector3(0.024f, 0.12f, PassageZ0 - zp0), plinthe, 0f, false);
+            BuildKit.Box("Plinthe_Ouest", g, new Vector3(XMin + 0.012f, ye + 0.06f, (PassageZ1 + zp1) * 0.5f), new Vector3(0.024f, 0.12f, zp1 - PassageZ1), plinthe, 0f, false);
             BuildKit.Box("Plinthe_Est", g, new Vector3(XMax - 0.012f, ye + 0.06f, cz - 0.1f), new Vector3(0.024f, 0.12f, rd - 0.2f), plinthe, 0f, false);
             BuildKit.Box("Plinthe_SudO", g, new Vector3((XMin + DoorX - DoorW * 0.5f) * 0.5f, ye + 0.06f, ZMin + 0.012f),
                          new Vector3((DoorX - DoorW * 0.5f) - XMin, 0.12f, 0.024f), plinthe, 0f, false);
@@ -362,8 +419,8 @@ namespace Ennejma.EditorTools
 
             // --- C) Mur Ouest (x = -60,4) : Niche peinte arabe + accrochage salon 2 rangées + toiles au sol ---
             // Grande arcade/toile personnage arabe blanc en entrée gauche (frame 550)
-            BuildKit.Box("Niche_Arabe_Bord", g, new Vector3(XMin + 0.018f, ye + 1.32f, 82.65f), new Vector3(0.03f, 2.38f, 1.06f), PalEtage2.Stuc, 0f, false);
-            FramedProcedural(g, "Toile_Figure_Arabe", new Vector3(XMin + 0.03f, ye + 1.32f, 82.65f), -90f, 0.92f, 2.18f, "Arab_Figure", "wood");
+            // (ajout de jeu) la niche pivote : c'est la porte du passage secret vers le musée, voir BuildPassageSecret
+            BuildPassageSecret(g, ye);
 
             // Salon dense de tableaux encadrés côté Ouest (Photo_Atelier_Peintures gauche, frames 545, 552)
             var westPaintings = new[]

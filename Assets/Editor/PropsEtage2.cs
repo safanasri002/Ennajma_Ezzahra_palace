@@ -106,6 +106,9 @@ namespace Ennejma.EditorTools
             new CaptureTool.Pose("13_z3_porte_atelier", new Vector3(-59.4f, YE + 1.55f, 78.6f), new Vector3(0f, -100f, 0f)),
             new CaptureTool.Pose("14_z3_loge_mashrabiya_vue_hall", new Vector3(-56.4f, YE + 1.55f, ZA), new Vector3(-18f, 90f, 0f)),
             new CaptureTool.Pose("15_loge_baie_sud", new Vector3(-55.9f, YE + 1.65f, 77.5f), new Vector3(-25f, 90f, 0f)),
+            // passage secret vers le musée (niche ouverte de l'atelier) : depuis l'entrée de l'atelier, puis dans le passage
+            new CaptureTool.Pose("27_atelier_niche_ouverte", new Vector3(-62.15f, YE + 1.6f, 75.47f), new Vector3(4f, -165f, 0f)),
+            new CaptureTool.Pose("28_passage_secret_musee", new Vector3(-62.5f, YE + 1.6f, 74.6f), new Vector3(0f, 180f, 0f)),
             new CaptureTool.Pose("16_loge_baie_centrale", new Vector3(-55.9f, YE + 1.65f, 78.5f), new Vector3(-25f, 90f, 0f)),
             new CaptureTool.Pose("17_loge_baie_nord", new Vector3(-55.9f, YE + 1.65f, 79.5f), new Vector3(-25f, 90f, 0f)),
             new CaptureTool.Pose("18_loge_plongee_rdc", new Vector3(-57.1f, YE + 1.55f, 80.9f), new Vector3(42f, 175f, 0f)),
