@@ -153,16 +153,7 @@ namespace Ennejma
                 }
             }
 
-            // 6. SCEAU BEYLICAL EN CIRE ROUGE EN BAS À DROITE
-            var sealStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 11,
-                alignment = TextAnchor.MiddleRight,
-                richText = true,
-                normal = { textColor = RougeCachet }
-            };
-            GUI.Label(new Rect(rect.x, rect.y + rect.height - 24, rect.width - 18, 18), "<i>📜 Sceau d'Ennejma Ezzahra 1922 — طابع القصر</i>", sealStyle);
-
+            // (ancien « sceau d'Ennejma Ezzahra 1922 » retiré : inscription inventée, qui chevauchait les textes)
             GUI.color = oldColor;
         }
 

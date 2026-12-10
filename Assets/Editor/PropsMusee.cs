@@ -35,9 +35,9 @@ namespace Ennejma.EditorTools
 
         // ---------------------------------------------------------------- Architecture
         // Enduit granuleux (motif de 1 m) : gris des murs, gris-bleu clair des piliers et du vestibule
-        public static Material EnduitGris => BuildKit.TexMat("Musee_Enduit_Gris", () => TexMusee.Enduit, Vector2.one, 0.08f, new Color(0.47f, 0.51f, 0.5f));
-        public static Material EnduitPilier => BuildKit.TexMat("Musee_Enduit_Pilier", () => TexMusee.Enduit, Vector2.one, 0.08f, new Color(0.62f, 0.68f, 0.7f));
-        public static Material EnduitVestibule => BuildKit.TexMat("Musee_Enduit_Vestibule", () => TexMusee.Enduit, Vector2.one, 0.1f, new Color(0.72f, 0.8f, 0.85f));
+        public static Material EnduitGris => BuildKit.TexMat("Musee_Enduit_Gris", () => TexMusee.Enduit, Vector2.one / 2f, 0.08f, new Color(0.47f, 0.51f, 0.5f));
+        public static Material EnduitPilier => BuildKit.TexMat("Musee_Enduit_Pilier", () => TexMusee.Enduit, Vector2.one / 2f, 0.08f, new Color(0.62f, 0.68f, 0.7f));
+        public static Material EnduitVestibule => BuildKit.TexMat("Musee_Enduit_Vestibule", () => TexMusee.Enduit, Vector2.one / 2f, 0.1f, new Color(0.72f, 0.8f, 0.85f));
         public static Material PlafondNoir => BuildKit.Mat("Musee_Plafond_Gris_Noir", new Color(0.14f, 0.135f, 0.125f), 0.05f);
         // Dalles de marbre blanc veiné de 50 cm, posées droit (motif de 2 m = 4 × 4 dalles)
         public static Material MarbreDalles => BuildKit.TexMat("Musee_Marbre_Blanc_Dalles", () => TexMusee.MarbreDalles, Vector2.one / 2f, 0.55f, Color.white);
@@ -52,7 +52,7 @@ namespace Ennejma.EditorTools
         public static Material FerNoir => BuildKit.Mat("Musee_Fer_Noir", new Color(0.05f, 0.05f, 0.05f), 0.5f, 0.6f);
 
         // ---------------------------------------------------------------- Vitrines
-        public static Material SocleNoir => BuildKit.Mat("Musee_Socle_Noir", new Color(0.05f, 0.05f, 0.048f), 0.25f);
+        public static Material SocleNoir => BuildKit.TexMat("Musee_Socle_Bois_Sombre", () => TexInstr.BoisFil, Vector2.one, 0.3f, new Color(0.2f, 0.13f, 0.09f));   // panoramas : bois brun très sombre
         public static Material FondVitrine => BuildKit.TexMat("Musee_Fond_Vitrine_Gris_Bleu", () => TexMusee.Tissu, Vector2.one / 0.5f, 0.05f, new Color(0.58f, 0.66f, 0.68f));
         public static Material FondVitrineVert => BuildKit.TexMat("Musee_Fond_Vitrine_Vert", () => TexMusee.Tissu, Vector2.one / 0.5f, 0.05f, new Color(0.46f, 0.58f, 0.57f));
         public static Material VerreVitrine => Transparent(BuildKit.Mat("Musee_Verre_Vitrine", new Color(0.82f, 0.9f, 0.88f), 0.96f), 0.1f);
@@ -65,7 +65,7 @@ namespace Ennejma.EditorTools
         // ---------------------------------------------------------------- Cadres et photographies
         public static Material CadreNoir => BuildKit.Mat("Musee_Cadre_Noir", new Color(0.04f, 0.04f, 0.04f), 0.35f);
         public static Material PassePartout => BuildKit.Mat("Musee_Passe_Partout", new Color(0.4f, 0.48f, 0.5f), 0.05f);
-        public static Material PhotoNB => BuildKit.TexMat("Musee_Photo_NB", () => TexMusee.PhotoNB, Vector2.one, 0.2f, Color.white, 0.15f);
+        public static Material PhotoNB => BuildKit.TexMat("Musee_Photo_NB", () => TexMusee.PhotoNB, Vector2.one, 0.2f, Color.white, 0.06f);
         public static Material GrillageFin => Cutout(BuildKit.TexMat("Musee_Grillage_Fin", () => TexMusee.Grillage, Vector2.one / 0.1f, 0.4f, Color.white));
 
         // ---------------------------------------------------------------- Équipements visibles sur les panoramas
@@ -81,11 +81,11 @@ namespace Ennejma.EditorTools
     /// <summary>Textures procédurales du musée (toutes raccordables, UV en mètres).</summary>
     public static class TexMusee
     {
-        public static Texture2D Enduit => BuildKit.ProcTexture("Tex_Musee_Enduit_v1", 256, 256, EnduitPx);
-        public static Texture2D MarbreDalles => BuildKit.ProcTexture("Tex_Musee_Marbre_Dalles_v2", 1024, 1024, MarbrePx);
+        public static Texture2D Enduit => BuildKit.ProcTexture("Tex_Musee_Enduit_v2", 512, 512, EnduitPx);
+        public static Texture2D MarbreDalles => BuildKit.ProcTexture("Tex_Musee_Marbre_Dalles_v4", 1024, 1024, MarbrePx);
         public static Texture2D Tissu => BuildKit.ProcTexture("Tex_Musee_Tissu_v1", 128, 128, TissuPx);
         public static Texture2D Tache => BuildKit.ProcTexture("Tex_Musee_Tache_Humidite_v1", 512, 128, TachePx);
-        public static Texture2D PhotoNB => BuildKit.ProcTexture("Tex_Musee_Photo_NB_v1", 128, 128, PhotoPx);
+        public static Texture2D PhotoNB => BuildKit.ProcTexture("Tex_Musee_Photo_NB_v2", 256, 256, PhotoPx);
         public static Texture2D Grillage => BuildKit.ProcTexture("Tex_Musee_Grillage_v1", 128, 128, GrillagePx);
 
         // ---------------------------------------------------------------- Bruit déterministe et raccordable
@@ -131,30 +131,40 @@ namespace Ennejma.EditorTools
         // ---------------------------------------------------------------- Motifs
         static Color EnduitPx(float u, float v)
         {
-            float g = 0.82f + 0.1f * (Fbm(u, v, 4, 4, 3) - 0.5f) + 0.12f * (Hash((int)(u * 256), (int)(v * 256), 7) - 0.5f);
-            return new Color(g, g, g * 0.98f);
+            // panoramas : enduit taloché, nuages clairs et sombres de 20 à 60 cm, grain fin
+            float big = Fbm(u, v, 3, 3, 3), mid = Fbm(u, v, 10, 3, 5);
+            float g = 0.8f + 0.22f * (big - 0.5f) + 0.1f * (mid - 0.5f) + 0.08f * (Hash((int)(u * 512), (int)(v * 512), 7) - 0.5f);
+            float t = Fbm(u, v, 6, 2, 9);   // légère dérive vert-brun
+            return new Color(g * (0.98f + 0.04f * t), g, g * (1.02f - 0.05f * t));
         }
 
-        // 4 × 4 dalles de 50 cm par motif de 2 m ; chaque dalle a ses propres veines (coupes différentes)
+        // 4 × 4 dalles de 50 cm par motif de 2 m ; panoramas : marbre crème « nuageux » (type Calacatta),
+        // larges plages beige-gris, veines diffuses et ramifiées, joints presque invisibles
         static Color MarbrePx(float u, float v)
         {
             float tu = u * 4f, tv = v * 4f;
             int ti = Mathf.FloorToInt(tu), tj = Mathf.FloorToInt(tv);
             float fu = tu - ti, fv = tv - tj;
-            if (fu < 0.006f || fu > 0.994f || fv < 0.006f || fv > 0.994f) return new Color(0.74f, 0.68f, 0.58f);
+            float joint = Mathf.Min(Mathf.Min(fu, 1f - fu), Mathf.Min(fv, 1f - fv));
             int seed = ti * 7 + tj * 13 + 101;
-            float ang = Hash(ti, tj, 5) * Mathf.PI;
-            float px = fu * Mathf.Cos(ang) + fv * Mathf.Sin(ang);
-            // coordonnées globales pour un bruit continu, décalé par dalle
-            float w = Fbm(u + Hash(ti, tj, 9), v + Hash(ti, tj, 11), 4, 5, seed);
-            float vein = Mathf.Abs(Mathf.Sin((px * 3.2f + w * 3.5f) * Mathf.PI));
-            float fine = Mathf.Abs(Mathf.Sin((px * 9f + w * 6f + 0.3f) * Mathf.PI));
-            float dark = (1f - SS(0f, 0.09f, vein)) * 0.75f + (1f - SS(0f, 0.04f, fine)) * 0.35f;
-            float cloud = Fbm(u, v, 8, 4, seed + 3);
-            // panoramas : marbre crème à veines brun-beige (et non gris)
-            Color baseC = Color.Lerp(new Color(0.95f, 0.92f, 0.86f), new Color(0.87f, 0.82f, 0.73f), cloud);
-            Color veinC = new Color(0.6f, 0.5f, 0.4f);
-            return Color.Lerp(baseC, veinC, Mathf.Clamp01(dark * (0.6f + 0.6f * Fbm(u, v, 16, 3, seed + 5))));
+            // chaque dalle est une coupe décalée du même bloc
+            float ou = Hash(ti, tj, 9) * 3f, ov = Hash(ti, tj, 11) * 3f;
+            float x = fu + ou, y = fv + ov;
+            float wu = Fbm(x * 0.25f, y * 0.25f, 3, 4, seed) - 0.5f, wv = Fbm(x * 0.25f, y * 0.25f, 3, 4, seed + 7) - 0.5f;
+            float n1 = Fbm((x + wu * 1.6f) * 0.25f, (y + wv * 1.6f) * 0.25f, 4, 5, 61);
+            float n2 = Fbm((x + wv) * 0.25f, (y + wu) * 0.25f, 8, 4, 67);
+            float ridge = 1f - Mathf.Abs(n1 - 0.5f) * 2f;          // 1 sur la veine
+            float ridgeF = 1f - Mathf.Abs(n2 - 0.5f) * 2f;
+            float vein = Mathf.Pow(ridge, 9f) * (0.55f + 0.45f * Fbm(x * 0.25f, y * 0.25f, 6, 3, seed + 3));
+            float fine = Mathf.Pow(ridgeF, 22f) * 0.6f;
+            float halo = Mathf.Pow(ridge, 3f) * 0.35f;              // brume beige autour des veines
+            float cloud = Fbm(x * 0.25f, y * 0.25f, 2, 4, seed + 5);
+            Color baseC = Color.Lerp(new Color(0.96f, 0.94f, 0.9f), new Color(0.9f, 0.86f, 0.79f), cloud);
+            baseC = Color.Lerp(baseC, new Color(0.82f, 0.76f, 0.67f), halo);
+            Color veinC = Color.Lerp(new Color(0.62f, 0.5f, 0.38f), new Color(0.56f, 0.5f, 0.44f), Hash(ti, tj, 13));   // panoramas : veines brun-beige
+            Color c = Color.Lerp(baseC, veinC, Mathf.Clamp01((vein + fine) * 0.85f));
+            if (joint < 0.004f) c *= 0.88f;                         // joint serré
+            return c;
         }
 
         static Color TissuPx(float u, float v)
@@ -181,9 +191,15 @@ namespace Ennejma.EditorTools
         // Tirage noir et blanc indistinct (les photos réelles ne sont pas reproduites : voir MUSEE_HYPOTHESES.md)
         static Color PhotoPx(float u, float v)
         {
-            float vign = 1f - 0.6f * Mathf.Pow(Mathf.Max(Mathf.Abs(u - 0.5f), Mathf.Abs(v - 0.5f)) * 2f, 3f);
-            float g = (0.35f + 0.45f * Fbm(u, v, 2, 4, 51)) * vign;
-            return new Color(g * 1.02f, g, g * 0.95f);
+            // marge blanche du tirage (panoramas : bord clair autour de chaque photo)
+            if (u < 0.04f || u > 0.96f || v < 0.04f || v > 0.96f) return new Color(0.88f, 0.87f, 0.84f);
+            float x = (u - 0.04f) / 0.92f, y = (v - 0.04f) / 0.92f;
+            float vign = 1f - 0.5f * Mathf.Pow(Mathf.Max(Mathf.Abs(x - 0.5f), Mathf.Abs(y - 0.5f)) * 2f, 4f);
+            // fond moyen, masses sombres floues, grain argentique (rien d'identifiable)
+            float masses = SS(0.42f, 0.62f, Fbm(x, y * 0.7f, 3, 4, 51));
+            float g = Mathf.Lerp(0.62f, 0.16f, masses) + 0.1f * (Fbm(x, y, 12, 3, 53) - 0.5f);
+            g = g * vign + 0.05f * (Hash((int)(u * 256), (int)(v * 256), 57) - 0.5f);
+            return new Color(g, g * 0.99f, g * 0.96f);
         }
 
         // Grillage à mailles carrées (4 mailles de 2,5 cm par motif de 10 cm), fils noirs

@@ -77,3 +77,12 @@ et comparé à la photo de sa fiche. Cotes mesurées sur les rendus : toutes con
 
 Reste approché (sans fiche ou détail illisible) : décor exact des rosaces, gravure « el-Islamia » du saxophone (non lisible
 sur la photo, non reproduite), tête sculptée de la viole d'amour (simplifiée), nombre exact de cordes du monocorde (hypothèse 17).
+
+## Matériaux et ajouts de jeu (2026-12-10)
+
+| N° | Élément | Choix | Statut |
+|---|---|---|---|
+| 30 | Sol | Marbre crème « nuageux », veines diffuses brun-beige, joints serrés (panoramas p31, p33) | V |
+| 31 | Socles et auvents des vitrines | Bois brun très sombre (panoramas) au lieu du noir plat | V |
+| 32 | Tirages photo | Tirages noir et blanc neutres à bord blanc : les photos du CMAM ne sont pas reproduites (droits) | H |
+| 33 | Livre ancien sur lutrin, vestibule bleu | **Ajout de jeu, absent du vrai musée.** Texte : `TextesLivres.Musee*` (faits établis uniquement) | H |

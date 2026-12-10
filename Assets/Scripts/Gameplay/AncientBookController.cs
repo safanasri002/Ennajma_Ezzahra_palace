@@ -65,32 +65,12 @@ namespace Ennejma
         Camera                playerCamera;
         Transform             cameraAnchor;
 
-        static readonly string LeftPageText =
-            "<b>✦  Ennejma Ezzahra  ✦</b>\n\n" +
-            "<i>À celui ou celle qui, un jour,\n" +
-            "saura écouter les pierres.</i>\n\n" +
-            "Certains édifices gardent en eux\n" +
-            "une mémoire plus profonde que\n" +
-            "leurs murs.\n\n" +
-            "Au début du XXe siècle, sur les\n" +
-            "hauteurs de Sidi Bou Saïd, le Baron\n" +
-            "Rodolphe d'Erlanger érigea ce\n" +
-            "palais entre ciel, mer et arts\n" +
-            "arabo-andalous — peinture,\n" +
-            "architecture et musique arabe.";
+        // Texte propre à chaque livre (voir PalaceExteriorGameplay et MuseeGameplay) ; par défaut : livre de la skifa.
+        [TextArea(8, 20)] public string leftPageText = TextesLivres.SkifaGauche;
+        [TextArea(8, 20)] public string rightPageText = TextesLivres.SkifaDroite;
 
-        static readonly string RightPageText =
-            "Chaque arcade et chaque zellige\n" +
-            "porte la trace d'un secret :\n\n" +
-            "<color=#6B3008><i>• La géométrie gravée dans la pierre.\n" +
-            "• La lumière sur les mosaïques.\n" +
-            "• La mélodie du Malouf sous les arches.\n" +
-            "• La mémoire de l'étoile au seuil.</i></color>\n\n" +
-            "Quatre traces séparées par le temps,\n" +
-            "à réunir par celui qui saura voir.\n\n" +
-            "<b>Commence par observer les murs.</b>\n\n" +
-            "<i>— Reconstitution inspirée de\n" +
-            "l'histoire d'Ennejma Ezzahra.</i>";
+        [Tooltip("Faux pour un livre hors de la chasse au trésor de l'extérieur (ne fait pas avancer la quête).")]
+        public bool advancesQuest = true;
 
         void Awake()
         {
@@ -387,7 +367,7 @@ namespace Ennejma
 
                 if (unlockNotebookEntry != null)
                     CulturalNotebook.Ensure().UnlockEntry(unlockNotebookEntry);
-                QuestJournalHUD.Instance?.CompleteCurrentStep();
+                if (advancesQuest) QuestJournalHUD.Instance?.CompleteCurrentStep();
 
                 state = BookState.Idle;
             }
@@ -843,8 +823,8 @@ namespace Ennejma
         {
             bool hasTMP = Resources.Load<TMP_Settings>("TMP Settings") != null;
 
-            leftTextObj  = CreatePageTextObject("Texte_Page_Gauche",  leftWingPivot,  false, LeftPageText,  hasTMP);
-            rightTextObj = CreatePageTextObject("Texte_Page_Droite",  rightWingPivot, true,  RightPageText, hasTMP);
+            leftTextObj  = CreatePageTextObject("Texte_Page_Gauche",  leftWingPivot,  false, leftPageText,  hasTMP);
+            rightTextObj = CreatePageTextObject("Texte_Page_Droite",  rightWingPivot, true,  rightPageText, hasTMP);
         }
 
         GameObject CreatePageTextObject(string objName, Transform wingParent, bool isRight, string content, bool hasTMP)

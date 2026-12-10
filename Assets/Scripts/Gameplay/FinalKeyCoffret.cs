@@ -12,6 +12,9 @@ namespace Ennejma
         [Header("Récompense")]
         public ItemData keyItem;
         public CulturalEntryData notebookEntry;
+        /// <summary>Distance du visiteur au coffret (lue par la stèle voisine).</summary>
+        public static float PlayerDistance = float.MaxValue;
+
         public float triggerRadius = 3.8f;
 
         private Transform playerTransform;
@@ -87,7 +90,9 @@ namespace Ennejma
             if (playerTransform != null && !FloatingDocumentPresenter.IsOpen && !BaronMemoriesChallengeUI.IsOpen)
             {
                 float dist = Vector3.Distance(playerTransform.position, transform.position);
-                shouldShow = dist <= triggerRadius && !keyCollected;
+                PlayerDistance = keyCollected ? float.MaxValue : dist;
+                // La stèle est à 1,4 m : une seule légende à la fois, celle de l'objet le plus proche
+                shouldShow = dist <= triggerRadius && !keyCollected && dist < FinalChallengePedestal.PlayerDistance;
             }
 
             promptAlpha = Mathf.MoveTowards(promptAlpha, shouldShow ? 1f : 0f, Time.deltaTime * 2.2f);

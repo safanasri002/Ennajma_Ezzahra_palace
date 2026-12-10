@@ -346,7 +346,7 @@ namespace Ennejma.EditorTools
 
         // ================================================================== Maillages
         /// <summary>Surface de révolution autour de Y. prof = (rayon, hauteur) du bas vers le haut ; a0→a1 en degrés.</summary>
-        static Mesh Lathe(string name, Vector2[] prof, int seg = 32, float a0 = 0f, float a1 = 360f)
+        internal static Mesh Lathe(string name, Vector2[] prof, int seg = 32, float a0 = 0f, float a1 = 360f)
         {
             int n = prof.Length;
             float ymin = float.MaxValue, ymax = float.MinValue;
