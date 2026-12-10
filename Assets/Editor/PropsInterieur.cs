@@ -33,8 +33,24 @@ namespace Ennejma.EditorTools
 
         // ---------------------------------------------------------------- Verre et lumière du jour
         public static Material Vitrail => BuildKit.TexMat("Vitrail_Qamariya", () => Tex.Vitrail, new Vector2(7f, 7f), 0.6f, Color.white, 0.9f);
-        public static Material VitreJour => BuildKit.Emissive("Vitre_Jour", new Color(0.8f, 0.88f, 0.95f), new Color(0.75f, 0.85f, 1f) * 1.3f);
-        public static Material Voilage => BuildKit.Emissive("Voilage", new Color(0.95f, 0.95f, 0.92f), new Color(1f, 0.98f, 0.92f) * 0.9f);
+        public static Material VitreJour => BuildKit.TexMat("Vitre_Jour_Jardin_v2", () => Tex.WindowGarden, Vector2.one, 0.7f, Color.white, 0.55f);
+        public static Material Voilage
+        {
+            get
+            {
+                var m = BuildKit.Mat("Voilage_Translucide_v2", new Color(0.97f, 0.96f, 0.92f, 0.46f), 0.12f);
+                m.SetFloat("_Surface", 1f);
+                m.SetFloat("_Blend", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0);
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", new Color(0.95f, 0.94f, 0.88f) * 0.18f);
+                return m;
+            }
+        }
         public static Material LustreVerre => BuildKit.Emissive("Lustre_Verre", new Color(0.7f, 0.8f, 0.88f), new Color(0.6f, 0.75f, 0.9f) * 0.6f);
         public static Material Verre => BuildKit.Mat("Verre", new Color(0.85f, 0.9f, 0.92f), 0.95f);
 
@@ -81,6 +97,15 @@ namespace Ennejma.EditorTools
         public static Texture2D Stuc => BuildKit.ProcTexture("Tex_Stuc_Cisele_v1", 256, 256, Stucco);
         public static Texture2D Vitrail => BuildKit.ProcTexture("Tex_Vitrail_v1", 256, 256, StainedGlass);
         public static Texture2D Tapis => BuildKit.ProcTexture("Tex_Tapis_v1", 256, 384, Rug);
+        public static Texture2D WindowGarden => BuildKit.ProcTexture("Tex_Fenetre_Jardin_v2", 160, 192, (u, v) =>
+        {
+            float n = 0.05f * Mathf.Sin(TwoPi * 3f * u) * Mathf.Cos(TwoPi * 2f * v);
+            Color sky = Color.Lerp(new Color(0.96f, 0.97f, 0.94f), new Color(0.72f, 0.86f, 0.96f), Mathf.Clamp01((v - 0.36f) / 0.64f));
+            float foliage = Mathf.Clamp01(0.42f + 0.14f * Mathf.Sin(TwoPi * (2f * u + 0.1f)) + n * 1.5f);
+            if (v < foliage)
+                return Color.Lerp(new Color(0.32f, 0.48f, 0.28f), new Color(0.62f, 0.74f, 0.48f), v / Mathf.Max(0.01f, foliage) + n);
+            return sky;
+        });
 
         static float SS(float e0, float e1, float x)
         {
@@ -239,6 +264,36 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Corniche_O", g, new Vector3(-sx * 0.5f, -0.05f, 0f), new Vector3(0.3f, 0.3f, sz + 0.3f), Pal.BoisSombre, 0f, false);
         }
 
+        /// <summary>Plafond à caissons losanges dorés (d'après les photos du bit gaâd et de la chambre du baron).</summary>
+        public static void PlafondCaissonsLosanges(Transform parent, Vector3 center, float sx, float sz, float cellSize = 0.85f)
+        {
+            var g = BuildKit.Group("Plafond_Caissons_Losanges", parent, center);
+            BuildKit.Box("Fond", g, new Vector3(0f, 0.15f, 0f), new Vector3(sx + 0.4f, 0.15f, sz + 0.4f), Pal.PlafondChambre, 0f, false);
+
+            int nx = Mathf.Max(2, Mathf.RoundToInt(sx / cellSize));
+            int nz = Mathf.Max(2, Mathf.RoundToInt(sz / cellSize));
+            float dx = sx / nx, dz = sz / nz;
+
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    var p = new Vector3(-sx * 0.5f + (i + 0.5f) * dx, 0.05f, -sz * 0.5f + (j + 0.5f) * dz);
+                    float r = Mathf.Min(dx, dz) * 0.36f;
+                    // Losange central tourné de 45°
+                    BuildKit.BoxE("Losange_Cadre", g, p, new Vector3(r * 1.35f, 0.04f, r * 1.35f), Pal.BoisDore, new Vector3(0f, 45f, 0f), false);
+                    BuildKit.BoxE("Losange_Interieur", g, p + Vector3.up * 0.02f, new Vector3(r * 1.05f, 0.03f, r * 1.05f), Pal.BoisSombre, new Vector3(0f, 45f, 0f), false);
+                    BuildKit.Cyl("Medaillon", g, p + Vector3.up * 0.04f, r * 0.32f, 0.03f, Pal.BoisDore);
+                    BuildKit.Sph("Pommeau", g, p + Vector3.down * 0.02f, Vector3.one * 0.08f, Pal.BoisDore);
+                }
+
+            // Frise périphérique sculptée
+            float hf = 0.25f;
+            BuildKit.Box("Frise_N", g, new Vector3(0f, -hf * 0.5f, sz * 0.5f), new Vector3(sx, hf, 0.08f), Pal.FriseDoree(sx, hf), 0f, false);
+            BuildKit.Box("Frise_S", g, new Vector3(0f, -hf * 0.5f, -sz * 0.5f), new Vector3(sx, hf, 0.08f), Pal.FriseDoree(sx, hf), 0f, false);
+            BuildKit.Box("Frise_E", g, new Vector3(sx * 0.5f, -hf * 0.5f, 0f), new Vector3(0.08f, hf, sz), Pal.FriseDoree(sz, hf), 0f, false);
+            BuildKit.Box("Frise_O", g, new Vector3(-sx * 0.5f, -hf * 0.5f, 0f), new Vector3(0.08f, hf, sz), Pal.FriseDoree(sz, hf), 0f, false);
+        }
+
         /// <summary>Frise de stuc ciselé posée contre un mur (center = milieu de la frise, longueur selon X local).</summary>
         public static void FriseStuc(Transform parent, Vector3 center, float length, float height, float yaw)
         {
@@ -270,21 +325,53 @@ namespace Ennejma.EditorTools
             BuildKit.Box("Appui", g, new Vector3(0f, -0.03f, -0.07f), new Vector3(w + 0.14f, 0.06f, 0.06f), Pal.Stuc, 0f, false);
         }
 
-        /// <summary>Fenêtre vue de l'intérieur : voilage lumineux, croisillons, volets de bois ouverts. pos = bas-centre sur le mur.</summary>
+        /// <summary>Fenêtre vue de l'intérieur : vitrage lumineux doux sur le jardin, croisillons menuisés, voilages plissés translucides et volets sculptés. pos = bas-centre sur le mur.</summary>
         public static void FenetreInterieure(Transform parent, Vector3 pos, float yaw, float w, float h)
         {
             var g = BuildKit.Group("Fenetre", parent, pos, new Vector3(0f, yaw, 0f));
-            BuildKit.Box("Jour", g, new Vector3(0f, h * 0.5f, -0.02f), new Vector3(w, h, 0.02f), Pal.VitreJour, 0f, false);
-            for (int i = 1; i < 3; i++)
-                BuildKit.Box("Montant", g, new Vector3(-w * 0.5f + i * w / 3f, h * 0.5f, -0.04f), new Vector3(0.04f, h, 0.03f), Pal.PeintureCreme, 0f, false);
+
+            // Fond vitré lumineux doux (jardin + ciel, Quad -Z pour conserver le ciel en haut)
+            BuildKit.Prim(PrimitiveType.Quad, "Jour", g, new Vector3(0f, h * 0.5f, -0.018f), new Vector3(w, h, 1f), Pal.VitreJour, Vector3.zero, false);
+
+            // Châssis & petits-bois menuisés crème devant le vitrage
+            BuildKit.Box("Dormant_H", g, new Vector3(0f, h - 0.03f, -0.042f), new Vector3(w, 0.06f, 0.04f), Pal.PeintureCreme, 0f, false);
+            BuildKit.Box("Dormant_B", g, new Vector3(0f, 0.03f, -0.042f), new Vector3(w, 0.06f, 0.04f), Pal.PeintureCreme, 0f, false);
+            BuildKit.Box("Dormant_G", g, new Vector3(-w * 0.5f + 0.03f, h * 0.5f, -0.042f), new Vector3(0.06f, h, 0.04f), Pal.PeintureCreme, 0f, false);
+            BuildKit.Box("Dormant_D", g, new Vector3(w * 0.5f - 0.03f, h * 0.5f, -0.042f), new Vector3(0.06f, h, 0.04f), Pal.PeintureCreme, 0f, false);
+            BuildKit.Box("Meneau_Central", g, new Vector3(0f, h * 0.5f, -0.046f), new Vector3(0.065f, h - 0.06f, 0.045f), Pal.PeintureCreme, 0f, false);
+            for (int side = -1; side <= 1; side += 2)
+                BuildKit.Box("Montant", g, new Vector3(side * w * 0.25f, h * 0.5f, -0.042f), new Vector3(0.032f, h - 0.06f, 0.035f), Pal.PeintureCreme, 0f, false);
             for (int j = 1; j < 4; j++)
-                BuildKit.Box("Traverse", g, new Vector3(0f, j * h / 4f, -0.04f), new Vector3(w, 0.04f, 0.03f), Pal.PeintureCreme, 0f, false);
-            BuildKit.Box("Voilage", g, new Vector3(0f, h * 0.55f, -0.07f), new Vector3(w * 0.96f, h * 0.9f, 0.01f), Pal.Voilage, 0f, false);
-            float sx = w * 0.5f + w * 0.25f + 0.08f;
-            BuildKit.Box("Volet_G", g, new Vector3(-sx, h * 0.5f, -0.06f), new Vector3(w * 0.5f, h, 0.05f), Pal.BoisSculpte, 0f, false);
-            BuildKit.Box("Volet_D", g, new Vector3(sx, h * 0.5f, -0.06f), new Vector3(w * 0.5f, h, 0.05f), Pal.BoisSculpte, 0f, false);
-            BuildKit.Box("Encadrement_H", g, new Vector3(0f, h + 0.06f, -0.04f), new Vector3(w + 0.2f, 0.12f, 0.08f), Pal.Stuc, 0f, false);
-            BuildKit.Box("Appui", g, new Vector3(0f, -0.05f, -0.1f), new Vector3(w + 0.25f, 0.1f, 0.2f), Pal.Marbre, 0f, false);
+                BuildKit.Box("Traverse", g, new Vector3(0f, j * h / 4f, -0.044f), new Vector3(w - 0.06f, 0.032f, 0.036f), Pal.PeintureCreme, 0f, false);
+
+            // Voilages plissés translucides + tringle en laiton (laissent passer les croisillons et la lumière douce)
+            const int pleats = 10;
+            float pw = (w - 0.06f) / pleats;
+            for (int p = 0; p < pleats; p++)
+            {
+                float px = -(w - 0.06f) * 0.5f + (p + 0.5f) * pw;
+                float pz = -0.072f + (p % 2 == 0 ? 0.009f : -0.009f);
+                BuildKit.Box("Voilage_Pli", g, new Vector3(px, h * 0.50f, pz), new Vector3(pw * 1.15f, h - 0.06f, 0.008f),
+                             Pal.Voilage, p % 2 == 0 ? 12f : -12f, false);
+            }
+            BuildKit.Cyl("Tringle", g, new Vector3(0f, h + 0.01f, -0.088f), 0.014f, w + 0.22f, Pal.Laiton, new Vector3(0f, 0f, 90f));
+
+            // Volets ouverts en bois sculpté avec cadre mouluré
+            float vw = w * 0.44f;
+            float sx = w * 0.5f + vw * 0.5f + 0.07f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float vx = side * sx;
+                BuildKit.Box(side < 0 ? "Volet_G" : "Volet_D", g, new Vector3(vx, h * 0.5f, -0.045f), new Vector3(vw, h, 0.045f), Pal.BoisSombre, 0f, false);
+                BuildKit.Box("Volet_Panneau_H", g, new Vector3(vx, h * 0.72f, -0.070f), new Vector3(vw * 0.72f, h * 0.36f, 0.015f), Pal.BoisSculpte, 0f, false);
+                BuildKit.Box("Volet_Panneau_B", g, new Vector3(vx, h * 0.28f, -0.070f), new Vector3(vw * 0.72f, h * 0.36f, 0.015f), Pal.BoisSculpte, 0f, false);
+            }
+
+            // Encadrement de stuc et tablette d'appui en marbre
+            BuildKit.Box("Encadrement_G", g, new Vector3(-w * 0.5f - 0.045f, h * 0.5f, -0.03f), new Vector3(0.09f, h + 0.04f, 0.06f), Pal.Stuc, 0f, false);
+            BuildKit.Box("Encadrement_D", g, new Vector3(w * 0.5f + 0.045f, h * 0.5f, -0.03f), new Vector3(0.09f, h + 0.04f, 0.06f), Pal.Stuc, 0f, false);
+            BuildKit.Box("Encadrement_H", g, new Vector3(0f, h + 0.06f, -0.04f), new Vector3(w + 0.22f, 0.12f, 0.08f), Pal.Stuc, 0f, false);
+            BuildKit.Box("Appui", g, new Vector3(0f, -0.035f, -0.09f), new Vector3(w + 0.26f, 0.07f, 0.18f), Pal.PeintureCreme, 0f, false);
         }
 
         public static void ColonneMarbre(Transform parent, Vector3 pos, float height, float radius, Material shaft)
@@ -348,6 +435,58 @@ namespace Ennejma.EditorTools
             BuildKit.Cyl("Bougie", g, new Vector3(0f, height + 0.38f, 0f), 0.02f, 0.12f, Pal.PeintureCreme);
         }
 
+
+        /// <summary>
+        /// Petite table basse traditionnelle (guéridon de salon) : pied en étoile à huit branches,
+        /// fût tourné en bois brun à collerettes dorées, plateau rond de 58 cm bordé d'un filet de
+        /// laiton, d'une corbeille de nacre, d'un champ de bois sombre et d'un décor central de nacre
+        /// (médaillon + huit pointes) et de perles de laiton. Hauteur 46 cm, proportionnée aux
+        /// divans bas du palais. pos = centre au sol.
+        /// </summary>
+        public static void TableBasseIncrustee(Transform parent, Vector3 pos, float yaw = 0f)
+        {
+            var g = BuildKit.Group("Table_Basse_Incrustee", parent, pos, new Vector3(0f, yaw, 0f));
+
+            // Pied : un plateau incliné à 45° (les huit pointes de l'étoile) sous un plateau carré
+            // plus haut de 1 cm, puis une collerette dorée qui reçoit le fût.
+            BuildKit.BoxE("Pied_Etoile", g, new Vector3(0f, 0.015f, 0f), new Vector3(0.34f, 0.03f, 0.34f), Pal.BoisSombre, new Vector3(0f, 45f, 0f), false);
+            BuildKit.Box("Pied_Plaque", g, new Vector3(0f, 0.020f, 0f), new Vector3(0.26f, 0.04f, 0.26f), Pal.BoisSombre, 0f, false);
+            BuildKit.Cyl("Pied_Collerette", g, new Vector3(0f, 0.048f, 0f), 0.115f, 0.016f, Pal.BoisDore);
+
+            // Fût tourné : culot, bague basse, fût, ventre, col, bague haute, chapiteau.
+            BuildKit.Cyl("Fut_Culot", g, new Vector3(0f, 0.078f, 0f), 0.070f, 0.044f, Pal.BoisTourne);
+            BuildKit.Cyl("Fut_Bague_B", g, new Vector3(0f, 0.106f, 0f), 0.048f, 0.012f, Pal.BoisDore);
+            BuildKit.Cyl("Fut_Fut", g, new Vector3(0f, 0.194f, 0f), 0.040f, 0.164f, Pal.BoisTourne);
+            BuildKit.Cyl("Fut_Ventre", g, new Vector3(0f, 0.290f, 0f), 0.053f, 0.028f, Pal.BoisTourne);
+            BuildKit.Cyl("Fut_Col", g, new Vector3(0f, 0.332f, 0f), 0.029f, 0.056f, Pal.BoisTourne);
+            BuildKit.Cyl("Fut_Bague_H", g, new Vector3(0f, 0.371f, 0f), 0.050f, 0.022f, Pal.BoisDore);
+            BuildKit.Cyl("Fut_Chapiteau", g, new Vector3(0f, 0.398f, 0f), 0.074f, 0.032f, Pal.BoisTourne);
+
+            // Plateau : corbeille dorée en saillie, tasse de bois sombre, corbeille de nacre,
+            // champ de bois sombre, médaillon central de nacre et bouton de laiton.
+            BuildKit.Cyl("Plateau_Corbeille", g, new Vector3(0f, 0.431f, 0f), 0.288f, 0.010f, Pal.BoisDore);
+            BuildKit.Cyl("Plateau_Tasse", g, new Vector3(0f, 0.429f, 0f), 0.280f, 0.030f, Pal.BoisSombre, Vector3.zero, true);
+            BuildKit.Cyl("Plateau_Nacre", g, new Vector3(0f, 0.446f, 0f), 0.276f, 0.004f, Pal.Nacre);
+            BuildKit.Cyl("Plateau_Champ", g, new Vector3(0f, 0.450f, 0f), 0.244f, 0.004f, Pal.BoisSombre);
+            BuildKit.Cyl("Plateau_Medaillon", g, new Vector3(0f, 0.454f, 0f), 0.082f, 0.004f, Pal.Nacre);
+            BuildKit.Cyl("Plateau_Bouton", g, new Vector3(0f, 0.4575f, 0f), 0.020f, 0.003f, Pal.Laiton);
+
+            // Huit pointes de nacre autour du médaillon (losanges à 45°) et seize perles de
+            // laiton sur le champ sombre : l'étoile à huit branches classique du mobilier tunisien.
+            for (int k = 0; k < 8; k++)
+            {
+                float a = k * Mathf.PI * 0.25f;
+                var p = new Vector3(Mathf.Cos(a) * 0.150f, 0.454f, Mathf.Sin(a) * 0.150f);
+                BuildKit.BoxE("Incrustation_Pointe", g, p, new Vector3(0.062f, 0.004f, 0.062f), Pal.Nacre, new Vector3(0f, 45f, 0f), false);
+            }
+            for (int k = 0; k < 16; k++)
+            {
+                float a = (k + 0.5f) * Mathf.PI / 8f;
+                BuildKit.Sph("Perle_Laiton", g, new Vector3(Mathf.Cos(a) * 0.196f, 0.4565f, Mathf.Sin(a) * 0.196f), Vector3.one * 0.013f, Pal.Laiton);
+            }
+
+            BuildKit.InvisibleWall("Collider_Table", g, new Vector3(0f, 0.23f, 0f), new Vector3(0.58f, 0.46f, 0.58f));
+        }
         static void HexPrism(Transform g, string name, Vector3 center, float apothem, float height, Material m, bool collider)
         {
             float side = 2f * apothem / Mathf.Sqrt(3f);
@@ -398,6 +537,46 @@ namespace Ennejma.EditorTools
             BuildKit.Cyl("Jeton_A", g, new Vector3(0.05f, 0.768f, 0.05f), 0.035f, 0.005f, Pal.Cordon);
             BuildKit.Cyl("Jeton_B", g, new Vector3(-0.1f, 0.768f, -0.05f), 0.035f, 0.005f, Pal.Cordon);
             BuildKit.InvisibleWall("Collider", g, new Vector3(0f, 0.38f, 0f), new Vector3(0.86f, 0.76f, 0.86f));
+        }
+
+        /// <summary>Grande table de salle à manger du palais avec vases et chaises (visible frame 100).
+        /// deuxRangees = false : une seule rangée de chaises côté +Z local, dossiers vers la salle
+        /// (table adossée à un mur, frames 100 et 502).</summary>
+        public static void TableSalleAManger(Transform parent, Vector3 pos, float yaw, float length = 3.6f, float width = 1.0f, bool deuxRangees = true)
+        {
+            var g = BuildKit.Group("Table_Salle_A_Manger", parent, pos, new Vector3(0f, yaw, 0f));
+            // Plateau de marbre blanc
+            BuildKit.Box("Plateau", g, new Vector3(0f, 0.76f, 0f), new Vector3(length, 0.05f, width), Pal.Marbre, 0f, true);
+            BuildKit.Box("Bandeau", g, new Vector3(0f, 0.72f, 0f), new Vector3(length - 0.06f, 0.06f, width - 0.06f), Pal.BoisSombre, 0f, false);
+            // Pieds de table sculptés
+            for (int sx = -1; sx <= 1; sx += 2)
+                for (int sz = -1; sz <= 1; sz += 2)
+                    BuildKit.Box("Pied", g, new Vector3(sx * (length * 0.5f - 0.2f), 0.35f, sz * (width * 0.5f - 0.15f)), new Vector3(0.12f, 0.7f, 0.12f), Pal.BoisSombre);
+            // Vases d'apparat en faïence bleue et blanche
+            BuildKit.Cyl("Vase_Centre", g, new Vector3(0f, 0.95f, 0f), 0.12f, 0.35f, Pal.BleuSBS);
+            BuildKit.Sph("Vase_Centre_Col", g, new Vector3(0f, 1.15f, 0f), Vector3.one * 0.14f, Pal.Marbre);
+            BuildKit.Cyl("Vase_G", g, new Vector3(-length * 0.32f, 0.93f, 0f), 0.10f, 0.30f, Pal.BleuSBS);
+            BuildKit.Cyl("Vase_D", g, new Vector3(length * 0.32f, 0.93f, 0f), 0.10f, 0.30f, Pal.BleuSBS);
+
+            // Chaises face à la table (l'assise est tournée vers -Z local)
+            if (!deuxRangees)
+            {
+                int n = Mathf.Max(2, Mathf.RoundToInt((length - 0.4f) / 0.65f));
+                float pas = (length - 0.4f) / n;
+                for (int i = 0; i < n; i++)
+                    ChaiseLyre(g, new Vector3(-length * 0.5f + 0.2f + (i + 0.5f) * pas, 0f, width * 0.5f + 0.36f), 0f);
+                return;
+            }
+            int chairsPerSide = Mathf.Max(2, Mathf.RoundToInt((length - 0.6f) / 0.75f));
+            float step = (length - 0.6f) / chairsPerSide;
+            for (int i = 0; i < chairsPerSide; i++)
+            {
+                float x = -length * 0.5f + 0.3f + (i + 0.5f) * step;
+                ChaiseLyre(g, new Vector3(x, 0f, -width * 0.5f - 0.38f), 180f);
+                ChaiseLyre(g, new Vector3(x, 0f, width * 0.5f + 0.38f), 0f);
+            }
+            ChaiseLyre(g, new Vector3(-length * 0.5f - 0.38f, 0f, 0f), -90f);
+            ChaiseLyre(g, new Vector3(length * 0.5f + 0.38f, 0f, 0f), 90f);
         }
 
         /// <summary>Chaise cannée à dossier en lyre (assise tournée vers -Z local).</summary>

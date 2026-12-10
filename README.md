@@ -82,31 +82,50 @@ Des **panneaux d'information** s'affichent à chaque étape de la visite (`InfoZ
 
 Menu **Ennejma → Phase 1 → Scène 2 - Hall d'entrée** (ou en ligne de commande, Unity fermé) :
 ```
-"C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod Ennejma.EditorTools.Scene02_HallBuilder.Build -logFile build.log
+"D:\UnityEditor\6000.6.0f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod Ennejma.EditorTools.Scene02_HallBuilder.Build -logFile build.log
 ```
 
 ```
-                 BAS-CÔTÉ NORD : escalier ▲ (étage), divan rouge, niche de marbre noir
+                 BAS-CÔTÉ NORD : escalier ▲ (étage), divan rouge, niche de marbre noir, cordons
         ┌──── arcades sur colonnes jumelées de marbre rose ─────────────────────┐
  BIT    │ porte     GRANDE NEF (2 niveaux)          vasque ◄ rigole ◄  DESCENTE ◄ VESTIBULE ◄ PORTE (scène 1)
  GAÂD ◄─┤ rosaces   damier rose et blanc, galerie haute, plafond doré  8 marches
         └──── arcades sur colonnes jumelées de marbre rose ─────────────────────┘
-                 BAS-CÔTÉ SUD : escalier ▲ (étage), divans rouges
+                 BAS-CÔTÉ SUD : salle à manger d'apparat (table, chaises, vases), escalier ▲ (étage)
 ```
 
 1. **Vestibule** : porte cloutée vert-de-gris, arc blanc, lanterne de verre suspendue.
 2. **Descente** : 8 marches de marbre rose vers la nef en contrebas.
-3. **Grande nef** : sol en damier rose et blanc, rigole d'eau et **vasque** à veilleuse, arcs outrepassés sur
-   **colonnes jumelées** de marbre rose, murs de **stuc ciselé**, **galerie haute** à balustrades de bois tourné,
-   **plafond de bois doré**, lanterne de bronze.
-4. **Bas-côtés** : lambris d'**onyx rouge**, divans, niche de marbre noir, lampes de bronze, et les **deux escaliers**
-   de marbre rose vers l'étage (scène 3, à venir).
+3. **Grande nef** : sol en damier rose et blanc, rigole d'eau et **vasque** au centre,
+   arcs outrepassés sur **colonnes jumelées** de marbre rose, murs de **stuc ciselé**, **galerie haute** à balustrades
+   de bois tourné, **plafond de bois doré**, grande lanterne de bronze.
+4. **Bas-côtés** : lambris d'**onyx rouge**, salle à manger de réception (table d'apparat, chaises cannées, vases en faïence bleue),
+   niche de marbre noir, divans rouges, cordons de velours rouge et les **deux escaliers** de marbre rose vers l'étage.
 5. **Au fond** : la porte du **bit gaâd** entre deux rosaces de stuc ; au-dessus, la galerie de **moucharabiehs** rouges.
-   Dans le bit gaâd : divans, plateau de cuivre, lambris de marbre, fenêtre et vitrail en arc.
+   Dans le bit gaâd : divans, plateau de cuivre ciselé, plafond à caissons losanges dorés, lambris de marbre, vitrail qamariya.
 
-Les textures de stuc, d'onyx, de marbre noir, du plafond doré et des moucharabiehs sont recadrées depuis des photos
-du palais (`Tools/make_photo_textures.py`). Captures de contrôle : menu **Ennejma → Outils → Captures - Scène 2**
-(images dans `Screenshots/`).
+---
+
+## Scène 3 « Étage et Chambres »
+
+Menu **Ennejma → Phase 1 → Scène 3 - Étage et Chambres** (ou en ligne de commande, Unity fermé) :
+```
+"D:\UnityEditor\6000.6.0f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod Ennejma.EditorTools.Scene03_EtageBuilder.Build -logFile build_scene03.log
+```
+
+1. **Palier d'arrivée** : sortie des escaliers d'honneur de marbre rose, balustrades et lanterne murale en fer forgé.
+2. **Grande Galerie Haute** : coursive en U surplombant la nef centrale du rez-de-chaussée avec vue plongeante sur
+   le sol en damier, la vasque et les colonnes jumelées. Balustrades de bois tourné, colonnettes de marbre blanc
+   soutenant les arcs en stuc, et vue rapprochée sur le grand plafond doré.
+3. **Loge des Moucharabiehs** (fond ouest) : intérieur de la loge à moucharabiehs en cèdre rouge (5 baies cintrées)
+   permettant de regarder discrètement le salon Bit Gaâd en contrebas à travers les treillis ajourés.
+4. **Atelier de peinture du Baron Rodolphe d'Erlanger** : chevalets avec toiles originales (paysages de Sidi Bou Saïd,
+   golfe de Tunis), table de travail d'artiste avec palette et pinceaux, grande table-vitrine centrale exposant
+   les partitions musicales et manuscrits, fauteuil de repos et toiles murales.
+5. **Grande Chambre du Baron** : suite privée avec lit d'alcôve traditionnel en arc outrepassé, matelas rouge et coussins
+   de soie ocre/or, plafond à caissons dorés exceptionnel aux motifs d'étoiles islamiques, coffre de nacre, table de jeu
+   et fenêtre andalouse avec volets intérieurs ouverts et vitrail qamariya.
+6. **Couloir d'art** : console drapée de pourpre avec aiguière turquoise et miroir mural sculpté.
 
 ---
 
@@ -115,11 +134,11 @@ du palais (`Tools/make_photo_textures.py`). Captures de contrôle : menu **Ennej
 | # | Scène | Contenu | Phase |
 |---|---|---|---|
 | 1 | `01_Exterieur` | Porte jaune, allée, jardin, vue, esplanade, fontaine, façade | 1 ✅ |
-| 2 | `02_Hall_Entree` | Vestibule, grand hall au plafond très haut sculpté, salons arabesques (*bit gaâd*), départ de l'escalier | 1 + début de la chasse ✅ |
-| 3 | `03_Etage_Chambres` | Escalier de marbre, couloir, chambres à coucher (vue jardin / vue Sidi Bou Saïd) | 1 |
-| 4 | `04_Chambre_Baron` | Grande chambre du baron (aile est) | 1 |
-| 5 | `05_Salle_Peintures` | Ses peintures de Sidi Bou Saïd et de Tunis (aile ouest) | 1 |
-| 6 | `06_Salle_Fetes` | Couloir vers la salle des fêtes musicales | 1 |
+| 2 | `02_Hall_Entree` | Vestibule, grand hall au plafond très haut sculpté, salons arabesques (*bit gaâd*), salle à manger, cordons, départ de l'escalier | 1 ✅ |
+| 3 | `03_Etage_Chambres` | Escalier de marbre, galerie haute surplombant la nef, loge des moucharabiehs, atelier de peinture du baron, chambre à coucher d'alcôve | 1 ✅ |
+| 4 | `04_Chambre_Baron` | Suite privée et détails d'archives (intégré à la scène 3 / extension) | 1 |
+| 5 | `05_Salle_Peintures` | Collection d'œuvres picturales et de musique | 1 |
+| 6 | `06_Salle_Fetes` | Grande cour couverte / patio des concerts | 1 |
 | 7 | Système de chasse | Indices, inventaire, inspection d'objets, clé, porte verrouillée | 2 |
 | 8 | `07_Couloir_Secret` + `08_Musee_Instruments` | Découverte du musée : instruments, livres, documents anciens | 2 |
 
