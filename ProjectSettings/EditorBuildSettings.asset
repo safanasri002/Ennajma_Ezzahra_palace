@@ -11,4 +11,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/02_Hall_Entree.unity
     guid: b75a1fd1e7032da4b97373350e874ab7
+  - enabled: 1
+    path: Assets/Scenes/08_Musee_Instruments.unity
+    guid: c0fc3b50d7c6dba4bae6946f29eb7807
   m_configObjects: {}
