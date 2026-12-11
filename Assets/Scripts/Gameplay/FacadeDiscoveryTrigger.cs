@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,12 +22,23 @@ namespace Ennejma
         [Header("Audio de la façade")]
         public float maxAmbientVolume = 0.22f;
 
+        [Header("Voice-over — Une demeure née d'un rêve")]
+        [Tooltip("Narration masculine en derja tunisienne (chargée depuis Resources/Audio/Narration_Facade_Ennejma_Derja si vide).")]
+        public AudioClip facadeNarrationClip;
+        [Range(0.20f, 0.30f)] public float ambientSoloVolume   = 0.24f;
+        [Range(0.04f, 0.08f)] public float ambientDuckedVolume = 0.06f;
+        [Range(0.85f, 1.00f)] public float narrationVolume     = 0.95f;
+        public float narrationDelayOnOpen = 0.35f;
+
+        const string NarrationPlayedKey = "decouverte_01_facade_narration_played";
+
         [Header("Fiche associée")]
         public CulturalEntryData notebookEntry;
 
         Transform playerTransform;
         float     promptAlpha;
         float     atmosphereFactor;
+        bool      isReadingFacade;
 
         AudioSource facadeAudio;
 
@@ -152,15 +164,67 @@ namespace Ennejma
         public void Interact(PlayerInteractor interactor)
         {
             if (FloatingDocumentPresenter.IsOpen || FacadeDiscoverySheetUI.IsOpen) return;
+            isReadingFacade = true;
             GameState.Ensure().cluesFound.Add("decouverte_01_facade");
             FloatingDocumentPresenter.Ensure().Open(documentSet, () =>
             {
+                isReadingFacade = false;
                 GameState.Ensure().cluesFound.Add("decouverte_01_facade");
             });
+
+            if (GameState.Ensure().cluesFound.Add(NarrationPlayedKey))
+            {
+                var audioService = TunisianAudioService.Ensure();
+                if (!audioService.IsNarrationPlaying)
+                    audioService.StartCoroutine(PlayFacadeNarrationDelayed(audioService));
+            }
+        }
+
+        IEnumerator PlayFacadeNarrationDelayed(TunisianAudioService audioService)
+        {
+            if (narrationDelayOnOpen > 0f)
+                yield return new WaitForSeconds(narrationDelayOnOpen);
+
+            AudioClip clip = facadeNarrationClip != null
+                ? facadeNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Facade_Ennejma_Derja");
+
+            if (clip != null)
+            {
+                audioService.PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
+        }
+
+        void ReplayFacadeNarration()
+        {
+            AudioClip clip = facadeNarrationClip != null
+                ? facadeNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Facade_Ennejma_Derja");
+
+            if (clip != null)
+            {
+                TunisianAudioService.Ensure().PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
         }
 
         void OnGUI()
         {
+            if (isReadingFacade && FloatingDocumentPresenter.IsOpen)
+            {
+                EnsureStyles();
+                if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R)
+                {
+                    ReplayFacadeNarration();
+                    Event.current.Use();
+                }
+
+                float rw = 340f;
+                float rx = (Screen.width - rw) * 0.5f;
+                GUI.Label(new Rect(rx, Screen.height - 46f, rw, 28f),
+                    "<color=#E8C76A>[R]</color> <color=#F7F0E2>Réécouter la narration</color>", inviteStyle);
+                return;
+            }
+
             if (promptAlpha <= 0.01f || FloatingDocumentPresenter.IsOpen || FacadeDiscoverySheetUI.IsOpen) return;
 
             EnsureStyles();

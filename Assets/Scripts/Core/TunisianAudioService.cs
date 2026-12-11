@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Ennejma
@@ -13,10 +14,21 @@ namespace Ennejma
 
         AudioSource sfxSource;
         AudioSource musicSource;
+        AudioSource narrationSource;
 
         [Header("Musique de Fond")]
         public AudioClip customBackgroundMusic;
-        public float defaultMusicVolume = 0.28f;
+        public float defaultMusicVolume = 0.24f;
+
+        [Header("Mixage Voix & Ambiance")]
+        [Range(0.20f, 0.30f)] public float ambientSoloVolume = 0.24f;
+        [Range(0.04f, 0.08f)] public float ambientDuckedVolume = 0.06f;
+        [Range(0.85f, 1.00f)] public float narrationVolume = 0.95f;
+        public float musicFadeInDuration = 2.0f;
+        public float duckTransitionSpeed = 2.2f;
+
+        Coroutine musicMixCoroutine;
+        float currentTargetMusicVol;
 
         static AudioClip proceduralOudChime;
         static AudioClip proceduralUnlockChime;
@@ -39,6 +51,12 @@ namespace Ennejma
             musicSource.loop = true;
             musicSource.spatialBlend = 0f;
             musicSource.volume = defaultMusicVolume;
+
+            // Source dédiée pour la narration vocale
+            narrationSource = gameObject.AddComponent<AudioSource>();
+            narrationSource.playOnAwake = false;
+            narrationSource.loop = false;
+            narrationSource.spatialBlend = 0f;
         }
 
         void Start()
@@ -124,6 +142,95 @@ namespace Ennejma
             {
                 musicSource.volume = Mathf.Clamp01(volume);
             }
+        }
+
+        public void StartBackgroundMusicFadeIn(float soloVol = -1f)
+        {
+            float target = soloVol >= 0f ? soloVol : ambientSoloVolume;
+            currentTargetMusicVol = target;
+
+            if (musicSource == null) return;
+            if (!musicSource.isPlaying)
+            {
+                StartBackgroundMusic();
+                if (musicSource.isPlaying)
+                    musicSource.volume = 0f;
+            }
+
+            if (musicMixCoroutine != null) StopCoroutine(musicMixCoroutine);
+            musicMixCoroutine = StartCoroutine(FadeMusicRoutine(target, musicFadeInDuration));
+        }
+
+        public bool IsNarrationPlaying => narrationSource != null && narrationSource.isPlaying;
+        public float NarrationTime => (narrationSource != null && narrationSource.isPlaying) ? narrationSource.time : -1f;
+
+        public void StopNarration()
+        {
+            if (narrationSource != null && narrationSource.isPlaying)
+                narrationSource.Stop();
+        }
+
+        public void PlayNarrationWithDucking(AudioClip narrationClip, float soloVol = -1f, float duckVol = -1f, float voiceVol = -1f)
+        {
+            if (narrationClip == null || narrationSource == null) return;
+
+            narrationSource.Stop();
+
+            float targetSolo = soloVol >= 0f ? soloVol : ambientSoloVolume;
+            float targetDuck = duckVol >= 0f ? duckVol : ambientDuckedVolume;
+            float targetVoice = voiceVol >= 0f ? voiceVol : narrationVolume;
+
+            if (musicSource != null && !musicSource.isPlaying)
+            {
+                StartBackgroundMusic();
+                if (musicSource.isPlaying)
+                    musicSource.volume = 0f;
+            }
+
+            if (musicMixCoroutine != null) StopCoroutine(musicMixCoroutine);
+            musicMixCoroutine = StartCoroutine(NarrationAndDuckRoutine(narrationClip, targetSolo, targetDuck, targetVoice));
+        }
+
+        IEnumerator FadeMusicRoutine(float targetVol, float duration)
+        {
+            if (musicSource == null) yield break;
+            float startVol = musicSource.volume;
+            float elapsed = 0f;
+            float safeDur = Mathf.Max(0.1f, duration);
+
+            while (elapsed < safeDur)
+            {
+                elapsed += Time.deltaTime;
+                musicSource.volume = Mathf.Lerp(startVol, targetVol, Mathf.SmoothStep(0f, 1f, elapsed / safeDur));
+                yield return null;
+            }
+            musicSource.volume = targetVol;
+        }
+
+        IEnumerator NarrationAndDuckRoutine(AudioClip clip, float soloVol, float duckVol, float voiceVol)
+        {
+            narrationSource.clip = clip;
+            narrationSource.volume = Mathf.Clamp01(voiceVol);
+            narrationSource.Play();
+
+            while (narrationSource != null && narrationSource.isPlaying)
+            {
+                if (musicSource != null && musicSource.isPlaying)
+                {
+                    musicSource.volume = Mathf.MoveTowards(musicSource.volume, duckVol, Time.deltaTime * duckTransitionSpeed);
+                }
+                yield return null;
+            }
+
+            // Remontée progressive de la musique après la fin de la narration
+            while (musicSource != null && musicSource.isPlaying && Mathf.Abs(musicSource.volume - soloVol) > 0.002f)
+            {
+                musicSource.volume = Mathf.MoveTowards(musicSource.volume, soloVol, Time.deltaTime * (duckTransitionSpeed * 0.45f));
+                yield return null;
+            }
+
+            if (musicSource != null && musicSource.isPlaying)
+                musicSource.volume = soloVol;
         }
 
         // ========================================================= EFFETS SONORES (SFX)

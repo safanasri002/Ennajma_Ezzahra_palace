@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Ennejma
 {
@@ -25,6 +26,8 @@ namespace Ennejma
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoInitialize()
         {
+            if (SceneManager.GetActiveScene().name != "01_Exterieur") return;
+
             if (FindAnyObjectByType<PalaceExteriorGameplay>() == null)
             {
                 var go = new GameObject("PalaceExteriorGameplay");

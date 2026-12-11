@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,12 +23,23 @@ namespace Ennejma
         [Header("Audio maritime")]
         public float maxSeaVolume = 0.26f;
 
+        [Header("Voice-over — Là où le regard rencontre la mer")]
+        [Tooltip("Narration masculine en derja tunisienne (chargée depuis Resources/Audio/Narration_Panorama_Mer_Derja si vide).")]
+        public AudioClip seaNarrationClip;
+        [Range(0.20f, 0.30f)] public float ambientSoloVolume   = 0.22f;
+        [Range(0.04f, 0.08f)] public float ambientDuckedVolume = 0.05f;
+        [Range(0.85f, 1.00f)] public float narrationVolume     = 0.95f;
+        public float narrationDelayOnOpen = 0.35f;
+
+        const string NarrationPlayedKey = "decouverte_02_panorama_mer_narration_played";
+
         [Header("Fiche associée")]
         public CulturalEntryData notebookEntry;
 
         Transform playerTransform;
         float     promptAlpha;
         float     seaFactor;
+        bool      isReadingPanorama;
 
         AudioSource seaAudio;
 
@@ -146,15 +158,67 @@ namespace Ennejma
         public void Interact(PlayerInteractor interactor)
         {
             if (FloatingDocumentPresenter.IsOpen || SeaPanoramaSheetUI.IsOpen) return;
+            isReadingPanorama = true;
             GameState.Ensure().cluesFound.Add("decouverte_02_panorama_mer");
             FloatingDocumentPresenter.Ensure().Open(documentSet, () =>
             {
+                isReadingPanorama = false;
                 GameState.Ensure().cluesFound.Add("decouverte_02_panorama_mer");
             });
+
+            if (GameState.Ensure().cluesFound.Add(NarrationPlayedKey))
+            {
+                var audioService = TunisianAudioService.Ensure();
+                if (!audioService.IsNarrationPlaying)
+                    audioService.StartCoroutine(PlaySeaNarrationDelayed(audioService));
+            }
+        }
+
+        IEnumerator PlaySeaNarrationDelayed(TunisianAudioService audioService)
+        {
+            if (narrationDelayOnOpen > 0f)
+                yield return new WaitForSeconds(narrationDelayOnOpen);
+
+            AudioClip clip = seaNarrationClip != null
+                ? seaNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Panorama_Mer_Derja");
+
+            if (clip != null)
+            {
+                audioService.PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
+        }
+
+        void ReplaySeaNarration()
+        {
+            AudioClip clip = seaNarrationClip != null
+                ? seaNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Panorama_Mer_Derja");
+
+            if (clip != null)
+            {
+                TunisianAudioService.Ensure().PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
         }
 
         void OnGUI()
         {
+            if (isReadingPanorama && FloatingDocumentPresenter.IsOpen)
+            {
+                EnsureStyles();
+                if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R)
+                {
+                    ReplaySeaNarration();
+                    Event.current.Use();
+                }
+
+                float rw = 340f;
+                float rx = (Screen.width - rw) * 0.5f;
+                GUI.Label(new Rect(rx, Screen.height - 46f, rw, 28f),
+                    "<color=#E8C76A>[R]</color> <color=#F7F0E2>Réécouter la narration</color>", ornamentStyle);
+                return;
+            }
+
             if (promptAlpha <= 0.01f || FloatingDocumentPresenter.IsOpen || SeaPanoramaSheetUI.IsOpen || FacadeDiscoverySheetUI.IsOpen) return;
 
             EnsureStyles();

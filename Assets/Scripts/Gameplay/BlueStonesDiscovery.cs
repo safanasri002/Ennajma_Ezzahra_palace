@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,8 +19,19 @@ namespace Ennejma
         public float fadeSpeed     = 2.2f;
         public CulturalEntryData notebookEntry;
 
+        [Header("Voice-over — La mémoire des pierres bleues")]
+        [Tooltip("Narration masculine en derja tunisienne (chargée depuis Resources/Audio/Narration_Pierres_Bleues_Derja si vide).")]
+        public AudioClip blueStonesNarrationClip;
+        [Range(0.20f, 0.30f)] public float ambientSoloVolume   = 0.22f;
+        [Range(0.04f, 0.08f)] public float ambientDuckedVolume = 0.05f;
+        [Range(0.85f, 1.00f)] public float narrationVolume     = 0.95f;
+        public float narrationDelayOnOpen = 0.35f;
+
+        const string NarrationPlayedKey = "decouverte_04_pierres_bleues_narration_played";
+
         Transform playerTransform;
         float     promptAlpha;
+        bool      isReadingBlueStones;
 
         GUIStyle quoteStyle;
         GUIStyle decoStyle;
@@ -107,14 +119,76 @@ namespace Ennejma
         public void Interact(PlayerInteractor interactor)
         {
             if (FloatingDocumentPresenter.IsOpen) return;
+            isReadingBlueStones = true;
+            GameState.Ensure().cluesFound.Add(DiscoveryKey);
             FloatingDocumentPresenter.Ensure().Open(documentSet, () =>
             {
+                isReadingBlueStones = false;
                 GameState.Ensure().cluesFound.Add(DiscoveryKey);
             });
+
+            if (GameState.Ensure().cluesFound.Add(NarrationPlayedKey))
+            {
+                var audioService = TunisianAudioService.Ensure();
+                if (!audioService.IsNarrationPlaying)
+                    audioService.StartCoroutine(PlayBlueStonesNarrationDelayed(audioService));
+            }
+        }
+
+        IEnumerator PlayBlueStonesNarrationDelayed(TunisianAudioService audioService)
+        {
+            if (narrationDelayOnOpen > 0f)
+                yield return new WaitForSeconds(narrationDelayOnOpen);
+
+            AudioClip clip = blueStonesNarrationClip != null
+                ? blueStonesNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Pierres_Bleues_Derja");
+
+            if (clip != null)
+            {
+                audioService.PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
+        }
+
+        void ReplayBlueStonesNarration()
+        {
+            AudioClip clip = blueStonesNarrationClip != null
+                ? blueStonesNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Pierres_Bleues_Derja");
+
+            if (clip != null)
+            {
+                TunisianAudioService.Ensure().PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
         }
 
         void OnGUI()
         {
+            if (isReadingBlueStones && FloatingDocumentPresenter.IsOpen)
+            {
+                if (decoStyle == null)
+                {
+                    decoStyle = new GUIStyle(GUI.skin.label)
+                    {
+                        fontSize  = 15,
+                        richText  = true,
+                        alignment = TextAnchor.MiddleCenter
+                    };
+                }
+
+                if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R)
+                {
+                    ReplayBlueStonesNarration();
+                    Event.current.Use();
+                }
+
+                float rw = 340f;
+                float rx = (Screen.width - rw) * 0.5f;
+                GUI.Label(new Rect(rx, Screen.height - 46f, rw, 28f),
+                    "<color=#E8C76A>[R]</color> <color=#F7F0E2>Réécouter la narration</color>", decoStyle);
+                return;
+            }
+
             if (promptAlpha <= 0.01f || FloatingDocumentPresenter.IsOpen) return;
 
             if (quoteStyle == null)

@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Ennejma
@@ -16,9 +17,20 @@ namespace Ennejma
         public float triggerRadius = 4.6f;
         public float fadeSpeed     = 2.2f;
 
+        [Header("Voice-over — Les parfums du jardin")]
+        [Tooltip("Narration masculine en derja tunisienne (chargée depuis Resources/Audio/Narration_Parfums_Jardin_Derja si vide).")]
+        public AudioClip gardenNarrationClip;
+        [Range(0.20f, 0.30f)] public float ambientSoloVolume   = 0.22f;
+        [Range(0.04f, 0.08f)] public float ambientDuckedVolume = 0.05f;
+        [Range(0.85f, 1.00f)] public float narrationVolume     = 0.95f;
+        public float narrationDelayOnOpen = 0.35f;
+
+        const string NarrationPlayedKey = "decouverte_05_parfums_jardin_narration_played";
+
         private Transform              playerTransform;
         private DiscoveryDocumentSet   documentSet;
         private float                  promptAlpha;
+        private bool                   isReadingGarden;
         private GUIStyle               quoteStyle;
         private GUIStyle               decoStyle;
         private Light                  gardenWarmLight;
@@ -131,15 +143,76 @@ namespace Ennejma
         public void Interact(PlayerInteractor interactor)
         {
             if (FloatingDocumentPresenter.IsOpen || BaronMemoriesChallengeUI.IsOpen) return;
+            isReadingGarden = true;
             GameState.Ensure().cluesFound.Add(DiscoveryKey);
             FloatingDocumentPresenter.Ensure().Open(documentSet, () =>
             {
+                isReadingGarden = false;
                 GameState.Ensure().cluesFound.Add(DiscoveryKey);
             });
+
+            if (GameState.Ensure().cluesFound.Add(NarrationPlayedKey))
+            {
+                var audioService = TunisianAudioService.Ensure();
+                if (!audioService.IsNarrationPlaying)
+                    audioService.StartCoroutine(PlayGardenNarrationDelayed(audioService));
+            }
+        }
+
+        IEnumerator PlayGardenNarrationDelayed(TunisianAudioService audioService)
+        {
+            if (narrationDelayOnOpen > 0f)
+                yield return new WaitForSeconds(narrationDelayOnOpen);
+
+            AudioClip clip = gardenNarrationClip != null
+                ? gardenNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Parfums_Jardin_Derja");
+
+            if (clip != null)
+            {
+                audioService.PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
+        }
+
+        void ReplayGardenNarration()
+        {
+            AudioClip clip = gardenNarrationClip != null
+                ? gardenNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Parfums_Jardin_Derja");
+
+            if (clip != null)
+            {
+                TunisianAudioService.Ensure().PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
         }
 
         void OnGUI()
         {
+            if (isReadingGarden && FloatingDocumentPresenter.IsOpen)
+            {
+                if (decoStyle == null)
+                {
+                    decoStyle = new GUIStyle(GUI.skin.label)
+                    {
+                        fontSize  = 15,
+                        richText  = true,
+                        alignment = TextAnchor.MiddleCenter
+                    };
+                }
+
+                if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.R)
+                {
+                    ReplayGardenNarration();
+                    Event.current.Use();
+                }
+
+                float rw = 340f;
+                float rx = (Screen.width - rw) * 0.5f;
+                GUI.Label(new Rect(rx, Screen.height - 46f, rw, 28f),
+                    "<color=#E8C76A>[R]</color> <color=#F7F0E2>Réécouter la narration</color>", decoStyle);
+                return;
+            }
+
             if (promptAlpha <= 0.01f || FloatingDocumentPresenter.IsOpen || BaronMemoriesChallengeUI.IsOpen) return;
 
             if (quoteStyle == null)

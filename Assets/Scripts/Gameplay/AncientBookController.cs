@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -46,6 +47,16 @@ namespace Ennejma
 
         [Header("Quête")]
         public CulturalEntryData unlockNotebookEntry;
+
+        [Header("Narration & Ambiance")]
+        [Tooltip("Fichier vocal masculin en derja tunisienne (chargé depuis Resources/Audio/Narration_Intro_Ennejma_Derja si vide).")]
+        public AudioClip introNarrationClip;
+        [Range(0.20f, 0.30f)] public float ambientSoloVolume = 0.24f;
+        [Range(0.04f, 0.08f)] public float ambientDuckedVolume = 0.06f;
+        [Range(0.85f, 1.00f)] public float narrationVolume = 0.95f;
+        public float narrationDelayAfterOpen = 0.45f;
+
+        const string IntroNarrationPlayedKey = "intro_book_narration_played";
 
         enum BookState { Idle, Rising, Opening, FlippingPages, GoldenFX, Reading, Closing }
         BookState state = BookState.Idle;
@@ -329,6 +340,33 @@ namespace Ennejma
 
                 openedAtFrame = Time.frameCount;
                 state = BookState.Reading;
+                TriggerBookOpenedAudio();
+            }
+        }
+
+        void TriggerBookOpenedAudio()
+        {
+            var audioService = TunisianAudioService.Ensure();
+            audioService.StartBackgroundMusicFadeIn(ambientSoloVolume);
+
+            if (GameState.Ensure().cluesFound.Add(IntroNarrationPlayedKey))
+            {
+                audioService.StartCoroutine(PlayIntroNarrationDelayed(audioService));
+            }
+        }
+
+        IEnumerator PlayIntroNarrationDelayed(TunisianAudioService audioService)
+        {
+            if (narrationDelayAfterOpen > 0f)
+                yield return new WaitForSeconds(narrationDelayAfterOpen);
+
+            AudioClip clip = introNarrationClip != null
+                ? introNarrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Intro_Ennejma_Derja");
+
+            if (clip != null)
+            {
+                audioService.PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
             }
         }
 
