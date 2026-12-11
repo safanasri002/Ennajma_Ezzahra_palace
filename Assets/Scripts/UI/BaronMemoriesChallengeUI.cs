@@ -88,9 +88,13 @@ namespace Ennejma
             }
         };
 
+        public const int RequiredCorrectAnswers = 3;
+
         private bool isOpen;
         private bool challengeSolved;
         private int currentIndex;
+        private int correctCount;
+        private readonly bool[] questionSolved = new bool[5];
         private int wrongAttemptsOnCurrent;
         private string answerInput = "";
         private string feedbackMessage = "";
@@ -101,9 +105,21 @@ namespace Ennejma
         private CursorLockMode prevLockMode;
         private bool prevCursorVisible;
 
+        private float openAnim;
+        private float questionFade = 1f;
+        private float feedbackFlash;
+        private bool  focusInputNextFrame;
+
         private Texture2D backdropTex;
         private Texture2D cardTex;
+        private Texture2D questionBoxTex;
         private Texture2D goldLineTex;
+        private Texture2D blueLineTex;
+        private Texture2D sealDoneTex;
+        private Texture2D sealActiveTex;
+        private Texture2D sealPendingTex;
+        private Texture2D feedbackOkBgTex;
+        private Texture2D feedbackErrBgTex;
         private Texture2D inputBgTex;
         private Texture2D btnTex;
         private Texture2D btnHoverTex;
@@ -111,6 +127,7 @@ namespace Ennejma
         private GUIStyle titleStyle;
         private GUIStyle subtitleStyle;
         private GUIStyle progressStyle;
+        private GUIStyle sealLabelStyle;
         private GUIStyle questionStyle;
         private GUIStyle hintStyle;
         private GUIStyle feedbackStyle;
@@ -142,6 +159,10 @@ namespace Ennejma
             if (isOpen) return;
             onSolvedCallback = onSolved;
             isOpen = true;
+            openAnim = 0f;
+            questionFade = 1f;
+            feedbackFlash = 0f;
+            focusInputNextFrame = true;
             feedbackMessage = "";
             feedbackIsSuccess = false;
             answerInput = "";
@@ -151,6 +172,8 @@ namespace Ennejma
                 challengeSolved = true;
                 currentIndex = riddles.Length - 1;
             }
+
+            TunisianAudioService.PlayBookOpenSound();
 
             cachedPlayerController = FindObjectOfType<FirstPersonController>();
             if (cachedPlayerController != null)
@@ -174,6 +197,15 @@ namespace Ennejma
             Cursor.visible = prevCursorVisible;
         }
 
+        void Update()
+        {
+            if (!isOpen) return;
+            openAnim = Mathf.MoveTowards(openAnim, 1f, Time.deltaTime * 3.4f);
+            questionFade = Mathf.MoveTowards(questionFade, 1f, Time.deltaTime * 2.8f);
+            if (feedbackFlash > 0f)
+                feedbackFlash = Mathf.MoveTowards(feedbackFlash, 0f, Time.deltaTime * 1.4f);
+        }
+
         void OnGUI()
         {
             if (!isOpen) return;
@@ -195,104 +227,187 @@ namespace Ennejma
                 }
             }
 
-            // Fond assombri
+            float smoothOpen = Mathf.SmoothStep(0f, 1f, openAnim);
+            var oldGuiColor = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, smoothOpen);
+
+            // Fond assombri chaleureux
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), backdropTex);
 
-            float cardW = Mathf.Min(760f, Screen.width - 60f);
-            float cardH = Mathf.Min(540f, Screen.height - 60f);
+            float cardW = Mathf.Min(800f, Screen.width - 60f);
+            float cardH = Mathf.Min(600f, Screen.height - 50f);
             float x = (Screen.width - cardW) * 0.5f;
-            float y = (Screen.height - cardH) * 0.5f;
+            float y = (Screen.height - cardH) * 0.5f + (1f - smoothOpen) * 26f;
 
-            GUI.DrawTexture(new Rect(x - 3f, y - 3f, cardW + 6f, cardH + 6f), goldLineTex);
+            // Double encadrement doré et liseré andalou bleu de Sidi Bou Saïd
+            GUI.DrawTexture(new Rect(x - 4f, y - 4f, cardW + 8f, cardH + 8f), goldLineTex);
+            GUI.DrawTexture(new Rect(x - 1f, y - 1f, cardW + 2f, cardH + 2f), blueLineTex);
             GUI.DrawTexture(new Rect(x, y, cardW, cardH), cardTex);
 
-            float pad = 42f;
-            float innerW = cardW - pad * 2f;
-            float curY = y + 26f;
+            // Coins ornementaux dorés
+            DrawCornerOrnaments(x, y, cardW, cardH);
 
-            GUI.Label(new Rect(x + pad, curY, innerW, 24f),
-                "ENNEJMA EZZAHRA  ·  ÉPREUVE FINALE", progressStyle);
+            float pad = 44f;
+            float innerW = cardW - pad * 2f;
+            float curY = y + 24f;
+
+            GUI.Label(new Rect(x + pad, curY, innerW, 22f),
+                "ENNEJMA EZZAHRA  ·  MANUSCRIT DE L'ÉPREUVE FINALE", progressStyle);
             curY += 24f;
 
             GUI.Label(new Rect(x + pad, curY, innerW, 38f),
                 "Les cinq mémoires du Baron", titleStyle);
-            curY += 40f;
+            curY += 42f;
 
-            GUI.DrawTexture(new Rect(x + pad + 80f, curY, innerW - 160f, 2f), goldLineTex);
+            // 5 sceaux andalous de progression
+            DrawMemorySeals(x + pad, curY, innerW);
+            curY += 36f;
+
+            GUI.DrawTexture(new Rect(x + pad + 60f, curY, innerW - 120f, 2f), goldLineTex);
             curY += 16f;
 
             if (challengeSolved)
             {
-                GUI.Label(new Rect(x + pad, curY + 20f, innerW, 30f),
-                    "Énigmes résolues  ·  5 / 5", subtitleStyle);
+                GUI.Label(new Rect(x + pad, curY + 14f, innerW, 30f),
+                    $"✦  Mémoires validées  ·  {Mathf.Max(correctCount, RequiredCorrectAnswers)} / {riddles.Length}  ✦", subtitleStyle);
 
-                GUI.Label(new Rect(x + pad, curY + 70f, innerW, 120f),
-                    "Les cinq mémoires du Baron sont désormais réunies.\n\n" +
-                    "Le coffret scellé près des marches du palais vient de s'ouvrir : approchez-vous pour y recueillir la clé d'Ennejma Ezzahra.",
+                Rect solvedBox = new Rect(x + pad, curY + 56f, innerW, 148f);
+                GUI.DrawTexture(solvedBox, questionBoxTex);
+                GUI.DrawTexture(new Rect(solvedBox.x, solvedBox.y, 4f, solvedBox.height), goldLineTex);
+                GUI.Label(new Rect(solvedBox.x + 18f, solvedBox.y + 16f, solvedBox.width - 32f, solvedBox.height - 28f),
+                    "Vous avez suffisamment percé les secrets du Baron pour obtenir la clé.\n\n" +
+                    "Le coffret de cèdre scellé près des marches du palais vient de s'ouvrir dans une lueur dorée.\n" +
+                    "Approchez-vous du coffret et saisissez la clé pour déverrouiller les portes d'Ennejma Ezzahra.",
                     questionStyle);
 
-                if (GUI.Button(new Rect(x + cardW * 0.5f - 110f, y + cardH - 80f, 220f, 44f), "Refermer", btnStyle))
+                if (GUI.Button(new Rect(x + cardW * 0.5f - 120f, y + cardH - 76f, 240f, 44f), "Rejoindre le coffret", btnStyle))
                 {
                     Close();
                 }
+                GUI.color = oldGuiColor;
                 return;
             }
 
             var spec = riddles[currentIndex];
+            float qAlpha = Mathf.SmoothStep(0f, 1f, questionFade) * smoothOpen;
+            GUI.color = new Color(1f, 1f, 1f, qAlpha);
 
-            GUI.Label(new Rect(x + pad, curY, innerW, 24f),
-                $"Énigme  {currentIndex + 1} / {riddles.Length}   —   {spec.discoveryRef}", progressStyle);
-            curY += 28f;
+            GUI.Label(new Rect(x + pad, curY, innerW, 22f),
+                $"Bonnes réponses : {correctCount} / {riddles.Length} ({RequiredCorrectAnswers} requises)   —   Question {currentIndex + 1} / {riddles.Length}", progressStyle);
+            curY += 26f;
 
             GUI.Label(new Rect(x + pad, curY, innerW, 28f),
                 spec.title, subtitleStyle);
-            curY += 36f;
+            curY += 34f;
 
-            GUI.Label(new Rect(x + pad, curY, innerW, 95f),
+            // Cartouche parchemin pour la question avec liseré bleu andalou
+            Rect qBox = new Rect(x + pad, curY, innerW, 98f);
+            GUI.DrawTexture(new Rect(qBox.x - 1f, qBox.y - 1f, qBox.width + 2f, qBox.height + 2f), goldLineTex);
+            GUI.DrawTexture(qBox, questionBoxTex);
+            GUI.DrawTexture(new Rect(qBox.x, qBox.y, 4f, qBox.height), blueLineTex);
+            GUI.Label(new Rect(qBox.x + 16f, qBox.y + 12f, qBox.width - 28f, qBox.height - 20f),
                 spec.question, questionStyle);
-            curY += 102f;
+            curY += 108f;
 
             if (wrongAttemptsOnCurrent >= 2)
             {
-                GUI.Label(new Rect(x + pad, curY, innerW, 44f),
+                GUI.Label(new Rect(x + pad, curY, innerW, 42f),
                     spec.hint, hintStyle);
-                curY += 48f;
+                curY += 46f;
             }
             else
             {
-                curY += 20f;
+                curY += 14f;
             }
 
-            // Champ de saisie
+            GUI.color = oldGuiColor;
+            GUI.color = new Color(1f, 1f, 1f, smoothOpen);
+
+            // Champ de saisie mis en valeur
             GUI.SetNextControlName("BaronAnswerField");
-            Rect inputRect = new Rect(x + pad, curY, innerW - 165f, 42f);
-            GUI.DrawTexture(new Rect(inputRect.x - 1f, inputRect.y - 1f, inputRect.width + 2f, inputRect.height + 2f), goldLineTex);
+            Rect inputRect = new Rect(x + pad, curY, innerW - 170f, 44f);
+            GUI.DrawTexture(new Rect(inputRect.x - 2f, inputRect.y - 2f, inputRect.width + 4f, inputRect.height + 4f), goldLineTex);
             GUI.DrawTexture(inputRect, inputBgTex);
             answerInput = GUI.TextField(inputRect, answerInput, 80, inputStyle);
 
-            Rect submitRect = new Rect(x + pad + innerW - 150f, curY, 150f, 42f);
-            if (GUI.Button(submitRect, "Valider", btnStyle))
+            if (focusInputNextFrame && Event.current.type == EventType.Repaint)
+            {
+                GUI.FocusControl("BaronAnswerField");
+                focusInputNextFrame = false;
+            }
+
+            Rect submitRect = new Rect(x + pad + innerW - 154f, curY, 154f, 44f);
+            if (GUI.Button(submitRect, "Sceller la réponse", btnStyle))
             {
                 ValidateCurrentAnswer();
             }
-            curY += 54f;
+            curY += 56f;
 
             if (!string.IsNullOrEmpty(feedbackMessage))
             {
+                Rect fbRect = new Rect(x + pad, curY, innerW, 46f);
+                GUI.DrawTexture(fbRect, feedbackIsSuccess ? feedbackOkBgTex : feedbackErrBgTex);
                 feedbackStyle.normal.textColor = feedbackIsSuccess
-                    ? new Color(0.14f, 0.42f, 0.18f)
-                    : new Color(0.62f, 0.16f, 0.14f);
-                GUI.Label(new Rect(x + pad, curY, innerW, 52f), feedbackMessage, feedbackStyle);
+                    ? new Color(0.11f, 0.36f, 0.16f)
+                    : new Color(0.56f, 0.14f, 0.12f);
+                GUI.Label(new Rect(fbRect.x + 12f, fbRect.y + 6f, fbRect.width - 24f, fbRect.height - 10f),
+                    feedbackMessage, feedbackStyle);
             }
 
             // Pied de carte
-            GUI.Label(new Rect(x + pad, y + cardH - 58f, innerW - 130f, 34f),
-                "Appuyez sur Échap pour fermer et consulter vos découvertes ou votre carnet [J].",
+            GUI.Label(new Rect(x + pad, y + cardH - 54f, innerW - 295f, 34f),
+                "Entrée pour valider · Échap pour consulter vos découvertes [J].",
                 footerStyle);
 
-            if (GUI.Button(new Rect(x + cardW - pad - 115f, y + cardH - 58f, 115f, 34f), "Fermer", btnStyle))
+            if (GUI.Button(new Rect(x + cardW - pad - 280f, y + cardH - 54f, 150f, 34f), "Question suivante →", btnStyle))
+            {
+                wrongAttemptsOnCurrent = 0;
+                answerInput = "";
+                feedbackMessage = "";
+                focusInputNextFrame = true;
+                AdvanceToNextUnsolvedQuestion();
+            }
+
+            if (GUI.Button(new Rect(x + cardW - pad - 120f, y + cardH - 54f, 120f, 34f), "Fermer", btnStyle))
             {
                 Close();
+            }
+
+            GUI.color = oldGuiColor;
+        }
+
+        void DrawCornerOrnaments(float x, float y, float w, float h)
+        {
+            float s = 12f;
+            float m = 10f;
+            GUI.DrawTexture(new Rect(x + m, y + m, s, 2f), goldLineTex);
+            GUI.DrawTexture(new Rect(x + m, y + m, 2f, s), goldLineTex);
+            GUI.DrawTexture(new Rect(x + w - m - s, y + m, s, 2f), goldLineTex);
+            GUI.DrawTexture(new Rect(x + w - m - 2f, y + m, 2f, s), goldLineTex);
+            GUI.DrawTexture(new Rect(x + m, y + h - m - 2f, s, 2f), goldLineTex);
+            GUI.DrawTexture(new Rect(x + m, y + h - m - s, 2f, s), goldLineTex);
+            GUI.DrawTexture(new Rect(x + w - m - s, y + h - m - 2f, s, 2f), goldLineTex);
+            GUI.DrawTexture(new Rect(x + w - m - 2f, y + h - m - s, 2f, s), goldLineTex);
+        }
+
+        void DrawMemorySeals(float startX, float y, float width)
+        {
+            string[] numerals = { "I", "II", "III", "IV", "V" };
+            float sealSize = 28f;
+            float spacing = (width - numerals.Length * sealSize) / (numerals.Length + 1);
+
+            for (int i = 0; i < numerals.Length; i++)
+            {
+                float sx = startX + spacing * (i + 1) + i * sealSize;
+                bool done = questionSolved[i];
+                bool active = !challengeSolved && i == currentIndex;
+
+                Texture2D tex = done ? sealDoneTex : (active ? sealActiveTex : sealPendingTex);
+                GUI.DrawTexture(new Rect(sx, y, sealSize, sealSize), tex);
+                sealLabelStyle.normal.textColor = (done || active)
+                    ? new Color(0.98f, 0.95f, 0.86f)
+                    : new Color(0.45f, 0.36f, 0.25f);
+                GUI.Label(new Rect(sx, y, sealSize, sealSize), numerals[i], sealLabelStyle);
             }
         }
 
@@ -322,27 +437,56 @@ namespace Ennejma
                 wrongAttemptsOnCurrent = 0;
                 answerInput = "";
                 feedbackIsSuccess = true;
+                feedbackFlash = 1f;
+                focusInputNextFrame = true;
 
-                if (currentIndex + 1 < riddles.Length)
+                if (!questionSolved[currentIndex])
                 {
-                    currentIndex++;
-                    feedbackMessage = $"Juste ! Une mémoire du Baron s'éclaire ({currentIndex} / {riddles.Length}).";
+                    questionSolved[currentIndex] = true;
+                    correctCount++;
+                }
+
+                if (correctCount >= RequiredCorrectAnswers)
+                {
+                    if (!challengeSolved)
+                    {
+                        challengeSolved = true;
+                        TunisianAudioService.PlayItemDiscoverySound();
+                        feedbackMessage = $"Bravo ({correctCount} / {riddles.Length}) ! La clé d'Ennejma Ezzahra est révélée.";
+                        GameState.Ensure().unlockedPuzzles.Add("cinq_memoires_baron");
+                        onSolvedCallback?.Invoke();
+                    }
                 }
                 else
                 {
-                    challengeSolved = true;
-                    feedbackMessage = "Les cinq mémoires du Baron sont réunies !";
-                    GameState.Ensure().unlockedPuzzles.Add("cinq_memoires_baron");
-                    onSolvedCallback?.Invoke();
+                    AdvanceToNextUnsolvedQuestion();
+                    TunisianAudioService.PlayNotebookUnlockSound();
+                    feedbackMessage = $"Juste ! Bonnes réponses : {correctCount} / {riddles.Length} ({RequiredCorrectAnswers} requises).";
                 }
             }
             else
             {
                 wrongAttemptsOnCurrent++;
                 feedbackIsSuccess = false;
+                feedbackFlash = 1f;
+                focusInputNextFrame = true;
                 feedbackMessage = wrongAttemptsOnCurrent >= 2
-                    ? "Ce souvenir semble encore incomplet... Un indice vient d'apparaître ci-dessus."
-                    : "Ce souvenir semble encore incomplet... Relisez vos découvertes ou votre carnet avant de répondre à nouveau.";
+                    ? "Ce souvenir semble encore incomplet... Un indice vient d'apparaître ci-dessus (ou passez à la question suivante)."
+                    : "Ce souvenir semble encore incomplet... Réessayez ou passez à la question suivante.";
+            }
+        }
+
+        void AdvanceToNextUnsolvedQuestion()
+        {
+            for (int offset = 1; offset <= riddles.Length; offset++)
+            {
+                int candidate = (currentIndex + offset) % riddles.Length;
+                if (!questionSolved[candidate])
+                {
+                    currentIndex = candidate;
+                    questionFade = 0f;
+                    return;
+                }
             }
         }
 
@@ -389,15 +533,29 @@ namespace Ennejma
         {
             if (backdropTex != null) return;
 
-            backdropTex = MakeTex(new Color(0.05f, 0.04f, 0.03f, 0.72f));
-            cardTex     = MakeTex(new Color(0.96f, 0.92f, 0.82f, 0.98f));
-            goldLineTex = MakeTex(new Color(0.76f, 0.59f, 0.23f, 1f));
-            inputBgTex  = MakeTex(new Color(0.99f, 0.97f, 0.92f, 1f));
-            btnTex      = MakeTex(new Color(0.24f, 0.16f, 0.10f, 1f));
-            btnHoverTex = MakeTex(new Color(0.35f, 0.24f, 0.14f, 1f));
+            backdropTex     = MakeTex(new Color(0.05f, 0.04f, 0.03f, 0.76f));
+            cardTex         = CreateParchmentTexture();
+            questionBoxTex  = MakeTex(new Color(0.99f, 0.96f, 0.89f, 0.95f));
+            goldLineTex     = MakeTex(new Color(0.78f, 0.60f, 0.22f, 1f));
+            blueLineTex     = MakeTex(new Color(0.11f, 0.31f, 0.56f, 1f));
+            sealDoneTex     = MakeTex(new Color(0.76f, 0.57f, 0.19f, 1f));
+            sealActiveTex   = MakeTex(new Color(0.12f, 0.34f, 0.60f, 1f));
+            sealPendingTex  = MakeTex(new Color(0.86f, 0.80f, 0.68f, 1f));
+            feedbackOkBgTex = MakeTex(new Color(0.84f, 0.93f, 0.84f, 0.92f));
+            feedbackErrBgTex= MakeTex(new Color(0.95f, 0.85f, 0.83f, 0.92f));
+            inputBgTex      = MakeTex(new Color(0.99f, 0.98f, 0.94f, 1f));
+            btnTex          = MakeTex(new Color(0.22f, 0.14f, 0.09f, 1f));
+            btnHoverTex     = MakeTex(new Color(0.34f, 0.22f, 0.13f, 1f));
 
             Color ink = new Color(0.16f, 0.11f, 0.07f);
             Color muted = new Color(0.42f, 0.31f, 0.20f);
+
+            sealLabelStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 13,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
 
             titleStyle = new GUIStyle(GUI.skin.label)
             {
@@ -478,6 +636,31 @@ namespace Ennejma
                 alignment = TextAnchor.MiddleLeft
             };
             footerStyle.normal.textColor = muted;
+        }
+
+        static Texture2D CreateParchmentTexture()
+        {
+            const int W = 128, H = 128;
+            var t = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            var cols = new Color[W * H];
+            Color center = new Color(0.96f, 0.92f, 0.82f, 0.98f);
+            Color edge   = new Color(0.89f, 0.82f, 0.69f, 0.98f);
+            for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float nx = (x / (float)(W - 1)) * 2f - 1f;
+                float ny = (y / (float)(H - 1)) * 2f - 1f;
+                float vig = Mathf.Clamp01((nx * nx + ny * ny) * 0.45f);
+                float grain = (((x * 37 + y * 91) % 13) - 6) * 0.002f;
+                Color c = Color.Lerp(center, edge, vig);
+                c.r = Mathf.Clamp01(c.r + grain);
+                c.g = Mathf.Clamp01(c.g + grain);
+                c.b = Mathf.Clamp01(c.b + grain);
+                cols[y * W + x] = c;
+            }
+            t.SetPixels(cols);
+            t.Apply();
+            return t;
         }
 
         static Texture2D MakeTex(Color c)

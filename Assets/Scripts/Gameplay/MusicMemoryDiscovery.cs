@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,11 +12,20 @@ namespace Ennejma
     /// </summary>
     public class MusicMemoryDiscovery : MonoBehaviour, IInteractable
     {
-        public const string DiscoveryKey = "decouverte_hall_memoire_melodies";
+        public const string DiscoveryKey       = "decouverte_hall_memoire_melodies";
+        public const string NarrationPlayedKey = "decouverte_hall_memoire_melodies_narration_played";
 
         [Header("Paramètres d'approche")]
         public float triggerRadius = 4.2f;
         public float fadeSpeed     = 2.2f;
+
+        [Header("Narration (Derja tunisienne)")]
+        [Tooltip("Charge automatiquement Audio/Narration_Registre_Visiteurs_Derja depuis Resources si laissé vide.")]
+        public AudioClip narrationClip;
+        public float narrationDelayOnOpen = 0.20f;
+        [Range(0f, 1f)] public float ambientSoloVolume   = 0.25f;
+        [Range(0f, 1f)] public float ambientDuckedVolume = 0.05f;
+        [Range(0f, 1f)] public float narrationVolume     = 1.0f;
 
         private Transform            playerTransform;
         private DiscoveryDocumentSet documentSet;
@@ -24,8 +34,21 @@ namespace Ennejma
         private float                promptAlpha;
         private float                openAnimFactor;
         private bool                 isReadingThis;
+        private bool                 narrationLaunchPending;
         private GUIStyle             quoteStyle;
         private GUIStyle             decoStyle;
+
+        void Reset()
+        {
+            if (narrationClip == null)
+                narrationClip = Resources.Load<AudioClip>("Audio/Narration_Registre_Visiteurs_Derja");
+        }
+
+        void OnValidate()
+        {
+            if (narrationClip == null)
+                narrationClip = Resources.Load<AudioClip>("Audio/Narration_Registre_Visiteurs_Derja");
+        }
 
         void Start()
         {
@@ -111,7 +134,7 @@ namespace Ennejma
 
         public void Interact(PlayerInteractor interactor)
         {
-            if (FloatingDocumentPresenter.IsOpen) return;
+            if (FloatingDocumentPresenter.IsOpen || isReadingThis) return;
 
             isReadingThis = true;
             GameState.Ensure().cluesFound.Add(DiscoveryKey);
@@ -122,6 +145,43 @@ namespace Ennejma
                 isReadingThis = false;
                 GameState.Ensure().cluesFound.Add(DiscoveryKey);
             });
+
+            TriggerNarrationOnOpen();
+        }
+
+        void TriggerNarrationOnOpen()
+        {
+            var audioService = TunisianAudioService.Ensure();
+            if (audioService.IsNarrationPlaying || narrationLaunchPending) return;
+
+            if (GameState.Ensure().cluesFound.Add(NarrationPlayedKey))
+            {
+                narrationLaunchPending = true;
+                audioService.StartCoroutine(PlayNarrationDelayed(audioService));
+            }
+        }
+
+        IEnumerator PlayNarrationDelayed(TunisianAudioService audioService)
+        {
+            if (narrationDelayOnOpen > 0f)
+                yield return new WaitForSeconds(narrationDelayOnOpen);
+
+            narrationLaunchPending = false;
+            if (audioService == null || audioService.IsNarrationPlaying) yield break;
+
+            AudioClip clip = narrationClip != null
+                ? narrationClip
+                : Resources.Load<AudioClip>("Audio/Narration_Registre_Visiteurs_Derja");
+
+            if (clip != null)
+            {
+                Debug.Log($"[Ennejma] Lecture narration du livre d'entrée : {clip.name} ({clip.length:F2}s)");
+                audioService.PlayNarrationWithDucking(clip, ambientSoloVolume, ambientDuckedVolume, narrationVolume);
+            }
+            else
+            {
+                Debug.LogWarning("[Ennejma] AudioClip introuvable : Audio/Narration_Registre_Visiteurs_Derja");
+            }
         }
 
         void OnGUI()

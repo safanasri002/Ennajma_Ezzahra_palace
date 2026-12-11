@@ -31,6 +31,7 @@ namespace Ennejma
             if (player != null && player.GetComponent<PlayerInteractor>() == null)
                 player.gameObject.AddComponent<PlayerInteractor>();
             TunisianAudioService.Ensure();
+            ForgottenMelodyDiscovery.EnsureInScene();
 
             if (GameObject.Find("Livre_Ancien_Musee") != null) return;
 

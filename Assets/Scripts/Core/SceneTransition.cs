@@ -18,6 +18,10 @@ namespace Ennejma
         void OnTriggerEnter(Collider other)
         {
             if (!other.CompareTag("Player")) return;
+            if (targetScene == "02_Hall_Entree" && !GameState.Ensure().hasSecretKey)
+            {
+                return;
+            }
             if (!Application.CanStreamedLevelBeLoaded(targetScene))
             {
                 Debug.LogWarning($"[Ennejma] La scène '{targetScene}' n'existe pas encore ou n'est pas dans File > Build Settings.");

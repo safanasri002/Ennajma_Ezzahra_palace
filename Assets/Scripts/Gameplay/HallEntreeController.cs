@@ -166,6 +166,8 @@ namespace Ennejma
             if (derjaNarrationClip == null) yield break;
 
             state.cluesFound.Add(NarrationPlayedKey);
+            var audioService = TunisianAudioService.Ensure();
+            audioService.BeginExternalDuck();
             narrationSource.clip = derjaNarrationClip;
             narrationSource.Play();
 
@@ -175,6 +177,8 @@ namespace Ennejma
                 currentAmbientScale = Mathf.MoveTowards(currentAmbientScale, ambientDuckMultiplier, Time.deltaTime * 1.8f);
                 yield return null;
             }
+
+            audioService.EndExternalDuck();
 
             // Restauration progressive de l'ambiance
             while (!Mathf.Approximately(currentAmbientScale, 1f))

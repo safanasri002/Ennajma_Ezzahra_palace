@@ -17,7 +17,9 @@ namespace Ennejma
 
         [Header("Chasse au trésor (phase 2)")]
         public bool huntStarted;
+        public bool keyRevealed;
         public bool hasSecretKey;
+        public bool keyUsed;
         public readonly HashSet<string> cluesFound = new HashSet<string>();
         public readonly HashSet<string> unlockedPuzzles = new HashSet<string>();
 
