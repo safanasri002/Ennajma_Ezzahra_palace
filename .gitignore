@@ -49,3 +49,24 @@ Thumbs.db
 
 # Captures de contrôle qualité (générées)
 /Screenshots/
+
+# Références & archives de travail : jamais commitées
+/Tunisia_frames/
+/Tunisia_Palace___Sidi_Bou_Said___Ennejma_Ezzahre_Palace_frames/
+/hall-entry/
+/files/
+/pour_claude/
+/pour_claude.zip
+/REALITE_HYPOTHESES.zip
+/Assets/Editor/Z3Probe*
+/Tools/
+
+# Packs et archives de partage (regeneres a la demande, jamais versionnes)
+/pack_scene3/
+/pack_scene3_min/
+/pack_scene3_analyse/
+/Temp_*/
+/*.zip
+
+# Rapports d'analyse ponctuels
+/*.html

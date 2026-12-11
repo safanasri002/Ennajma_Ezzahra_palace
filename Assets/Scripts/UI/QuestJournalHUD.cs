@@ -240,29 +240,24 @@ namespace Ennejma
         {
             if (Cursor.lockState != CursorLockMode.Locked && !isJournalOpen) return;
             if (currentStepIndex >= objectives.Count) return;
+            // Les objectifs (et leurs distances) sont ceux du jardin : rien à afficher dans les autres scènes
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != PalaceExteriorGameplay.SceneExterieur) return;
 
             var cur = objectives[currentStepIndex];
 
-            float w = Mathf.Min(740f, Screen.width - 40f);
-            float h = 56f;
+            float w = Mathf.Min(760f, Screen.width - 40f);
+            float h = 66f;
             float x = (Screen.width - w) * 0.5f;
             float y = 12f;
 
-            // Fond Parchemin Andalou pour le bandeau
             AndalusianTheme.DrawAndalusianParchment(new Rect(x, y, w, h), "", "");
-
-            // Calcul de distance
-            string distText = "";
-            if (playerTransform != null && cur.targetPosition != Vector3.zero)
-            {
-                float d = Vector3.Distance(playerTransform.position, cur.targetPosition);
-                distText = $" <color=#8C2424>({Mathf.RoundToInt(d)} m)</color>";
-            }
 
             var titleStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = 14,
                 richText = true,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
                 alignment = TextAnchor.MiddleCenter,
                 normal = { textColor = new Color(0.48f, 0.12f, 0.10f) } // Encre vermillon
             };
@@ -271,12 +266,16 @@ namespace Ennejma
             {
                 fontSize = 12,
                 richText = true,
-                alignment = TextAnchor.MiddleCenter,
+                wordWrap = true,
+                clipping = TextClipping.Clip,
+                alignment = TextAnchor.UpperCenter,
                 normal = { textColor = new Color(0.18f, 0.12f, 0.08f) } // Encre sépia
             };
 
-            GUI.Label(new Rect(x + 10, y + 4, w - 20, 22), $"<b>🧭 CHASSE AU TRÉSOR : {cur.titleFR}</b>{distText} — <color=#0E3C2B><b>[Tab] Journal | [J] Carnet</b></color>", titleStyle);
-            GUI.Label(new Rect(x + 10, y + 26, w - 20, 22), cur.descriptionFR, descStyle);
+            // Marges de 36 px : les étoiles des coins du cadre ne chevauchent plus le texte. Pas de distance en mètres.
+            float tx = x + 36f, tw = w - 72f;
+            GUI.Label(new Rect(tx, y + 14f, tw, 20f), $"<b>{cur.titleFR}</b>", titleStyle);
+            GUI.Label(new Rect(tx, y + 34f, tw, 28f), cur.descriptionFR, descStyle);
         }
 
         void DrawStepCompletedBanner()

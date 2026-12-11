@@ -23,11 +23,14 @@ namespace Ennejma
         public CulturalEntryData entryMalouf;
         public CulturalEntryData entryTreasure;
 
+        public const string SceneExterieur = "01_Exterieur";
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoInitialize()
         {
-            if (SceneManager.GetActiveScene().name != "01_Exterieur") return;
-
+            // La chasse au trésor de l'extérieur ne concerne que la scène 1 (sinon ses objets apparaissent
+            // dans le vide des autres scènes : musée, hall…).
+            if (SceneManager.GetActiveScene().name != SceneExterieur) return;
             if (FindAnyObjectByType<PalaceExteriorGameplay>() == null)
             {
                 var go = new GameObject("PalaceExteriorGameplay");

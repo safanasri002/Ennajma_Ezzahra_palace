@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Ennejma
 {
     /// <summary>
-    /// Balise visuelle andalouse au-dessus des points d'intérêt pour guider le regard du joueur dans le domaine.
-    /// Affiche une lueur dorée et une étiquette de distance visible à travers l'allée et les terrasses.
+    /// Ancienne balise (lueur dorée et étiquette « nom (distance) » flottant dans le décor).
+    /// Désactivée : ces étiquettes et ces lumières n'existent pas sur le lieu réel et cassaient l'immersion.
+    /// L'objectif courant reste indiqué par le bandeau du journal de quête. Les champs sont gardés pour compatibilité.
     /// </summary>
     public class InteractiveBeacon : MonoBehaviour
     {
@@ -23,8 +24,7 @@ namespace Ennejma
             var p = FindAnyObjectByType<FirstPersonController>();
             if (p != null) playerTransform = p.transform;
             mainCam = Camera.main;
-
-            CreateHalo();
+            enabled = false;   // ni halo ni étiquette (voir le résumé de la classe)
         }
 
         void CreateHalo()
@@ -43,6 +43,7 @@ namespace Ennejma
 
         void OnGUI()
         {
+            if (!enabled) return;
             if (mainCam == null) mainCam = Camera.main;
             if (mainCam == null || playerTransform == null) return;
 

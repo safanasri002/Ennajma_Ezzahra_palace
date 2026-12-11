@@ -23,6 +23,9 @@ namespace Ennejma
         public float fadeSpeed     = 2.2f;
         public FinalKeyCoffret linkedCoffret;
 
+        /// <summary>Distance du visiteur à la stèle (lue par le coffret voisin pour ne pas superposer les légendes).</summary>
+        public static float PlayerDistance = float.MaxValue;
+
         [Header("Narration finale — Les cinq mémoires du Baron")]
         public AudioClip transitionAudio1Clip;
         public AudioClip introAudio2Clip;
@@ -98,8 +101,9 @@ namespace Ennejma
             if (playerTransform != null)
             {
                 dist = Vector3.Distance(playerTransform.position, transform.position);
+                PlayerDistance = dist;
                 if (!FloatingDocumentPresenter.IsOpen && !BaronMemoriesChallengeUI.IsOpen)
-                    shouldShow = dist <= triggerRadius;
+                    shouldShow = dist <= triggerRadius && dist <= FinalKeyCoffret.PlayerDistance;
             }
 
             float targetAlpha = shouldShow ? 1f : 0f;

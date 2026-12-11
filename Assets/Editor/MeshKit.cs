@@ -33,11 +33,27 @@ namespace Ennejma.EditorTools
                 t.Add(i); t.Add(i + 1); t.Add(i + 2);
             }
 
+            /// <summary>Quadrilatère plan (a, b, c, d dans l'ordre du contour) : 4 sommets partagés, face visible vers « normal ».</summary>
             public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud, Vector3 normal)
             {
-                Tri(a, b, c, ua, ub, uc, normal);
-                Tri(a, c, d, ua, uc, ud, normal);
+                int i = v.Count;
+                v.Add(a); v.Add(b); v.Add(c); v.Add(d);
+                uv.Add(ua); uv.Add(ub); uv.Add(uc); uv.Add(ud);
+                n.Add(normal); n.Add(normal); n.Add(normal); n.Add(normal);
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), normal) < 0f)
+                {
+                    t.Add(i); t.Add(i + 2); t.Add(i + 1);
+                    t.Add(i); t.Add(i + 3); t.Add(i + 2);
+                }
+                else
+                {
+                    t.Add(i); t.Add(i + 1); t.Add(i + 2);
+                    t.Add(i); t.Add(i + 2); t.Add(i + 3);
+                }
             }
+
+            /// <summary>Sans tangentes (pas de normal map) : maillage plus léger dans le fichier de scène.</summary>
+            public bool Tangentes = true;
 
             public Mesh Build(string name)
             {
@@ -48,7 +64,7 @@ namespace Ennejma.EditorTools
                 m.SetUVs(0, uv);
                 m.SetTriangles(t, 0);
                 m.RecalculateBounds();
-                m.RecalculateTangents();
+                if (Tangentes) m.RecalculateTangents();
                 return m;
             }
         }
@@ -180,7 +196,8 @@ namespace Ennejma.EditorTools
         {
             var b = new MB();
             const int n = 12;
-            float Z(float t) => -bulge * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.15f)), 1.3f);
+            // Max(0, …) : sin(π) vaut ≈ −8,7e-8 en flottant, et Pow d'un négatif donne NaN (boîte englobante invalide)
+            float Z(float t) => -bulge * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.15f))), 1.3f);
             float len = 0f;
             for (int i = 0; i < n; i++)
             {
@@ -249,14 +266,18 @@ namespace Ennejma.EditorTools
         /// Les normales partent du centre de la couronne (éclairage doux et volumique). Un seul maillage par couronne.
         /// </summary>
         public static GameObject Cards(string name, Transform parent, Vector3 pos, Vector3[] pts, float[] sizes, Vector3 center, Material mat)
+            => Cards(name, parent, pos, pts, sizes, null, center, mat);
+
+        /// <summary>Cartes croisées ; centers (facultatif) donne, carte par carte, le point dont la normale s'éloigne.</summary>
+        public static GameObject Cards(string name, Transform parent, Vector3 pos, Vector3[] pts, float[] sizes, Vector3[] centers, Vector3 center, Material mat)
         {
-            var b = new MB();
+            var b = new MB { Tangentes = false };
             for (int i = 0; i < pts.Length; i++)
             {
                 Vector3 p = pts[i];
                 float s = sizes[i] * 0.5f;
                 float yaw = BuildKit.R(0f, 180f), tilt = BuildKit.R(-20f, 20f);
-                Vector3 d = p - center;
+                Vector3 d = p - (centers != null ? centers[i] : center);
                 Vector3 nrm = (d.sqrMagnitude < 1e-4f ? Vector3.up : d.normalized) + Vector3.up * 0.35f;
                 nrm.Normalize();
                 bool flip = BuildKit.Chance(0.5f);
@@ -272,29 +293,162 @@ namespace Ennejma.EditorTools
             return MeshObject(name, parent, b.Build(name), mat, pos, Vector3.zero);
         }
 
-        /// <summary>Palmes arquées (palmiers) : n palmes de longueur len, en 5 segments qui montent puis retombent. pos = cœur de la couronne.</summary>
-        public static GameObject Fronds(string name, Transform parent, Vector3 pos, int n, float len, float width, Material mat)
+        /// <summary>
+        /// Palmes arquées (palmiers) : n palmes de longueur len, en 8 segments qui montent puis retombent. pos = cœur de la couronne.
+        /// Les folioles sont relevées en V de part et d'autre du rachis (pli), comme sur les vraies palmes.
+        /// </summary>
+        public static GameObject Fronds(string name, Transform parent, Vector3 pos, int n, float len, float width, Material mat,
+                                        float relevMin = 0.1f, float relevMax = 0.6f, float chuteMin = 0.5f, float chuteMax = 0.9f, float pli = 0.35f)
         {
-            var b = new MB();
+            var b = new MB { Tangentes = false };
             for (int i = 0; i < n; i++)
             {
                 float a = (i * 360f / n + BuildKit.R(-8f, 8f)) * Mathf.Deg2Rad;
-                float lift = BuildKit.R(0.1f, 0.6f), droop = BuildKit.R(0.5f, 0.9f);
+                float lift = BuildKit.R(relevMin, relevMax), droop = BuildKit.R(chuteMin, chuteMax);
                 float l = len * BuildKit.R(0.8f, 1.1f);
                 var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
                 var side = new Vector3(-dir.z, 0f, dir.x);
                 Vector3 P(float t) => dir * (l * t) + Vector3.up * (l * (lift * t - droop * t * t));
-                const int seg = 5;
+                const int seg = 8;
                 for (int k = 0; k < seg; k++)
                 {
                     float t0 = k / (float)seg, t1 = (k + 1) / (float)seg;
                     float w0 = width * (1f - 0.6f * t0) * 0.5f, w1 = width * (1f - 0.6f * t1) * 0.5f;
-                    Vector3 a0 = P(t0) - side * w0, b0 = P(t0) + side * w0, a1 = P(t1) - side * w1, b1 = P(t1) + side * w1;
-                    var nrm = (Vector3.Cross(b0 - a0, a1 - a0).normalized * 0.4f + Vector3.up).normalized;
-                    b.Quad(a0, b0, b1, a1, new Vector2(t0, 0f), new Vector2(t0, 1f), new Vector2(t1, 1f), new Vector2(t1, 0f), nrm);
+                    Vector3 c0 = P(t0), c1 = P(t1);
+                    Vector3 l0 = c0 - side * w0 + Vector3.up * (w0 * pli), r0 = c0 + side * w0 + Vector3.up * (w0 * pli);
+                    Vector3 l1 = c1 - side * w1 + Vector3.up * (w1 * pli), r1 = c1 + side * w1 + Vector3.up * (w1 * pli);
+                    var nrm = (Vector3.Cross(r0 - l0, l1 - l0).normalized * 0.4f + Vector3.up).normalized;
+                    b.Quad(l0, c0, c1, l1, new Vector2(t0, 0f), new Vector2(t0, 0.5f), new Vector2(t1, 0.5f), new Vector2(t1, 0f), nrm);
+                    b.Quad(c0, r0, r1, c1, new Vector2(t0, 0.5f), new Vector2(t0, 1f), new Vector2(t1, 1f), new Vector2(t1, 0.5f), nrm);
                 }
             }
             return MeshObject(name, parent, b.Build(name), mat, pos, Vector3.zero);
+        }
+
+        // ------------------------------------------------------------------ Végétal : tubes et lames à normales lissées
+        /// <summary>
+        /// Maillage végétal : tubes (troncs, branches, racines) et lames (feuilles d'agave, brins de graminée).
+        /// Tubes : anneaux transportés le long de la courbe (pas de vrille), rayon bosselé, normales radiales ;
+        /// u fait un nombre entier de motifs d'écorce par tour (pas de couture), v = longueur / hauteur du motif.
+        /// Coordonnées dans le repère local du parent passé à Build.
+        /// </summary>
+        public class Vegetal
+        {
+            readonly List<Vector3> v = new List<Vector3>();
+            readonly List<Vector3> n = new List<Vector3>();
+            readonly List<Vector2> uv = new List<Vector2>();
+            readonly List<int> t = new List<int>();
+            readonly List<bool> auto = new List<bool>();   // normale calculée d'après les faces (lames)
+
+            /// <summary>Taille du motif d'écorce (m) : largeur autour du tronc, hauteur le long.</summary>
+            public float MotifL = 0.6f, MotifH = 1.2f;
+
+            public void Tube(IList<Vector3> pts, IList<float> radii, float bosses = 0.05f, int sides = 0)
+            {
+                int m = pts.Count;
+                if (m < 2) return;
+                float r0 = radii[0];
+                if (sides <= 0) sides = r0 > 0.2f ? 12 : r0 > 0.08f ? 8 : r0 > 0.03f ? 6 : 4;
+                int nU = Mathf.Max(1, Mathf.RoundToInt(2f * Mathf.PI * r0 / MotifL));
+                float ox = BuildKit.R(0f, 100f), oy = BuildKit.R(0f, 100f);
+                Vector3 t0 = (pts[1] - pts[0]).normalized;
+                Vector3 N = Vector3.Cross(t0, Mathf.Abs(t0.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+                float len = 0f;
+                int start = v.Count;
+                for (int i = 0; i < m; i++)
+                {
+                    Vector3 T = (pts[Mathf.Min(i + 1, m - 1)] - pts[Mathf.Max(i - 1, 0)]).normalized;
+                    N = (N - T * Vector3.Dot(N, T)).normalized;
+                    Vector3 B = Vector3.Cross(T, N);
+                    if (i > 0) len += Vector3.Distance(pts[i], pts[i - 1]);
+                    for (int k = 0; k <= sides; k++)
+                    {
+                        float a = k * 2f * Mathf.PI / sides;
+                        float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+                        float bump = 1f + bosses * (Mathf.PerlinNoise(ox + ca * 1.3f + len * 0.9f, oy + sa * 1.3f) - 0.5f) * 2f;
+                        Vector3 dir = N * ca + B * sa;
+                        v.Add(pts[i] + dir * (radii[i] * bump));
+                        n.Add(dir);
+                        uv.Add(new Vector2(k / (float)sides * nU, len / MotifH));
+                        auto.Add(false);
+                    }
+                }
+                for (int i = 0; i < m - 1; i++)
+                    for (int k = 0; k < sides; k++)
+                    {
+                        int a = start + i * (sides + 1) + k, b = a + 1, c = a + sides + 1, d = c + 1;
+                        t.Add(a); t.Add(b); t.Add(c);
+                        t.Add(b); t.Add(d); t.Add(c);
+                    }
+            }
+
+            /// <summary>
+            /// Lame partant de pos dans la direction dir : courbure = retombée de la pointe (× longueur),
+            /// creux = relevé des bords (gouttière), epaisseur > 0 = face inférieure en carène (feuille charnue).
+            /// UV : u en travers (0 = bord gauche, 0,5 = nervure, 1 = bord droit), v le long (0 = base, 1 = pointe).
+            /// </summary>
+            public void Lame(Vector3 pos, Vector3 dir, float len, float width, float courbure, float creux, float epaisseur, int seg = 8)
+            {
+                dir.Normalize();
+                Vector3 P(float s) => pos + dir * (len * s) + Vector3.down * (courbure * len * s * s);
+                int faces = epaisseur > 0f ? 2 : 1;
+                for (int f = 0; f < faces; f++)
+                {
+                    int start = v.Count;
+                    for (int i = 0; i <= seg; i++)
+                    {
+                        float s = i / (float)seg;
+                        Vector3 p = P(s);
+                        Vector3 T = (P(Mathf.Min(s + 0.01f, 1f)) - P(Mathf.Max(s - 0.01f, 0f))).normalized;
+                        Vector3 side = Vector3.Cross(Vector3.up, T);
+                        side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
+                        Vector3 up = Vector3.Cross(T, side).normalized;
+                        float w = width * 0.5f * Mathf.Min(1f, 0.55f + s * 3f) * Mathf.Pow(1f - s, 0.85f) + 0.002f;
+                        Vector3 lift = up * (w * creux);
+                        Vector3 centre = f == 0 ? p : p - up * (epaisseur * (1f - s));
+                        Add(p - side * w + lift, new Vector2(0f, s));
+                        Add(centre, new Vector2(0.5f, s));
+                        Add(p + side * w + lift, new Vector2(1f, s));
+                    }
+                    for (int i = 0; i < seg; i++)
+                        for (int j = 0; j < 2; j++)
+                        {
+                            int a = start + i * 3 + j, b = a + 1, c = a + 3, d = c + 1;
+                            if (f == 0) { t.Add(a); t.Add(c); t.Add(b); t.Add(b); t.Add(c); t.Add(d); }
+                            else { t.Add(a); t.Add(b); t.Add(c); t.Add(b); t.Add(d); t.Add(c); }
+                        }
+                }
+            }
+
+            void Add(Vector3 p, Vector2 u)
+            {
+                v.Add(p); n.Add(Vector3.zero); uv.Add(u); auto.Add(true);
+            }
+
+            public GameObject Build(string name, Transform parent, Material mat)
+            {
+                if (v.Count == 0) return null;
+                var nn = n.ToArray();
+                for (int i = 0; i < t.Count; i += 3)
+                {
+                    int a = t[i], b = t[i + 1], c = t[i + 2];
+                    if (!auto[a] && !auto[b] && !auto[c]) continue;
+                    Vector3 fn = Vector3.Cross(v[b] - v[a], v[c] - v[a]);
+                    if (auto[a]) nn[a] += fn;
+                    if (auto[b]) nn[b] += fn;
+                    if (auto[c]) nn[c] += fn;
+                }
+                for (int i = 0; i < nn.Length; i++)
+                    if (auto[i]) nn[i] = nn[i].sqrMagnitude > 1e-12f ? nn[i].normalized : Vector3.up;
+                var mesh = new Mesh { name = name };
+                if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(v);
+                mesh.SetNormals(nn);
+                mesh.SetUVs(0, uv);
+                mesh.SetTriangles(t, 0);
+                mesh.RecalculateBounds();   // pas de tangentes : ni l'écorce ni les feuilles n'ont de normal map
+                return MeshObject(name, parent, mesh, mat, Vector3.zero, Vector3.zero);
+            }
         }
 
         const int Seg = 28;
