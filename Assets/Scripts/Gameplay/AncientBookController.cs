@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 namespace Ennejma
 {
@@ -494,9 +493,9 @@ namespace Ennejma
             };
 
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.Label(new Rect(x + 1, y + 1, w, h), "✦ [E / Échap] Refermer le livre — إغلاق الكتاب ✦", style);
+            GUI.Label(new Rect(x + 1, y + 1, w, h), TexteArabe.Affiche("✦ [E / Échap] Refermer le livre — إغلاق الكتاب ✦"), style);
             GUI.color = Color.white;
-            GUI.Label(new Rect(x, y, w, h), "<color=#F5E0A0>✦ <b>[E / Échap]</b> Refermer le livre — إغلاق الكتاب ✦</color>", style);
+            GUI.Label(new Rect(x, y, w, h), TexteArabe.Affiche("<color=#F5E0A0>✦ <b>[E / Échap]</b> Refermer le livre — إغلاق الكتاب ✦</color>"), style);
         }
 
         // ─────────────────────────────────────────────── CONSTRUCTION 3D
@@ -542,6 +541,9 @@ namespace Ennejma
             }
         }
 
+        static Material pageEdgesMat;
+        static Material PageEdgesMat => pageEdgesMat != null ? pageEdgesMat : (pageEdgesMat = AncientBookMeshBuilder.CreatePageEdgesMaterial());
+
         void BuildWing(Transform parent, bool isRight, Material leatherMat, Material pagesMat, Material brassMat)
         {
             float sign = isRight ? 1f : -1f;
@@ -557,7 +559,8 @@ namespace Ennejma
             var pages = new GameObject(isRight ? "Pages_Droite" : "Pages_Gauche");
             pages.transform.SetParent(parent, false);
             pages.AddComponent<MeshFilter>().sharedMesh = AncientBookMeshBuilder.CreatePageWingMesh(isRight);
-            pages.AddComponent<MeshRenderer>().material = pagesMat;
+            // Sous-maillage 0 : papier vieilli ; 1 : tranche feuilletée
+            pages.AddComponent<MeshRenderer>().sharedMaterials = new[] { pagesMat, PageEdgesMat };
 
             // Coins en laiton sur les angles extérieurs de la couverture
             float cs = 0.016f;
@@ -821,103 +824,78 @@ namespace Ennejma
 
         void BuildDoublePageText()
         {
-            bool hasTMP = Resources.Load<TMP_Settings>("TMP Settings") != null;
-
-            leftTextObj  = CreatePageTextObject("Texte_Page_Gauche",  leftWingPivot,  false, leftPageText,  hasTMP);
-            rightTextObj = CreatePageTextObject("Texte_Page_Droite",  rightWingPivot, true,  rightPageText, hasTMP);
+            leftTextObj  = CreatePageTextObject("Texte_Page_Gauche",  leftWingPivot,  false, leftPageText);
+            rightTextObj = CreatePageTextObject("Texte_Page_Droite",  rightWingPivot, true,  rightPageText);
         }
 
-        GameObject CreatePageTextObject(string objName, Transform wingParent, bool isRight, string content, bool hasTMP)
+        static Font policeAncienne;
+
+        /// <summary>Police d'imprimerie du XVIIe siècle (IM Fell English, licence OFL, Resources/Fonts).</summary>
+        static Font PoliceAncienne()
+        {
+            if (policeAncienne != null) return policeAncienne;
+            policeAncienne = Resources.Load<Font>("Fonts/IMFellEnglish-Roman");
+            if (policeAncienne == null)
+                policeAncienne = Font.CreateDynamicFontFromOSFont(new[] { "Palatino Linotype", "Book Antiqua", "Georgia", "Times New Roman" }, 64);
+            return policeAncienne;
+        }
+
+        /// <summary>
+        /// Texte d'une page : encre sépia sur la justification du cadre réglé ; les passages en gras deviennent
+        /// des rubriques à l'encre rouge, comme dans les livres anciens. Le texte épouse la courbe de la page (CourbePage).
+        /// </summary>
+        GameObject CreatePageTextObject(string objName, Transform wingParent, bool isRight, string content)
         {
             float w = AncientBookMeshBuilder.WingWidth;
             float l = AncientBookMeshBuilder.BookLength;
-            float peakY = AncientBookMeshBuilder.PageThick + 0.014f;
 
             var go = new GameObject(objName);
             go.transform.SetParent(wingParent, false);
 
-            // Posé juste au-dessus du galbe de la page, orienté face au lecteur (+Y) avec haut vers +Z
-            float centerX = isRight ? w * 0.52f : -w * 0.52f;
+            // Justification : u de 0,15 à 0,91 (à l'intérieur du double filet), v de 0,08 à 0,92
+            float worldW = w * 0.76f;
+            float worldH = l * 0.84f;
+            float centerX = (isRight ? 1f : -1f) * w * 0.53f;
+            const float canvasW = 800f;
+            float scale = worldW / canvasW;
+            float canvasH = worldH / scale;
 
-            if (hasTMP)
-            {
-                go.transform.localPosition = new Vector3(centerX, peakY, 0f);
-                go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            // Hauteur portée par les sommets (CourbePage) : le canevas est posé dans le plan y = 0 de l'aile
+            go.transform.localPosition = new Vector3(centerX, 0f, 0f);
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            go.transform.localScale    = new Vector3(scale, scale, scale);
 
-                TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts/LaSalleDEcriture SDF");
-                if (font == null) font = Resources.Load<TMP_FontAsset>("Fonts/LibreBaskerville-Regular SDF");
-                if (font == null && TMP_Settings.instance != null) font = TMP_Settings.defaultFontAsset;
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode   = RenderMode.WorldSpace;
+            canvas.sortingOrder = 5;
+            go.GetComponent<RectTransform>().sizeDelta = new Vector2(canvasW, canvasH);
 
-                var tmp = go.AddComponent<TextMeshPro>();
-                if (font != null) tmp.font = font;
+            var textChild = new GameObject("UI_Text");
+            textChild.transform.SetParent(go.transform, false);
+            var rt = textChild.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
 
-                tmp.text             = content;
-                tmp.fontStyle        = FontStyles.Bold;
-                tmp.enableAutoSizing = true;
-                tmp.fontSizeMin      = 0.065f;
-                tmp.fontSizeMax      = 0.16f;
-                tmp.fontSize         = 0.105f;
-                tmp.lineSpacing      = 6f;
-                tmp.paragraphSpacing = 8f;
-                tmp.color            = new Color(0.08f, 0.03f, 0.01f);
-                tmp.alignment        = TextAlignmentOptions.TopLeft;
-                tmp.textWrappingMode = TextWrappingModes.Normal;
-                tmp.overflowMode     = TextOverflowModes.Truncate;
-                tmp.richText         = true;
-                tmp.rectTransform.sizeDelta = new Vector2(w * 0.82f, l * 0.86f);
-            }
-            else
-            {
-                // World-Space Canvas haute résolution (800 x 1120 px) — police d'époque en gras très lisible
-                const float canvasW = 800f;
-                const float canvasH = 1120f;
-                float worldW = w * 0.84f;
-                float scale  = worldW / canvasW;
+            var uiText = textChild.AddComponent<Text>();
+            var font = PoliceAncienne();
+            if (font != null) uiText.font = font;
 
-                go.transform.localPosition = new Vector3(centerX, peakY + 0.002f, 0f);
-                go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                go.transform.localScale    = new Vector3(scale, scale, scale);
+            string rubrique = (content ?? "").Replace("<b>", "<color=#7A2412>").Replace("</b>", "</color>");
+            uiText.text               = rubrique;
+            uiText.fontStyle          = FontStyle.Normal;
+            uiText.fontSize           = 44;
+            uiText.lineSpacing        = 1.02f;
+            uiText.alignment          = TextAnchor.UpperLeft;
+            uiText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            uiText.verticalOverflow   = VerticalWrapMode.Truncate;
+            uiText.supportRichText    = true;
+            uiText.color              = new Color(0.2f, 0.11f, 0.05f, 0.93f);   // encre ferro-gallique brunie
 
-                var canvas = go.AddComponent<Canvas>();
-                canvas.renderMode   = RenderMode.WorldSpace;
-                canvas.sortingOrder = 5;
-
-                var canvasRt = go.GetComponent<RectTransform>();
-                canvasRt.sizeDelta = new Vector2(canvasW, canvasH);
-
-                var textChild = new GameObject("UI_Text");
-                textChild.transform.SetParent(go.transform, false);
-                var rt = textChild.AddComponent<RectTransform>();
-                rt.anchorMin = Vector2.zero;
-                rt.anchorMax = Vector2.one;
-                rt.offsetMin = new Vector2(20f, 20f);
-                rt.offsetMax = new Vector2(-20f, -20f);
-
-                var uiText = textChild.AddComponent<Text>();
-                Font osFont = Font.CreateDynamicFontFromOSFont(
-                    new[] { "Palatino Linotype", "Book Antiqua", "Georgia", "Times New Roman", "Arial" }, 88);
-                if (osFont == null)
-                    osFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                if (osFont != null)
-                {
-                    if (osFont.material != null && osFont.material.mainTexture != null)
-                    {
-                        osFont.material.mainTexture.anisoLevel = 16;
-                        osFont.material.mainTexture.filterMode = FilterMode.Trilinear;
-                    }
-                    uiText.font = osFont;
-                }
-
-                uiText.text               = content;
-                uiText.fontStyle          = FontStyle.Bold;
-                uiText.fontSize           = 46;
-                uiText.lineSpacing        = 1.15f;
-                uiText.alignment          = TextAnchor.UpperLeft;
-                uiText.horizontalOverflow = HorizontalWrapMode.Wrap;
-                uiText.verticalOverflow   = VerticalWrapMode.Truncate;
-                uiText.supportRichText    = true;
-                uiText.color              = new Color(0.08f, 0.03f, 0.01f, 1f);
-            }
+            var courbe = textChild.AddComponent<CourbePage>();
+            courbe.echelle = scale;
+            courbe.centreX = centerX;
 
             return go;
         }

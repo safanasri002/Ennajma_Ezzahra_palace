@@ -32,6 +32,7 @@ namespace Ennejma
         bool isOpening;
         float showHintUntil;
         string activeHint;
+        const string MarqueVerrou = "§verrou";
 
         GUIStyle hintStyle;
 
@@ -66,7 +67,7 @@ namespace Ennejma
             else
             {
                 // Affiche l'indice culturel
-                activeHint = $"<b><size=18>Verrou Andalou - قفل أندلسي</size></b>\n{lockedHintFR}\n<color=#F0D080>{lockedHintAR}</color>";
+                activeHint = MarqueVerrou;   // composé à l'affichage (paragraphe arabe coupé à la largeur du cadre)
                 showHintUntil = Time.time + 5.5f;
             }
         }
@@ -125,13 +126,17 @@ namespace Ennejma
             }
 
             float w = Mathf.Min(700f, Screen.width - 40f);
-            float h = hintStyle.CalcHeight(new GUIContent(activeHint), w) + 12f;
+            string texte = activeHint == MarqueVerrou
+                ? $"<b><size=18>Verrou Andalou - {TexteArabe.Affiche("قفل أندلسي")}</size></b>\n{TexteArabe.Affiche(lockedHintFR)}\n" +
+                  $"<color=#F0D080>{TexteArabe.Paragraphe(lockedHintAR, hintStyle, w - hintStyle.padding.horizontal - 8f)}</color>"
+                : TexteArabe.Affiche(activeHint);
+            float h = hintStyle.CalcHeight(new GUIContent(texte), w) + 12f;
             float x = (Screen.width - w) * 0.5f;
             float y = Screen.height - h - 40f;
 
             var oldBg = GUI.backgroundColor;
             GUI.backgroundColor = new Color(0.12f, 0.22f, 0.35f, 0.95f);
-            GUI.Box(new Rect(x, y, w, h), activeHint, hintStyle);
+            GUI.Box(new Rect(x, y, w, h), texte, hintStyle);
             GUI.backgroundColor = oldBg;
         }
     }

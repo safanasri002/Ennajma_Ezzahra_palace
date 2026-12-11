@@ -110,7 +110,8 @@ namespace Ennejma
             // Textes d'observation sur papier parchemin
             GUILayout.Label($"<size=15><color=#2C1E12>{observationFR}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = 15 });
             GUILayout.Space(12);
-            GUILayout.Label($"<size=14><color=#123424>{observationAR}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = 14 });
+            // Arabe : lettres liées, de droite à gauche, coupé à la largeur réelle
+            TexteArabe.Label(observationAR, new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = new Color(0.07f, 0.2f, 0.14f) } });
 
             GUILayout.EndScrollView();
 

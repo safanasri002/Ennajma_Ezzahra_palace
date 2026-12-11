@@ -177,7 +177,7 @@ namespace Ennejma
                 normal = { textColor = new Color(0.55f, 0.12f, 0.12f) } // Encre vermillon
             };
             GUILayout.Label("<b>✨ FÉLICITATIONS ! VOUS AVEZ TROUVÉ LE TRÉSOR ! ✨</b>", styleTitle);
-            GUILayout.Label("<size=16><b><color=#7A5A1A>لقد أتممت رحلة البحث عن الكنز بنجاح باهر!</color></b></size>", new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, richText = true });
+            GUILayout.Label(TexteArabe.Affiche("<size=16><b><color=#7A5A1A>لقد أتممت رحلة البحث عن الكنز بنجاح باهر!</color></b></size>"), new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, richText = true });
             GUILayout.Space(12);
 
             var bodyStyle = new GUIStyle(GUI.skin.label)
@@ -188,10 +188,10 @@ namespace Ennejma
                 normal = { textColor = new Color(0.18f, 0.12f, 0.08f) } // Encre sépia parchemin
             };
 
-            GUILayout.Label(
+            GUILayout.Label(TexteArabe.Affiche(
                 "Au fond du coffre en cèdre et nacre, vous découvrez les deux plus précieux trésors du baron Rodolphe d'Erlanger :\n\n" +
                 "⭐ <b>L'Étoile d'Or d'Ennejma Ezzahra (نجمة الزهرة الذهبية) :</b> Le médaillon orné de l'étoile à 8 branches représentant la déesse Vénus et la rose des vents de Sidi Bou Saïd.\n\n" +
-                "📜 <b>Le Manuscrit Royal de la Musique Arabe :</b> Les partitions et modes originaux du Malouf tunisien codifiés pour préserver la mémoire méditerranéenne.",
+                "📜 <b>Le Manuscrit Royal de la Musique Arabe :</b> Les partitions et modes originaux du Malouf tunisien codifiés pour préserver la mémoire méditerranéenne."),
                 bodyStyle
             );
 

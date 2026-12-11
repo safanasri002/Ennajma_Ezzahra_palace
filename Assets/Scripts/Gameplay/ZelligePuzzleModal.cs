@@ -137,10 +137,10 @@ namespace Ennejma
                 // Message de victoire
                 GUI.backgroundColor = new Color(0.1f, 0.45f, 0.25f, 0.95f);
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label(
+                GUILayout.Label(TexteArabe.Affiche(
                     "<b><size=16><color=#F5D061>✧ MÉCANISME ANDALOU RÉSOLU ! ✧</color></size></b>\n" +
                     "<i>Les compartiments secrets de la vasque s'écartent. Le Miftah al-Kadhal en pierre noble émerge de l'eau !</i>\n" +
-                    "<color=#CAD5E2>مفتاح الكذال أصبح في حوزتك لفتح باب القصر.</color>",
+                    "<color=#CAD5E2>مفتاح الكذال أصبح في حوزتك لفتح باب القصر.</color>"),
                     new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, alignment = TextAnchor.MiddleCenter });
                 GUILayout.EndVertical();
 

@@ -149,7 +149,7 @@ namespace Ennejma
                         richText = true,
                         normal = { textColor = new Color(0.12f, 0.32f, 0.22f) } // Vert calligraphie
                     };
-                    GUI.Label(new Rect(rect.x, titleY + 22f, rect.width, 20f), $"<b>{titleAR}</b>", styleAR);
+                    GUI.Label(new Rect(rect.x, titleY + 22f, rect.width, 20f), $"<b>{TexteArabe.Affiche(titleAR)}</b>", styleAR);
                 }
             }
 

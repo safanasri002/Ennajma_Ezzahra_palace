@@ -296,10 +296,10 @@ namespace Ennejma
 
             // Ombre légère pour une lisibilité parfaite sur n'importe quel arrière-plan du palais
             GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.Label(new Rect(x + 1, y + 1, w, h), "✧ [E / Échap] Reposer la lettre — وضع الرسالة ✧", style);
+            GUI.Label(new Rect(x + 1, y + 1, w, h), TexteArabe.Affiche("✧ [E / Échap] Reposer la lettre — وضع الرسالة ✧"), style);
 
             GUI.color = Color.white;
-            GUI.Label(new Rect(x, y, w, h), "<color=#F5E8D2>✧ <b>[E / Échap]</b> Reposer la lettre — وضع الرسالة ✧</color>", style);
+            GUI.Label(new Rect(x, y, w, h), TexteArabe.Affiche("<color=#F5E8D2>✧ <b>[E / Échap]</b> Reposer la lettre — وضع الرسالة ✧</color>"), style);
         }
     }
 }

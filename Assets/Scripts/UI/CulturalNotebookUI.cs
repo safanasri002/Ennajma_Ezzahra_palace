@@ -61,6 +61,17 @@ namespace Ennejma
             }
         }
 
+        string[] categoriesArabesAffichees;
+        string[] CategoriesArabesAffichees()
+        {
+            if (categoriesArabesAffichees == null)
+            {
+                categoriesArabesAffichees = new string[categoriesAR.Length];
+                for (int i = 0; i < categoriesAR.Length; i++) categoriesArabesAffichees[i] = TexteArabe.Affiche(categoriesAR[i]);
+            }
+            return categoriesArabesAffichees;
+        }
+
         public void ShowToast(string message, float duration = 4.5f)
         {
             toastMessage = message;
@@ -116,7 +127,7 @@ namespace Ennejma
 
             // Petit rappel discret en haut à droite
             GUI.Label(new Rect(Screen.width - 260f, 15f, 245f, 28f),
-                "<b>[J] Carnet Culturel (دفتر الاكتشافات)</b>",
+                TexteArabe.Affiche("<b>[J] Carnet Culturel (دفتر الاكتشافات)</b>"),
                 new GUIStyle(GUI.skin.label)
                 {
                     alignment = TextAnchor.MiddleRight,
@@ -147,7 +158,7 @@ namespace Ennejma
                 wordWrap = true,
                 normal = { textColor = new Color(1f, 0.95f, 0.85f) }
             };
-            GUI.Label(new Rect(x + 10, y + 6, w - 20, h - 12), toastMessage, style);
+            GUI.Label(new Rect(x + 10, y + 6, w - 20, h - 12), TexteArabe.Affiche(toastMessage), style);
             GUI.backgroundColor = oldBg;
         }
 
@@ -167,13 +178,13 @@ namespace Ennejma
 
             // EN-TÊTE DU CARNET
             GUILayout.BeginHorizontal();
-            GUILayout.Label("<b><size=22><color=#F5D061>CARNET DE DÉCOUVERTE CULTURELLE</color></size></b>\n<size=16><color=#CAD5E2>دفتر الاكتشافات التراثية — قصر النجمة الزاهرة</color></size>", GUI.skin.label);
+            GUILayout.Label(TexteArabe.Affiche("<b><size=22><color=#F5D061>CARNET DE DÉCOUVERTE CULTURELLE</color></size></b>\n<size=16><color=#CAD5E2>دفتر الاكتشافات التراثية — قصر النجمة الزاهرة</color></size>"), GUI.skin.label);
             GUILayout.FlexibleSpace();
 
             // Bouton de langue
             var nb = CulturalNotebook.Ensure();
             string langText = nb.CurrentLanguage == NotebookLanguage.French ? "Langue: 🇫🇷 Français (انقر للعربية)" : "اللغة: 🇹🇳 العربية (Cliquer pour Français)";
-            if (GUILayout.Button(langText, GUILayout.Width(230), GUILayout.Height(36)))
+            if (GUILayout.Button(TexteArabe.Affiche(langText), GUILayout.Width(230), GUILayout.Height(36)))
             {
                 nb.ToggleLanguage();
             }
@@ -187,7 +198,7 @@ namespace Ennejma
             GUILayout.Space(10);
 
             // ONGLETS DES CATÉGORIES
-            string[] catNames = nb.CurrentLanguage == NotebookLanguage.French ? categoriesFR : categoriesAR;
+            string[] catNames = nb.CurrentLanguage == NotebookLanguage.French ? categoriesFR : CategoriesArabesAffichees();
             selectedCategoryIndex = GUILayout.Toolbar(selectedCategoryIndex, catNames, GUILayout.Height(34));
 
             GUILayout.Space(12);
@@ -217,7 +228,7 @@ namespace Ennejma
                     bool isSelected = i == selectedEntryIndex;
 
                     GUI.backgroundColor = isSelected ? new Color(0.95f, 0.78f, 0.25f, 0.9f) : new Color(0.18f, 0.25f, 0.35f, 0.8f);
-                    if (GUILayout.Button(itemTitle, GUILayout.Height(38)))
+                    if (GUILayout.Button(TexteArabe.Affiche(itemTitle), GUILayout.Height(38)))
                     {
                         selectedEntryIndex = i;
                     }
@@ -239,11 +250,14 @@ namespace Ennejma
                 string hist = nb.CurrentLanguage == NotebookLanguage.French ? cur.historicalTextFR : cur.historicalTextAR;
                 string didYou = nb.CurrentLanguage == NotebookLanguage.French ? cur.didYouKnowFR : cur.didYouKnowAR;
 
-                GUILayout.Label($"<b><size=20><color=#8B2500>{t}</color></size></b>", GUI.skin.label);
-                GUILayout.Label($"<i><size=14><color=#123424>{st}</color></size></i>", GUI.skin.label);
+                GUILayout.Label($"<b><size=20><color=#8B2500>{TexteArabe.Affiche(t)}</color></size></b>", GUI.skin.label);
+                GUILayout.Label($"<i><size=14><color=#123424>{TexteArabe.Affiche(st)}</color></size></i>", GUI.skin.label);
                 GUILayout.Space(8);
 
-                GUILayout.Label($"<size=15><color=#2C1E12>{hist}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = 15 });
+                if (TexteArabe.ContientArabe(hist))
+                    TexteArabe.Label(hist, new GUIStyle(GUI.skin.label) { fontSize = 15, normal = { textColor = new Color(0.17f, 0.12f, 0.07f) } });
+                else
+                    GUILayout.Label($"<size=15><color=#2C1E12>{hist}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true, fontSize = 15 });
 
                 GUILayout.Space(14);
 
@@ -251,8 +265,11 @@ namespace Ennejma
                 GUI.backgroundColor = new Color(0.95f, 0.90f, 0.78f, 0.95f);
                 GUILayout.BeginVertical(GUI.skin.box);
                 string didHeader = nb.CurrentLanguage == NotebookLanguage.French ? "💡 LE SAVIEZ-VOUS ?" : "💡 هل تعلم ؟";
-                GUILayout.Label($"<b><color=#8B2500>{didHeader}</color></b>", GUI.skin.label);
-                GUILayout.Label($"<size=14><color=#2C1E12>{didYou}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true });
+                GUILayout.Label($"<b><color=#8B2500>{TexteArabe.Affiche(didHeader)}</color></b>", GUI.skin.label);
+                if (TexteArabe.ContientArabe(didYou))
+                    TexteArabe.Label(didYou, new GUIStyle(GUI.skin.label) { fontSize = 14, normal = { textColor = new Color(0.17f, 0.12f, 0.07f) } });
+                else
+                    GUILayout.Label($"<size=14><color=#2C1E12>{didYou}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true });
                 GUILayout.EndVertical();
                 GUI.backgroundColor = oldBg;
             }

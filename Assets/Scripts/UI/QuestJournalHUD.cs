@@ -357,7 +357,7 @@ namespace Ennejma
 
                 GUILayout.Label($"<b>{statusIcon} <color={colorTitle}>Étape {i + 1} : {obj.titleFR}</color></b>", GUI.skin.label);
                 GUILayout.FlexibleSpace();
-                GUILayout.Label($"<color={colorTitle}>{obj.titleAR}</color>", GUI.skin.label);
+                GUILayout.Label($"<color={colorTitle}>{TexteArabe.Affiche(obj.titleAR)}</color>", GUI.skin.label);
                 GUILayout.EndHorizontal();
 
                 GUILayout.Label($"<size=12><color=#2A1E14>{obj.descriptionFR}</color></size>", new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true });

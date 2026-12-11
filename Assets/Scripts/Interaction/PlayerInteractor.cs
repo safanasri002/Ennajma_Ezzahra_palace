@@ -164,7 +164,7 @@ namespace Ennejma
             // Fond bleu Sidi Bou Saïd avec texte doré
             var oldColor = GUI.backgroundColor;
             GUI.backgroundColor = new Color(0.05f, 0.32f, 0.62f, 0.92f);
-            GUI.Box(new Rect(x, y, w, h), $"<b>{prompt}</b>", promptStyle);
+            GUI.Box(new Rect(x, y, w, h), $"<b>{TexteArabe.Affiche(prompt)}</b>", promptStyle);
             GUI.backgroundColor = oldColor;
         }
 

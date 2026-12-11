@@ -65,33 +65,43 @@ namespace Ennejma
         }
 
         /// <summary>
-        /// Crée un bloc de pages épais et galbé (courbe en aile de mouette depuis la reliure x = 0).
-        /// Reproduit l'aspect du livre ouvert avec tranche feuilletée visible sur les bords.
+        /// Hauteur de la surface des pages, u de 0 (reliure) à 1 (bord extérieur), v de 0 (bas) à 1 (haut).
+        /// Comme un vrai livre ouvert : la page plonge dans la reliure, remonte vite, puis s'aplatit et
+        /// redescend un peu vers le bord ; le papier ancien gondole légèrement. Partagée avec le texte (CourbePage).
+        /// </summary>
+        public static float PageTopY(float u, float v)
+        {
+            float montee = 0.022f * (1f - Mathf.Exp(-u * 8f));
+            float affaisse = -0.007f * u * u;
+            float gondole = 0.00035f * Mathf.Sin(v * Mathf.PI * 3f + u * 5f) * u;
+            return PageThick * 0.6f + montee + affaisse + gondole;
+        }
+
+        /// <summary>
+        /// Bloc de pages : surface de lecture (sous-maillage 0, papier vieilli) et tranches feuilletées
+        /// (sous-maillage 1). L'aile s'étend vers +X (droite) ou −X (gauche) depuis la reliure x = 0.
         /// </summary>
         public static Mesh CreatePageWingMesh(bool isRight)
         {
-            const int nx = 18;
-            const int nz = 10;
+            const int nx = 30;
+            const int nz = 16;
 
             float sign = isRight ? 1f : -1f;
             float w = WingWidth;
             float halfL = BookLength * 0.5f;
 
-            var verts  = new List<Vector3>();
-            var uvs    = new List<Vector2>();
-            var colors = new List<Color>();
-            var tris   = new List<int>();
+            var verts = new List<Vector3>();
+            var uvs   = new List<Vector2>();
+            var page  = new List<int>();
+            var tranche = new List<int>();
 
-            // Hauteur de la surface supérieure selon u in [0..1] (0 = reliure, 1 = bord externe)
-            float TopY(float u)
+            void Quad(List<int> t, int i00, int i10, int i01, int i11, bool flip)
             {
-                // Plongée douce dans la reliure puis courbe généreuse vers l'extérieur
-                float gutterDip = (1f - u) * (1f - u) * 0.008f;
-                float arch      = Mathf.Sin(u * Mathf.PI) * 0.013f * (1f - 0.25f * u);
-                return PageThick + arch - gutterDip;
+                if (!flip) { t.Add(i00); t.Add(i01); t.Add(i11); t.Add(i00); t.Add(i11); t.Add(i10); }
+                else       { t.Add(i00); t.Add(i11); t.Add(i01); t.Add(i00); t.Add(i10); t.Add(i11); }
             }
 
-            // 1. Face supérieure (surface de lecture ivoire)
+            // 1. Surface de lecture
             int topStart = verts.Count;
             for (int iz = 0; iz <= nz; iz++)
             {
@@ -99,118 +109,77 @@ namespace Ennejma
                 float z = Mathf.Lerp(-halfL, halfL, v);
                 for (int ix = 0; ix <= nx; ix++)
                 {
-                    float u = (float)ix / nx;
-                    float x = u * w * sign;
-                    float y = TopY(u);
-                    verts.Add(new Vector3(x, y, z));
+                    // Plus de sommets près de la reliure, où la courbure est forte
+                    float u = Mathf.Pow((float)ix / nx, 1.6f);
+                    verts.Add(new Vector3(u * w * sign, PageTopY(u, v), z));
                     uvs.Add(new Vector2(u, v));
-                    // Légère ombre naturelle dans le creux de la reliure
-                    float shade = Mathf.Lerp(0.80f, 1.0f, Mathf.SmoothStep(0f, 0.25f, u));
-                    colors.Add(new Color(shade, shade * 0.98f, shade * 0.92f, 1f));
                 }
             }
-
             for (int iz = 0; iz < nz; iz++)
-            {
                 for (int ix = 0; ix < nx; ix++)
                 {
                     int i00 = topStart + iz * (nx + 1) + ix;
-                    int i10 = i00 + 1;
-                    int i01 = i00 + (nx + 1);
-                    int i11 = i01 + 1;
-                    if (isRight)
-                    {
-                        tris.Add(i00); tris.Add(i01); tris.Add(i11);
-                        tris.Add(i00); tris.Add(i11); tris.Add(i10);
-                    }
-                    else
-                    {
-                        tris.Add(i00); tris.Add(i11); tris.Add(i01);
-                        tris.Add(i00); tris.Add(i10); tris.Add(i11);
-                    }
+                    Quad(page, i00, i00 + 1, i00 + nx + 1, i00 + nx + 2, !isRight);
                 }
-            }
 
             // 2. Face inférieure (contre la couverture)
-            int botStart = verts.Count;
-            verts.Add(new Vector3(0f,       0.0005f, -halfL)); uvs.Add(new Vector2(0, 0)); colors.Add(Color.white);
-            verts.Add(new Vector3(w * sign, 0.0005f, -halfL)); uvs.Add(new Vector2(1, 0)); colors.Add(Color.white);
-            verts.Add(new Vector3(w * sign, 0.0005f,  halfL)); uvs.Add(new Vector2(1, 1)); colors.Add(Color.white);
-            verts.Add(new Vector3(0f,       0.0005f,  halfL)); uvs.Add(new Vector2(0, 1)); colors.Add(Color.white);
-            if (isRight)
-            {
-                tris.Add(botStart); tris.Add(botStart + 1); tris.Add(botStart + 2);
-                tris.Add(botStart); tris.Add(botStart + 2); tris.Add(botStart + 3);
-            }
-            else
-            {
-                tris.Add(botStart); tris.Add(botStart + 2); tris.Add(botStart + 1);
-                tris.Add(botStart); tris.Add(botStart + 3); tris.Add(botStart + 2);
-            }
+            int bot = verts.Count;
+            verts.Add(new Vector3(0f,       0.0005f, -halfL)); uvs.Add(new Vector2(0, 0));
+            verts.Add(new Vector3(w * sign, 0.0005f, -halfL)); uvs.Add(new Vector2(1, 0));
+            verts.Add(new Vector3(0f,       0.0005f,  halfL)); uvs.Add(new Vector2(0, 1));
+            verts.Add(new Vector3(w * sign, 0.0005f,  halfL)); uvs.Add(new Vector2(1, 1));
+            Quad(tranche, bot, bot + 1, bot + 2, bot + 3, isRight);
 
-            // 3. Tranches avant (-Z) et arrière (+Z) avec stries de feuillets
-            void AddCurvedSide(float zPos, bool frontNormal)
+            // 3. Tranches haute et basse : profil de la page, feuillets en v (texture de tranche)
+            void Tranche(float zPos, float vPage, bool front)
             {
-                const int layers = 4;
-                int baseIdx = verts.Count;
-                for (int iy = 0; iy <= layers; iy++)
+                const int couches = 6;
+                int b0 = verts.Count;
+                for (int iy = 0; iy <= couches; iy++)
                 {
-                    float fy = (float)iy / layers;
+                    float fy = (float)iy / couches;
                     for (int ix = 0; ix <= nx; ix++)
                     {
-                        float u = (float)ix / nx;
-                        float x = u * w * sign;
-                        float y = Mathf.Lerp(0.0005f, TopY(u), fy);
-                        // Subtile indentation des feuillets entre le bas et le haut
-                        float stepOut = Mathf.Sin(fy * Mathf.PI) * 0.002f * sign;
-                        verts.Add(new Vector3(x + stepOut, y, zPos));
+                        float u = Mathf.Pow((float)ix / nx, 1.6f);
+                        float y = Mathf.Lerp(0.0005f, PageTopY(u, vPage), fy);
+                        // Feuillets légèrement en retrait au milieu du bloc (tranche usée)
+                        float z = zPos + (front ? 1f : -1f) * Mathf.Sin(fy * Mathf.PI) * 0.0012f;
+                        verts.Add(new Vector3(u * w * sign, y, z));
                         uvs.Add(new Vector2(u, fy));
-                        float striation = (iy % 2 == 0) ? 0.88f : 0.76f;
-                        colors.Add(new Color(striation, striation * 0.94f, striation * 0.82f, 1f));
                     }
                 }
-
-                bool flip = isRight ? !frontNormal : frontNormal;
-                for (int iy = 0; iy < layers; iy++)
-                {
+                bool flip = isRight ? !front : front;
+                for (int iy = 0; iy < couches; iy++)
                     for (int ix = 0; ix < nx; ix++)
                     {
-                        int i00 = baseIdx + iy * (nx + 1) + ix;
-                        int i10 = i00 + 1;
-                        int i01 = i00 + (nx + 1);
-                        int i11 = i01 + 1;
-                        if (!flip)
-                        {
-                            tris.Add(i00); tris.Add(i01); tris.Add(i11);
-                            tris.Add(i00); tris.Add(i11); tris.Add(i10);
-                        }
-                        else
-                        {
-                            tris.Add(i00); tris.Add(i11); tris.Add(i01);
-                            tris.Add(i00); tris.Add(i10); tris.Add(i11);
-                        }
+                        int i00 = b0 + iy * (nx + 1) + ix;
+                        Quad(tranche, i00, i00 + 1, i00 + nx + 1, i00 + nx + 2, flip);
                     }
-                }
             }
+            Tranche(-halfL, 0f, true);
+            Tranche( halfL, 1f, false);
 
-            AddCurvedSide(-halfL, true);
-            AddCurvedSide( halfL, false);
-
-            // 4. Tranche extérieure (x = w * sign)
-            float outerTop = TopY(1f);
-            AddQuadColor(verts, uvs, colors, tris,
-                new Vector3(w * sign, 0.0005f, -halfL),
-                new Vector3(w * sign, 0.0005f,  halfL),
-                new Vector3(w * sign, outerTop,  halfL),
-                new Vector3(w * sign, outerTop, -halfL),
-                new Color(0.84f, 0.78f, 0.65f, 1f),
-                !isRight);
+            // 4. Tranche extérieure (gouttière), qui suit le gondolage du bord
+            int ext = verts.Count;
+            for (int iz = 0; iz <= nz; iz++)
+            {
+                float v = (float)iz / nz;
+                float z = Mathf.Lerp(-halfL, halfL, v);
+                verts.Add(new Vector3(w * sign, 0.0005f, z)); uvs.Add(new Vector2(v, 0f));
+                verts.Add(new Vector3(w * sign, PageTopY(1f, v), z)); uvs.Add(new Vector2(v, 1f));
+            }
+            for (int iz = 0; iz < nz; iz++)
+            {
+                int i0 = ext + iz * 2;
+                Quad(tranche, i0, i0 + 2, i0 + 1, i0 + 3, isRight);
+            }
 
             var mesh = new Mesh { name = isRight ? "Mesh_PageWing_R" : "Mesh_PageWing_L" };
             mesh.SetVertices(verts);
             mesh.SetUVs(0, uvs);
-            mesh.SetColors(colors);
-            mesh.SetTriangles(tris, 0);
+            mesh.subMeshCount = 2;
+            mesh.SetTriangles(page, 0);
+            mesh.SetTriangles(tranche, 1);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
@@ -350,11 +319,133 @@ namespace Ennejma
         {
             Shader sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
             var mat = new Material(sh) { name = "Mat_AncientBook_Pages" };
-            mat.color = new Color(0.95f, 0.90f, 0.78f);
+            mat.color = Color.white;
+            mat.mainTexture = PaperTexture;
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", PaperTexture);
             if (mat.HasProperty("_Metallic"))   mat.SetFloat("_Metallic", 0.0f);
-            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.06f);
-            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.06f);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.05f);
+            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.05f);
             return mat;
+        }
+
+        /// <summary>Tranche du bloc de pages : feuillets serrés, bord jauni et encrassé.</summary>
+        public static Material CreatePageEdgesMaterial()
+        {
+            Shader sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            var mat = new Material(sh) { name = "Mat_AncientBook_Tranche" };
+            mat.color = Color.white;
+            mat.mainTexture = EdgeTexture;
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", EdgeTexture);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.04f);
+            if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.04f);
+            return mat;
+        }
+
+        // ─────────────────────────────────────────────── Textures du papier (générées une fois, partagées)
+        static Texture2D paperTexture, edgeTexture;
+
+        static float Hash(int x, int y, int s)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263 + s * 1442695041);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / 16777216f;
+            }
+        }
+
+        static float Lisse(float a, float b, float x)
+        {
+            float t = Mathf.Clamp01((x - a) / (b - a));
+            return t * t * (3f - 2f * t);
+        }
+
+        /// <summary>
+        /// Papier ancien (u = depuis la reliure, v = de bas en haut) : chiffon jauni et marbré, fibres,
+        /// bords brunis par les doigts et le temps, rousseurs, ombre de la reliure, cadre réglé
+        /// à l'encre rouge (double filet) autour de la justification du texte.
+        /// </summary>
+        public static Texture2D PaperTexture
+        {
+            get
+            {
+                if (paperTexture != null) return paperTexture;
+                const int W = 512, H = 720;
+                var px = new Color[W * H];
+                var encre = new Color(0.52f, 0.17f, 0.09f);
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float u = (x + 0.5f) / W, v = (y + 0.5f) / H;
+                        float m = Mathf.PerlinNoise(u * 3.1f + 11f, v * 4.3f + 7f) * 0.65f + Mathf.PerlinNoise(u * 17f, v * 17f) * 0.35f;
+                        var c = Color.Lerp(new Color(0.8f, 0.69f, 0.5f), new Color(0.89f, 0.8f, 0.63f), m);
+                        c *= 0.965f + 0.035f * Mathf.PerlinNoise(u * 260f, v * 18f);   // fibres
+
+                        // Bords brunis (extérieur, haut, bas) et reliure assombrie
+                        float d = Mathf.Min(1f - u, Mathf.Min(v, 1f - v));
+                        float age = (1f - Lisse(0f, 0.11f, d)) * (0.6f + 0.6f * Mathf.PerlinNoise(u * 9f + 3f, v * 9f));
+                        c = Color.Lerp(c, new Color(0.62f, 0.46f, 0.26f), Mathf.Clamp01(age) * 0.6f);
+                        float g = 1f - Lisse(0f, 0.18f, u);
+                        c *= 1f - 0.38f * g * g;
+
+                        // Rousseurs (taches d'oxydation)
+                        int cx = Mathf.FloorToInt(u * 26f), cy = Mathf.FloorToInt(v * 36f);
+                        for (int i = -1; i <= 1; i++)
+                            for (int j = -1; j <= 1; j++)
+                            {
+                                int gx = cx + i, gy = cy + j;
+                                if (Hash(gx, gy, 5) > 0.07f) continue;
+                                float sx = (gx + Hash(gx, gy, 6)) / 26f, sy = (gy + Hash(gx, gy, 7)) / 36f;
+                                float r = 0.003f + 0.009f * Hash(gx, gy, 8);
+                                float dd = Mathf.Sqrt((u - sx) * (u - sx) + (v - sy) * (v - sy) * 0.5f);
+                                if (dd < r) c = Color.Lerp(c, new Color(0.66f, 0.47f, 0.27f), 0.45f * (1f - dd / r));
+                            }
+
+                        // Cadre réglé : double filet rouge, encre irrégulière
+                        float t = 1.6f / W, tv = 1.6f / H;
+                        bool dansU = u > 0.105f && u < 0.955f, dansV = v > 0.045f && v < 0.955f;
+                        bool filet =
+                            (dansV && (Mathf.Abs(u - 0.11f) < t || Mathf.Abs(u - 0.124f) < t * 0.6f || Mathf.Abs(u - 0.95f) < t || Mathf.Abs(u - 0.936f) < t * 0.6f)) ||
+                            (dansU && (Mathf.Abs(v - 0.05f) < tv || Mathf.Abs(v - 0.06f) < tv * 0.6f || Mathf.Abs(v - 0.95f) < tv || Mathf.Abs(v - 0.94f) < tv * 0.6f));
+                        if (filet && u > 0.106f && u < 0.954f && v > 0.046f && v < 0.954f)
+                            c = Color.Lerp(c, encre, 0.55f + 0.3f * Mathf.PerlinNoise(u * 60f, v * 60f));
+
+                        c.a = 1f;
+                        px[y * W + x] = c;
+                    }
+                paperTexture = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "Papier_Ancien", wrapMode = TextureWrapMode.Clamp, anisoLevel = 8 };
+                paperTexture.SetPixels(px);
+                paperTexture.Apply(true, true);
+                return paperTexture;
+            }
+        }
+
+        /// <summary>Tranche : feuillets fins (v = épaisseur du bloc), légèrement irréguliers et encrassés.</summary>
+        public static Texture2D EdgeTexture
+        {
+            get
+            {
+                if (edgeTexture != null) return edgeTexture;
+                const int W = 128, H = 256;
+                var px = new Color[W * H];
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        float u = (x + 0.5f) / W, v = (y + 0.5f) / H;
+                        int f = Mathf.FloorToInt(v * 90f + Mathf.PerlinNoise(u * 6f, 1.3f) * 2f);
+                        float k = 0.78f + 0.2f * Hash(f, 0, 9);
+                        var c = new Color(0.88f, 0.8f, 0.63f) * k;
+                        if (Mathf.Repeat(v * 90f, 1f) < 0.22f) c *= 0.82f;   // interstice entre feuillets
+                        c = Color.Lerp(c, new Color(0.58f, 0.44f, 0.27f), 0.35f * Mathf.PerlinNoise(u * 5f + 2f, v * 3f));
+                        c.a = 1f;
+                        px[y * W + x] = c;
+                    }
+                edgeTexture = new Texture2D(W, H, TextureFormat.RGBA32, true) { name = "Tranche_Feuillets", anisoLevel = 4 };
+                edgeTexture.SetPixels(px);
+                edgeTexture.Apply(true, true);
+                return edgeTexture;
+            }
         }
 
         public static Material CreateBrassCornerMaterial()
